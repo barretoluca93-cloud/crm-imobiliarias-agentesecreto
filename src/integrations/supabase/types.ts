@@ -355,6 +355,10 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      crm_can_manage_global_owners: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
       crm_workspace_can_access: {
         Args: { _workspace_id: string }
         Returns: boolean

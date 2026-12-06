@@ -1,10 +1,10 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { getWorkspaceAccess } from "@/lib/workspace-access";
+import { getWorkspaceAccess, WORKSPACE_MEMBER_ROLES } from "@/lib/workspace-access";
 
 const workspaceId = z.string().uuid();
-const memberRoleSchema = z.enum(["editor", "viewer"]);
+const memberRoleSchema = z.enum(WORKSPACE_MEMBER_ROLES);
 const inviteUserSchema = z.object({
   workspaceId,
   email: z.string().trim().email("Informe um e-mail válido.").max(254).transform((email) => email.toLowerCase()),
@@ -38,18 +38,21 @@ export const inviteCrmUserFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) => inviteUserSchema.parse(input))
   .handler(async ({ data, context }) => {
-    const { supabase, userId, claims } = context;
+    const { supabase, claims } = context;
     const { data: role, error: roleError } = await supabase.rpc("crm_workspace_role", { _workspace_id: data.workspaceId });
     if (roleError || !role || !getWorkspaceAccess(role).isOwner) {
       throw new Error("Somente o proprietário pode cadastrar usuários.");
     }
 
     const currentEmail = typeof claims.email === "string" ? claims.email.toLowerCase() : "";
-    if (data.email === currentEmail) throw new Error("Sua conta já é o proprietário deste CRM.");
+    if (data.email === currentEmail) throw new Error("Sua conta já possui acesso a este CRM.");
+
+    const { data: ownerId, error: ownerError } = await supabase.rpc("crm_workspace_owner_id", { _workspace_id: data.workspaceId });
+    if (ownerError || !ownerId) throw new Error("Não foi possível identificar o empreendimento.");
 
     const { data: invited, error } = await supabase
       .from("crm_workspace_members")
-      .insert({ workspace_id: data.workspaceId, owner_id: userId, email: data.email, role: data.role, status: "pending" })
+      .insert({ workspace_id: data.workspaceId, owner_id: ownerId, email: data.email, role: data.role, status: "pending" })
       .select("*")
       .single();
     if (error) {

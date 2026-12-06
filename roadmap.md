@@ -8,3 +8,5 @@
 - [x] Criar contas independentes por empreendimento, mantendo o SkyTower e todos os dados existentes.
 - [x] Separar leads, configurações, equipes e chaves de API por empreendimento.
 - [x] Adicionar seletor e criação de empreendimentos, com validação completa e limpeza dos testes.
+- [x] Adicionar o perfil Proprietário atribuível por empreendimento, com acesso total somente às contas autorizadas.
+- [x] Validar permissões do Proprietário e garantir que Editor e Somente leitura continuem restritos.

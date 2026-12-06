@@ -229,6 +229,8 @@ export const createApiKeyFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) => apiKeyCreateSchema.extend({ workspaceId }).parse(input))
   .handler(async ({ data, context }) => {
+    const { data: ownerId, error: ownerError } = await context.supabase.rpc("crm_workspace_owner_id", { _workspace_id: data.workspaceId });
+    if (ownerError || !ownerId) throw new Error("Você não tem acesso a este empreendimento.");
     const { generateRawApiKey, sha256Hex } = await import("@/lib/api-auth.server");
     const { rawKey, prefix } = generateRawApiKey();
     const hash = await sha256Hex(rawKey);
@@ -236,7 +238,7 @@ export const createApiKeyFn = createServerFn({ method: "POST" })
       .from("crm_api_keys")
       .insert({
         workspace_id: data.workspaceId,
-        owner_id: context.userId,
+        owner_id: ownerId,
         name: data.name,
         key_prefix: prefix,
         key_hash: hash,

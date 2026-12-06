@@ -20,9 +20,9 @@ export const Route = createFileRoute("/_authenticated/usuarios")({
   head: () => ({
     meta: [
       { title: "Usuários e Permissões — CRM Digikasa" },
-      { name: "description", content: "Cadastre usuários e controle quem pode editar ou somente ler o CRM compartilhado." },
+      { name: "description", content: "Cadastre proprietários, editores e leitores para cada empreendimento do CRM Digikasa." },
       { property: "og:title", content: "Usuários e Permissões — CRM Digikasa" },
-      { property: "og:description", content: "Cadastre usuários e controle quem pode editar ou somente ler o CRM compartilhado." },
+      { property: "og:description", content: "Cadastre proprietários, editores e leitores para cada empreendimento do CRM Digikasa." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -154,6 +154,7 @@ function UsersPage() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
+                    <SelectItem value="owner">Proprietário</SelectItem>
                     <SelectItem value="editor">Editor</SelectItem>
                     <SelectItem value="viewer">Somente leitura</SelectItem>
                   </SelectContent>
@@ -188,7 +189,11 @@ function UsersPage() {
         </Card>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-3 md:grid-cols-3">
+        <div className="rounded-lg border border-border bg-card p-4">
+          <div className="flex items-center gap-2 text-sm font-semibold"><ShieldCheck className="h-4 w-4 text-brand-bronze" /> Proprietário</div>
+          <p className="mt-1.5 text-sm text-muted-foreground">Acesso total a este empreendimento, incluindo contas, usuários, dados, configurações e API.</p>
+        </div>
         <div className="rounded-lg border border-border bg-card p-4">
           <div className="flex items-center gap-2 text-sm font-semibold"><Pencil className="h-4 w-4 text-brand-bronze" /> Editor</div>
           <p className="mt-1.5 text-sm text-muted-foreground">Lê, cadastra, edita e exclui leads, colunas, listas e informações do contexto.</p>

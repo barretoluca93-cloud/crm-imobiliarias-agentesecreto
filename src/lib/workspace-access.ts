@@ -1,5 +1,6 @@
-export type WorkspaceRole = "owner" | "editor" | "viewer";
-export type WorkspaceMemberRole = Exclude<WorkspaceRole, "owner">;
+export const WORKSPACE_MEMBER_ROLES = ["owner", "editor", "viewer"] as const;
+export type WorkspaceRole = (typeof WORKSPACE_MEMBER_ROLES)[number];
+export type WorkspaceMemberRole = WorkspaceRole;
 
 export interface WorkspaceAccess {
   role: WorkspaceRole;

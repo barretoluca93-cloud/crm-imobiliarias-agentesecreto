@@ -1,7 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { getWorkspaceAccess } from "@/lib/workspace-access";
+import { getWorkspaceAccess, WORKSPACE_MEMBER_ROLES } from "@/lib/workspace-access";
 
 describe("Permissões do CRM compartilhado", () => {
+  it("permite atribuir os perfis Proprietário, Editor e Somente leitura", () => {
+    expect(WORKSPACE_MEMBER_ROLES).toEqual(["owner", "editor", "viewer"]);
+  });
+
   it("permite que o proprietário edite e gerencie usuários", () => {
     expect(getWorkspaceAccess("owner")).toEqual({ role: "owner", canEdit: true, isOwner: true });
   });
