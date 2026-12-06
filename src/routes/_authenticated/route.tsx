@@ -19,7 +19,7 @@ export const Route = createFileRoute("/_authenticated")({
 
 const NAV_ITEMS = [
   { to: "/crm" as const, label: "Painel", icon: LayoutDashboard },
-  { to: "/leads" as const, label: "CRM - Leads", icon: Users },
+  { to: "/leads" as const, label: "Leads", icon: Users },
   { to: "/listas" as const, label: "Listas", icon: ListChecks },
   { to: "/contexto" as const, label: "Contexto & Guia", icon: BookOpen },
   { to: "/api-area" as const, label: "Área de API", icon: KeyRound },
