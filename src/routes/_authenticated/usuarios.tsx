@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { Mail, Pencil, ShieldCheck, Trash2, UserPlus, UsersRound } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
+import { useWorkspace } from "@/components/WorkspaceProvider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -11,7 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { usersQueryOptions } from "@/lib/crm-queries";
+import { resolveSelectedWorkspace, usersQueryOptions } from "@/lib/crm-queries";
 import { inviteCrmUserFn, removeCrmUserFn, updateCrmUserRoleFn } from "@/lib/users.functions";
 import { type WorkspaceMemberRole } from "@/lib/workspace-access";
 
@@ -26,14 +27,18 @@ export const Route = createFileRoute("/_authenticated/usuarios")({
       { name: "twitter:card", content: "summary" },
     ],
   }),
-  loader: ({ context }) => context.queryClient.ensureQueryData(usersQueryOptions),
+  loader: async ({ context }) => {
+    const workspaceId = await resolveSelectedWorkspace(context.queryClient);
+    await context.queryClient.ensureQueryData(usersQueryOptions(workspaceId));
+  },
   component: UsersPage,
 });
 
 function UsersPage() {
   const queryClient = useQueryClient();
   const { userEmail } = Route.useRouteContext();
-  const { data } = useSuspenseQuery(usersQueryOptions);
+  const { workspaceId, workspace } = useWorkspace();
+  const { data } = useSuspenseQuery(usersQueryOptions(workspaceId));
   const inviteUser = useServerFn(inviteCrmUserFn);
   const updateRole = useServerFn(updateCrmUserRoleFn);
   const removeUser = useServerFn(removeCrmUserFn);
@@ -43,7 +48,7 @@ function UsersPage() {
   const [busyId, setBusyId] = useState<string | null>(null);
 
   async function refreshUsers() {
-    await queryClient.invalidateQueries({ queryKey: ["crm", "users"] });
+    await queryClient.invalidateQueries({ queryKey: ["crm", "users", workspaceId] });
   }
 
   async function handleInvite(event: FormEvent) {
@@ -51,7 +56,7 @@ function UsersPage() {
     if (!email.trim()) return;
     setCreating(true);
     try {
-      await inviteUser({ data: { email: email.trim(), role } });
+      await inviteUser({ data: { workspaceId, email: email.trim(), role } });
       toast.success("Usuário cadastrado. Peça que ele crie a conta ou entre com este e-mail.");
       setEmail("");
       await refreshUsers();
@@ -65,7 +70,7 @@ function UsersPage() {
   async function handleRoleChange(id: string, nextRole: WorkspaceMemberRole) {
     setBusyId(id);
     try {
-      await updateRole({ data: { id, role: nextRole } });
+      await updateRole({ data: { workspaceId, id, role: nextRole } });
       await refreshUsers();
       toast.success("Perfil de acesso atualizado.");
     } catch (error) {
@@ -82,7 +87,7 @@ function UsersPage() {
     if (!window.confirm(message)) return;
     setBusyId(id);
     try {
-      await removeUser({ data: { id } });
+      await removeUser({ data: { workspaceId, id } });
       await refreshUsers();
       toast.success(status === "active" ? "Acesso removido." : "Convite cancelado.");
     } catch (error) {
@@ -109,7 +114,7 @@ function UsersPage() {
         <div>
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brand-bronze">Equipe & Permissões</p>
           <h1 className="font-serif text-3xl tracking-tight text-foreground">Usuários do CRM</h1>
-          <p className="mt-1 text-sm text-muted-foreground">Compartilhe os mesmos leads e configurações com sua equipe.</p>
+          <p className="mt-1 text-sm text-muted-foreground">Equipe exclusiva de {workspace.name}, com acesso somente a este empreendimento.</p>
         </div>
         <Badge variant="outline" className="gap-1.5 px-3 py-1.5">
           <UsersRound className="h-3.5 w-3.5" />

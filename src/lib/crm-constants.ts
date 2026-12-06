@@ -27,6 +27,7 @@ export function slugifyColumnKey(label: string): string {
 export interface CrmLeadRow {
   id: string;
   owner_id: string;
+  workspace_id: string | null;
   seq_num: number;
   code: string | null;
   data_entrada: string;
@@ -140,7 +141,7 @@ export const DEFAULT_CONTEXT_ITEMS: ReadonlyArray<{ field_key: string; label: st
 ];
 
 export const HOW_TO_USE_ITEMS: ReadonlyArray<{ title: string; text: string }> = [
-  { title: "Objetivo", text: "Centralizar os interessados no SkyTower Jacaré e organizar o atendimento comercial feito pelo agente de vendas." },
+  { title: "Objetivo", text: "Centralizar os interessados do empreendimento selecionado e organizar o atendimento comercial feito pelo agente de vendas." },
   { title: "Rotina do agente", text: "Ao receber um novo contato, cadastrar o lead em CRM - Leads. Atualizar o mesmo registro a cada nova interação; não criar duplicatas para o mesmo interessado." },
   { title: "Campos essenciais", text: "Preencher pelo menos: Data de entrada, Nome do lead, WhatsApp, Origem do lead, Interesse principal, Etapa do funil, Temperatura, Último contato, Próxima ação e Data da próxima ação." },
   { title: "Follow-up", text: "Sempre registrar a data do último contato e a próxima ação. O alerta é automático: AÇÃO ATRASADA se a data da próxima ação passou; RETOMAR CONTATO se já se passaram 3 dias ou mais desde o último contato." },

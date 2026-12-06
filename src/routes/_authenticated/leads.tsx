@@ -5,6 +5,7 @@ import { Columns3, Pencil, Plus, Search, TableProperties, Trash2 } from "lucide-
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { LeadColumnsDialog } from "@/components/LeadColumnsDialog";
+import { useWorkspace } from "@/components/WorkspaceProvider";
 import { LeadFormDialog, type LeadFormValues } from "@/components/LeadFormDialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -13,20 +14,20 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { enrichLead, type CrmLeadColumn, type CrmLeadRow, type FollowUpAlert, type LeadColumnType } from "@/lib/crm-constants";
 import { createLeadColumnFn, createLeadFn, deleteLeadColumnFn, deleteLeadFn, updateLeadFn } from "@/lib/crm.functions";
-import { getOptionLabels, workspaceQueryOptions } from "@/lib/crm-queries";
+import { getOptionLabels, loadSelectedWorkspace, workspaceQueryOptions } from "@/lib/crm-queries";
 
 export const Route = createFileRoute("/_authenticated/leads")({
   head: () => ({
     meta: [
-      { title: "CRM - Leads — SkyTower Jacaré" },
-      { name: "description", content: "Gestão completa dos leads do empreendimento SkyTower Jacaré." },
-      { property: "og:title", content: "CRM - Leads — SkyTower Jacaré" },
-      { property: "og:description", content: "Gestão completa dos leads do empreendimento SkyTower Jacaré." },
+      { title: "Leads por Empreendimento — CRM Digikasa" },
+      { name: "description", content: "Gestão completa e independente dos leads de cada empreendimento Digikasa." },
+      { property: "og:title", content: "Leads por Empreendimento — CRM Digikasa" },
+      { property: "og:description", content: "Gestão completa e independente dos leads de cada empreendimento Digikasa." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
   }),
-  loader: ({ context }) => context.queryClient.ensureQueryData(workspaceQueryOptions),
+  loader: ({ context }) => loadSelectedWorkspace(context.queryClient),
   component: LeadsPage,
 });
 
@@ -110,7 +111,8 @@ function InlineCustomCell({
 
 function LeadsPage() {
   const queryClient = useQueryClient();
-  const { data } = useSuspenseQuery(workspaceQueryOptions);
+  const { workspaceId } = useWorkspace();
+  const { data } = useSuspenseQuery(workspaceQueryOptions(workspaceId));
   const createLead = useServerFn(createLeadFn);
   const updateLead = useServerFn(updateLeadFn);
   const deleteLead = useServerFn(deleteLeadFn);
@@ -180,10 +182,10 @@ function LeadsPage() {
         ...(leadColumns.length > 0 ? { custom_fields: customFields } : {}),
       };
       if (editingLead) {
-        await updateLead({ data: { id: editingLead.id, patch: payload } });
+        await updateLead({ data: { workspaceId, id: editingLead.id, patch: payload } });
         toast.success("Lead atualizado.");
       } else {
-        await createLead({ data: payload });
+        await createLead({ data: { ...payload, workspaceId } });
         toast.success("Lead cadastrado.");
       }
       await queryClient.invalidateQueries({ queryKey: ["crm", "workspace"] });
@@ -198,7 +200,7 @@ function LeadsPage() {
 
   async function handleQuickStage(id: string, etapa: string) {
     try {
-      await updateLead({ data: { id, patch: { etapa_funil: etapa } } });
+      await updateLead({ data: { workspaceId, id, patch: { etapa_funil: etapa } } });
       await queryClient.invalidateQueries({ queryKey: ["crm", "workspace"] });
       toast.success("Etapa atualizada.");
     } catch (err) {
@@ -208,7 +210,7 @@ function LeadsPage() {
 
   async function handleQuickCustomCell(leadId: string, columnKey: string, nextValue: string | number | null) {
     try {
-      await updateLead({ data: { id: leadId, patch: { custom_fields: { [columnKey]: nextValue } } } });
+      await updateLead({ data: { workspaceId, id: leadId, patch: { custom_fields: { [columnKey]: nextValue } } } });
       await queryClient.invalidateQueries({ queryKey: ["crm", "workspace"] });
       toast.success("Célula salva.");
     } catch (err) {
@@ -218,7 +220,7 @@ function LeadsPage() {
 
   async function handleCreateColumn(input: { label: string; data_type: LeadColumnType }) {
     try {
-      await createLeadColumn({ data: input });
+      await createLeadColumn({ data: { workspaceId, column: input } });
       await queryClient.invalidateQueries({ queryKey: ["crm", "workspace"] });
       toast.success(`Coluna "${input.label}" adicionada.`);
     } catch (err) {
@@ -229,7 +231,7 @@ function LeadsPage() {
   async function handleDeleteColumn(col: CrmLeadColumn) {
     if (!window.confirm(`Remover a coluna "${col.label}" da tabela de leads?`)) return;
     try {
-      await deleteLeadColumn({ data: { id: col.id } });
+      await deleteLeadColumn({ data: { workspaceId, id: col.id } });
       await queryClient.invalidateQueries({ queryKey: ["crm", "workspace"] });
       toast.success(`Coluna "${col.label}" removida.`);
     } catch (err) {
@@ -240,7 +242,7 @@ function LeadsPage() {
   async function handleDelete(lead: CrmLeadRow) {
     if (!window.confirm(`Excluir o lead ${lead.code ?? ""} (${lead.nome})?`)) return;
     try {
-      await deleteLead({ data: { id: lead.id } });
+      await deleteLead({ data: { workspaceId, id: lead.id } });
       await queryClient.invalidateQueries({ queryKey: ["crm", "workspace"] });
       toast.success("Lead excluído.");
     } catch (err) {

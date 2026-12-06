@@ -4,32 +4,34 @@ import { useServerFn } from "@tanstack/react-start";
 import { Save } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import { useWorkspace } from "@/components/WorkspaceProvider";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { HOW_TO_USE_ITEMS } from "@/lib/crm-constants";
 import { upsertContextItemFn } from "@/lib/crm.functions";
-import { workspaceQueryOptions } from "@/lib/crm-queries";
+import { loadSelectedWorkspace, workspaceQueryOptions } from "@/lib/crm-queries";
 
 export const Route = createFileRoute("/_authenticated/contexto")({
   head: () => ({
     meta: [
-      { title: "Contexto SkyTower & Guia — CRM" },
-      { name: "description", content: "Referência oficial do empreendimento SkyTower Jacaré e guia rápido de operação." },
-      { property: "og:title", content: "Contexto SkyTower & Guia — CRM" },
-      { property: "og:description", content: "Referência oficial do empreendimento SkyTower Jacaré e guia rápido de operação." },
+      { title: "Contexto do Empreendimento & Guia — CRM Digikasa" },
+      { name: "description", content: "Referência comercial independente de cada empreendimento e guia rápido de operação." },
+      { property: "og:title", content: "Contexto do Empreendimento & Guia — CRM Digikasa" },
+      { property: "og:description", content: "Referência comercial independente de cada empreendimento e guia rápido de operação." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
   }),
-  loader: ({ context }) => context.queryClient.ensureQueryData(workspaceQueryOptions),
+  loader: ({ context }) => loadSelectedWorkspace(context.queryClient),
   component: ContextoPage,
 });
 
 function ContextoPage() {
   const queryClient = useQueryClient();
-  const { data } = useSuspenseQuery(workspaceQueryOptions);
+  const { workspaceId, workspace } = useWorkspace();
+  const { data } = useSuspenseQuery(workspaceQueryOptions(workspaceId));
   const upsertItem = useServerFn(upsertContextItemFn);
   const [edits, setEdits] = useState<Record<string, string>>({});
   const [savingKey, setSavingKey] = useState<string | null>(null);
@@ -41,6 +43,7 @@ function ContextoPage() {
     try {
       await upsertItem({
         data: {
+          workspaceId,
           field_key: item.field_key,
           label: item.label,
           value: nextValue,
@@ -60,7 +63,7 @@ function ContextoPage() {
     <div className="mx-auto max-w-5xl space-y-6">
       <div className="border-b border-border pb-4">
         <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brand-bronze">Referência Comercial</p>
-        <h1 className="font-serif text-3xl tracking-tight text-foreground">Contexto SkyTower & Como Usar</h1>
+        <h1 className="font-serif text-3xl tracking-tight text-foreground">Contexto {workspace.name} & Como Usar</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           Informações oficiais do empreendimento (editáveis também via <code className="font-mono text-xs">/api/public/v1/contexto</code>) e guia operacional.
         </p>
@@ -68,7 +71,7 @@ function ContextoPage() {
 
       <Tabs defaultValue="contexto">
         <TabsList>
-          <TabsTrigger value="contexto">Contexto SkyTower</TabsTrigger>
+          <TabsTrigger value="contexto">Contexto {workspace.name}</TabsTrigger>
           <TabsTrigger value="guia">Como usar</TabsTrigger>
         </TabsList>
 

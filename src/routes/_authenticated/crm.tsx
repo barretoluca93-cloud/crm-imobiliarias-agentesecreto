@@ -2,24 +2,25 @@ import { useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { AlertTriangle, CalendarCheck, CheckCircle2, Clock, FileText, Flame, Plus, Users, XCircle } from "lucide-react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { useWorkspace } from "@/components/WorkspaceProvider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { computeDashboardMetrics, enrichLead } from "@/lib/crm-constants";
-import { getOptionLabels, workspaceQueryOptions } from "@/lib/crm-queries";
+import { getOptionLabels, loadSelectedWorkspace, workspaceQueryOptions } from "@/lib/crm-queries";
 
 export const Route = createFileRoute("/_authenticated/crm")({
   head: () => ({
     meta: [
-      { title: "Painel Comercial — SkyTower Jacaré CRM" },
-      { name: "description", content: "Indicadores automáticos de vendas, funil e follow-ups do SkyTower Jacaré." },
-      { property: "og:title", content: "Painel Comercial — SkyTower Jacaré CRM" },
-      { property: "og:description", content: "Indicadores automáticos de vendas, funil e follow-ups do SkyTower Jacaré." },
+      { title: "Painel por Empreendimento — CRM Digikasa" },
+      { name: "description", content: "Indicadores automáticos de vendas, funil e follow-ups do empreendimento selecionado." },
+      { property: "og:title", content: "Painel por Empreendimento — CRM Digikasa" },
+      { property: "og:description", content: "Indicadores automáticos de vendas, funil e follow-ups do empreendimento selecionado." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
   }),
-  loader: ({ context }) => context.queryClient.ensureQueryData(workspaceQueryOptions),
+  loader: ({ context }) => loadSelectedWorkspace(context.queryClient),
   component: PainelPage,
 });
 
@@ -28,7 +29,8 @@ function formatBrl(value: number): string {
 }
 
 function PainelPage() {
-  const { data } = useSuspenseQuery(workspaceQueryOptions);
+  const { workspaceId, workspace } = useWorkspace();
+  const { data } = useSuspenseQuery(workspaceQueryOptions(workspaceId));
   const enrichedLeads = data.leads.map((lead) => enrichLead(lead));
   const stages = getOptionLabels(data.listOptions, "etapa_funil");
   const metrics = computeDashboardMetrics(enrichedLeads, stages);
@@ -52,7 +54,7 @@ function PainelPage() {
     <div className="mx-auto max-w-7xl space-y-6">
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-4">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brand-bronze">SkyTower Jacaré</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brand-bronze">{workspace.name}</p>
           <h1 className="font-serif text-3xl tracking-tight text-foreground sm:text-4xl">Painel Comercial</h1>
           <p className="mt-1 text-sm text-muted-foreground">Indicadores automáticos a partir da aba CRM - Leads.</p>
         </div>

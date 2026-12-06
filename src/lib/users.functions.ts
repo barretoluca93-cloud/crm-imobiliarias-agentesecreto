@@ -3,28 +3,31 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { getWorkspaceAccess } from "@/lib/workspace-access";
 
+const workspaceId = z.string().uuid();
 const memberRoleSchema = z.enum(["editor", "viewer"]);
 const inviteUserSchema = z.object({
+  workspaceId,
   email: z.string().trim().email("Informe um e-mail válido.").max(254).transform((email) => email.toLowerCase()),
   role: memberRoleSchema,
 });
 
 export const getWorkspaceUsersFn = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => {
+  .inputValidator((input) => z.object({ workspaceId }).parse(input))
+  .handler(async ({ data, context }) => {
     const { supabase } = context;
     const { error: claimError } = await supabase.rpc("claim_crm_invitations");
     if (claimError) throw new Error("Não foi possível ativar seu convite.");
 
-    const { data: role, error: roleError } = await supabase.rpc("crm_workspace_role");
-    if (roleError) throw new Error("Não foi possível verificar seu acesso.");
+    const { data: role, error: roleError } = await supabase.rpc("crm_workspace_role", { _workspace_id: data.workspaceId });
+    if (roleError || !role) throw new Error("Você não tem acesso a este empreendimento.");
     const access = getWorkspaceAccess(role);
-
     if (!access.isOwner) return { access, users: [] };
 
     const { data: users, error } = await supabase
       .from("crm_workspace_members")
       .select("*")
+      .eq("workspace_id", data.workspaceId)
       .order("invited_at", { ascending: false })
       .limit(200);
     if (error) throw new Error("Não foi possível carregar os usuários.");
@@ -36,8 +39,8 @@ export const inviteCrmUserFn = createServerFn({ method: "POST" })
   .inputValidator((input) => inviteUserSchema.parse(input))
   .handler(async ({ data, context }) => {
     const { supabase, userId, claims } = context;
-    const { data: role, error: roleError } = await supabase.rpc("crm_workspace_role");
-    if (roleError || !getWorkspaceAccess(role ?? "").isOwner) {
+    const { data: role, error: roleError } = await supabase.rpc("crm_workspace_role", { _workspace_id: data.workspaceId });
+    if (roleError || !role || !getWorkspaceAccess(role).isOwner) {
       throw new Error("Somente o proprietário pode cadastrar usuários.");
     }
 
@@ -46,11 +49,11 @@ export const inviteCrmUserFn = createServerFn({ method: "POST" })
 
     const { data: invited, error } = await supabase
       .from("crm_workspace_members")
-      .insert({ owner_id: userId, email: data.email, role: data.role, status: "pending" })
+      .insert({ workspace_id: data.workspaceId, owner_id: userId, email: data.email, role: data.role, status: "pending" })
       .select("*")
       .single();
     if (error) {
-      if (error.code === "23505") throw new Error("Este e-mail já foi cadastrado neste CRM.");
+      if (error.code === "23505") throw new Error("Este e-mail já foi cadastrado neste empreendimento.");
       throw new Error(error.message);
     }
     return invited;
@@ -58,11 +61,12 @@ export const inviteCrmUserFn = createServerFn({ method: "POST" })
 
 export const updateCrmUserRoleFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input) => z.object({ id: z.string().uuid(), role: memberRoleSchema }).parse(input))
+  .inputValidator((input) => z.object({ workspaceId, id: z.string().uuid(), role: memberRoleSchema }).parse(input))
   .handler(async ({ data, context }) => {
     const { data: updated, error } = await context.supabase
       .from("crm_workspace_members")
       .update({ role: data.role })
+      .eq("workspace_id", data.workspaceId)
       .eq("id", data.id)
       .select("*")
       .single();
@@ -72,9 +76,9 @@ export const updateCrmUserRoleFn = createServerFn({ method: "POST" })
 
 export const removeCrmUserFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input) => z.object({ id: z.string().uuid() }).parse(input))
+  .inputValidator((input) => z.object({ workspaceId, id: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
-    const { error } = await context.supabase.from("crm_workspace_members").delete().eq("id", data.id);
+    const { error } = await context.supabase.from("crm_workspace_members").delete().eq("workspace_id", data.workspaceId).eq("id", data.id);
     if (error) throw new Error("Não foi possível remover o usuário. Verifique sua permissão.");
     return { deleted: true, id: data.id };
   });

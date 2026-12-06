@@ -1,12 +1,20 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, Outlet, redirect, useNavigate, useRouterState } from "@tanstack/react-router";
-import { BookOpen, Building2, KeyRound, LayoutDashboard, ListChecks, LogOut, Menu, UserCog, Users } from "lucide-react";
-import { useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { BookOpen, Building2, KeyRound, LayoutDashboard, ListChecks, LogOut, Menu, Plus, UserCog, Users } from "lucide-react";
+import { useState, type FormEvent } from "react";
+import { toast } from "sonner";
+import { WorkspaceProvider, useWorkspace } from "@/components/WorkspaceProvider";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { supabase } from "@/integrations/supabase/client";
-import { accessQueryOptions } from "@/lib/crm-queries";
+import { accessQueryOptions, workspacesQueryOptions } from "@/lib/crm-queries";
 import { workspaceRoleLabel } from "@/lib/workspace-access";
+import { createWorkspaceFn, type CrmWorkspace } from "@/lib/workspaces.functions";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
@@ -30,11 +38,25 @@ const NAV_ITEMS = [
 ];
 
 function AuthenticatedLayout() {
+  const { data: workspaces } = useSuspenseQuery(workspacesQueryOptions);
+  return (
+    <WorkspaceProvider workspaces={workspaces}>
+      <AuthenticatedLayoutContent />
+    </WorkspaceProvider>
+  );
+}
+
+function AuthenticatedLayoutContent() {
   const { queryClient, userEmail } = Route.useRouteContext();
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
+  const { workspaceId, workspace, workspaces, selectWorkspace } = useWorkspace();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const { data: access } = useQuery(accessQueryOptions);
+  const [createOpen, setCreateOpen] = useState(false);
+  const [newName, setNewName] = useState("");
+  const [creating, setCreating] = useState(false);
+  const { data: access } = useQuery(accessQueryOptions(workspaceId));
+  const createWorkspace = useServerFn(createWorkspaceFn);
   const visibleNavItems = NAV_ITEMS.filter((item) => !("ownerOnly" in item) || access?.isOwner);
 
   async function handleSignOut() {
@@ -42,6 +64,25 @@ function AuthenticatedLayout() {
     queryClient.clear();
     await supabase.auth.signOut();
     void navigate({ to: "/auth", replace: true });
+  }
+
+  async function handleCreateWorkspace(event: FormEvent) {
+    event.preventDefault();
+    if (!newName.trim()) return;
+    setCreating(true);
+    try {
+      const created = await createWorkspace({ data: { name: newName.trim() } });
+      queryClient.setQueryData<CrmWorkspace[]>(["crm", "workspaces"], (current) => [...(current ?? []), created]);
+      await queryClient.invalidateQueries({ queryKey: ["crm", "workspaces"] });
+      selectWorkspace(created.id);
+      setNewName("");
+      setCreateOpen(false);
+      toast.success(`${created.name} criado com dados independentes.`);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Não foi possível criar o empreendimento.");
+    } finally {
+      setCreating(false);
+    }
   }
 
   const navContent = (
@@ -52,8 +93,34 @@ function AuthenticatedLayout() {
         </div>
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold">CRM Digikasa</p>
-          <p className="truncate text-[11px] text-sidebar-foreground/70">Viva esse horizonte</p>
+          <p className="truncate text-[11px] text-sidebar-foreground/70">{workspace.name}</p>
         </div>
+      </div>
+
+      <div className="border-b border-sidebar-border px-2.5 py-3">
+        <div className="mb-1.5 flex items-center justify-between px-1">
+          <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-sidebar-foreground/60">Empreendimento</span>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-6 w-6 text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+            aria-label="Adicionar empreendimento"
+            title="Adicionar empreendimento"
+            onClick={() => setCreateOpen(true)}
+          >
+            <Plus className="h-3.5 w-3.5" />
+          </Button>
+        </div>
+        <Select value={workspaceId} onValueChange={selectWorkspace}>
+          <SelectTrigger aria-label="Selecionar empreendimento" className="h-9 border-sidebar-border bg-sidebar text-xs text-sidebar-foreground">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {workspaces.map((item) => (
+              <SelectItem key={item.id} value={item.id}>{item.name}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
 
       <nav className="flex-1 space-y-1 px-2.5 py-4" aria-label="Navegação principal">
@@ -78,9 +145,7 @@ function AuthenticatedLayout() {
       </nav>
 
       <div className="border-t border-sidebar-border p-3">
-        <p className="truncate px-2 text-xs text-sidebar-foreground/70" title={userEmail}>
-          {userEmail}
-        </p>
+        <p className="truncate px-2 text-xs text-sidebar-foreground/70" title={userEmail}>{userEmail}</p>
         {access ? <p className="mt-1 px-2 text-[11px] font-medium text-sidebar-foreground">{workspaceRoleLabel(access.role)}</p> : null}
         <Button
           variant="ghost"
@@ -102,23 +167,50 @@ function AuthenticatedLayout() {
         <header className="flex items-center justify-between border-b border-border bg-card px-4 py-3 md:hidden">
           <div className="flex items-center gap-2">
             <Building2 className="h-5 w-5 text-primary" />
-            <span className="text-sm font-semibold">SkyTower Jacaré CRM</span>
+            <span className="text-sm font-semibold">CRM Digikasa</span>
           </div>
           <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
             <SheetTrigger asChild>
-              <Button variant="outline" size="icon" aria-label="Abrir menu">
-                <Menu className="h-4 w-4" />
-              </Button>
+              <Button variant="outline" size="icon" aria-label="Abrir menu"><Menu className="h-4 w-4" /></Button>
             </SheetTrigger>
-            <SheetContent side="left" className="w-64 p-0">
-              {navContent}
-            </SheetContent>
+            <SheetContent side="left" className="w-64 p-0">{navContent}</SheetContent>
           </Sheet>
         </header>
-        <main className="min-w-0 flex-1 p-4 sm:p-6">
-          <Outlet />
-        </main>
+        <main className="min-w-0 flex-1 p-4 sm:p-6"><Outlet /></main>
       </div>
+
+      <Dialog open={createOpen} onOpenChange={setCreateOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Adicionar empreendimento</DialogTitle>
+            <DialogDescription>
+              Crie uma nova conta do CRM Digikasa. Leads, listas, contexto, usuários e chaves de API serão independentes dos outros empreendimentos.
+            </DialogDescription>
+          </DialogHeader>
+          <form onSubmit={(event) => void handleCreateWorkspace(event)} className="space-y-4">
+            <div className="space-y-1.5">
+              <Label htmlFor="workspace-name">Nome do empreendimento</Label>
+              <Input
+                id="workspace-name"
+                value={newName}
+                onChange={(event) => setNewName(event.target.value)}
+                placeholder="Ex: Residencial Parque"
+                minLength={2}
+                maxLength={100}
+                autoFocus
+                required
+              />
+            </div>
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={() => setCreateOpen(false)}>Cancelar</Button>
+              <Button type="submit" disabled={creating}>
+                <Plus className="mr-1.5 h-4 w-4" />
+                {creating ? "Criando..." : "Criar empreendimento"}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

@@ -4,6 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { Check, Copy, KeyRound, Play, Plus, Trash2 } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
+import { useWorkspace } from "@/components/WorkspaceProvider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -13,23 +14,26 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { createApiKeyFn, deleteApiKeyFn, toggleApiKeyFn } from "@/lib/crm.functions";
-import { accessQueryOptions, apiKeysQueryOptions } from "@/lib/crm-queries";
+import { accessQueryOptions, apiKeysQueryOptions, resolveSelectedWorkspace } from "@/lib/crm-queries";
 
 export const Route = createFileRoute("/_authenticated/api-area")({
   head: () => ({
     meta: [
-      { title: "Área de API — SkyTower Jacaré CRM" },
+      { title: "API por Empreendimento — CRM Digikasa" },
       { name: "description", content: "Chaves de API, documentação REST e testador ao vivo com requisições ilimitadas." },
-      { property: "og:title", content: "Área de API — SkyTower Jacaré CRM" },
+      { property: "og:title", content: "API por Empreendimento — CRM Digikasa" },
       { property: "og:description", content: "Chaves de API, documentação REST e testador ao vivo com requisições ilimitadas." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
   }),
-  loader: ({ context }) => Promise.all([
-    context.queryClient.ensureQueryData(accessQueryOptions),
-    context.queryClient.ensureQueryData(apiKeysQueryOptions),
-  ]),
+  loader: async ({ context }) => {
+    const workspaceId = await resolveSelectedWorkspace(context.queryClient);
+    await Promise.all([
+      context.queryClient.ensureQueryData(accessQueryOptions(workspaceId)),
+      context.queryClient.ensureQueryData(apiKeysQueryOptions(workspaceId)),
+    ]);
+  },
   component: ApiAreaPage,
 });
 
@@ -47,8 +51,8 @@ const ENDPOINTS = [
   { method: "POST", path: "/api/public/v1/listas", desc: "Adicionar nova opção em qualquer lista suspensa" },
   { method: "DELETE", path: "/api/public/v1/listas/{id}", desc: "Remover opção de lista suspensa" },
   { method: "PATCH", path: "/api/public/v1/listas/{id}", desc: "Alterar opção de lista suspensa" },
-  { method: "GET", path: "/api/public/v1/contexto", desc: "Ler todas as informações do Contexto SkyTower" },
-  { method: "PUT", path: "/api/public/v1/contexto", desc: "Alterar ou criar item do Contexto SkyTower" },
+  { method: "GET", path: "/api/public/v1/contexto", desc: "Ler todas as informações do Contexto do empreendimento" },
+  { method: "PUT", path: "/api/public/v1/contexto", desc: "Alterar ou criar item do Contexto do empreendimento" },
   { method: "DELETE", path: "/api/public/v1/contexto?field_key=campo", desc: "Excluir um campo do contexto" },
 ] as const;
 
@@ -69,8 +73,9 @@ const SAMPLE_LEAD_JSON = JSON.stringify(
 
 function ApiAreaPage() {
   const queryClient = useQueryClient();
-  const { data: keys } = useSuspenseQuery(apiKeysQueryOptions);
-  const { data: access } = useSuspenseQuery(accessQueryOptions);
+  const { workspaceId, workspace } = useWorkspace();
+  const { data: keys } = useSuspenseQuery(apiKeysQueryOptions(workspaceId));
+  const { data: access } = useSuspenseQuery(accessQueryOptions(workspaceId));
   const createKey = useServerFn(createApiKeyFn);
   const toggleKey = useServerFn(toggleApiKeyFn);
   const deleteKey = useServerFn(deleteApiKeyFn);
@@ -106,11 +111,11 @@ function ApiAreaPage() {
     if (!newKeyName.trim()) return;
     setCreating(true);
     try {
-      const res = await createKey({ data: { name: newKeyName.trim() } });
+      const res = await createKey({ data: { workspaceId, name: newKeyName.trim() } });
       setRevealedKey(res.rawKey);
       setTestApiKey(res.rawKey);
       setNewKeyName("");
-      await queryClient.invalidateQueries({ queryKey: ["crm", "api-keys"] });
+      await queryClient.invalidateQueries({ queryKey: ["crm", "api-keys", workspaceId] });
       toast.success("Chave de API criada. Copie e guarde agora.");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Erro ao criar chave.");
@@ -121,8 +126,8 @@ function ApiAreaPage() {
 
   async function handleToggle(id: string, is_active: boolean) {
     try {
-      await toggleKey({ data: { id, is_active } });
-      await queryClient.invalidateQueries({ queryKey: ["crm", "api-keys"] });
+      await toggleKey({ data: { workspaceId, id, is_active } });
+      await queryClient.invalidateQueries({ queryKey: ["crm", "api-keys", workspaceId] });
       toast.success(is_active ? "Chave ativada." : "Chave desativada.");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Erro ao alterar chave.");
@@ -132,8 +137,8 @@ function ApiAreaPage() {
   async function handleDelete(id: string, name: string) {
     if (!window.confirm(`Revogar e excluir a chave "${name}"?`)) return;
     try {
-      await deleteKey({ data: { id } });
-      await queryClient.invalidateQueries({ queryKey: ["crm", "api-keys"] });
+      await deleteKey({ data: { workspaceId, id } });
+      await queryClient.invalidateQueries({ queryKey: ["crm", "api-keys", workspaceId] });
       toast.success("Chave removida.");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Erro ao excluir chave.");
@@ -175,7 +180,7 @@ function ApiAreaPage() {
       const ms = Math.round(performance.now() - started);
       setResult({ status: resp.status, ms, body: text });
       await Promise.all([
-        queryClient.invalidateQueries({ queryKey: ["crm", "api-keys"] }),
+        queryClient.invalidateQueries({ queryKey: ["crm", "api-keys", workspaceId] }),
         queryClient.invalidateQueries({ queryKey: ["crm", "workspace"] }),
       ]);
     } catch (err) {
@@ -197,7 +202,7 @@ function ApiAreaPage() {
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brand-bronze">Integrações & Automação</p>
           <h1 className="font-serif text-3xl tracking-tight text-foreground">Área de API REST</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Requisições ilimitadas com acesso completo para ler, adicionar, alterar e excluir qualquer dado do CRM.
+            Requisições ilimitadas para ler, adicionar, alterar e excluir dados somente de {workspace.name}.
           </p>
         </div>
         <Badge variant="outline" className="crm-badge-ok border-0 px-3 py-1 font-mono text-xs">

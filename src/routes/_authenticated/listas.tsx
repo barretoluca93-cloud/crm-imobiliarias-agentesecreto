@@ -4,32 +4,34 @@ import { useServerFn } from "@tanstack/react-start";
 import { Plus, X } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
+import { useWorkspace } from "@/components/WorkspaceProvider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { LIST_CATEGORIES, type ListCategoryKey } from "@/lib/crm-constants";
 import { addListOptionFn, deleteListOptionFn } from "@/lib/crm.functions";
-import { groupListOptions, workspaceQueryOptions } from "@/lib/crm-queries";
+import { groupListOptions, loadSelectedWorkspace, workspaceQueryOptions } from "@/lib/crm-queries";
 
 export const Route = createFileRoute("/_authenticated/listas")({
   head: () => ({
     meta: [
-      { title: "Listas Suspensas — SkyTower Jacaré CRM" },
+      { title: "Listas por Empreendimento — CRM Digikasa" },
       { name: "description", content: "Gerencie todas as listas suspensas de qualificação e funil do CRM." },
-      { property: "og:title", content: "Listas Suspensas — SkyTower Jacaré CRM" },
+      { property: "og:title", content: "Listas por Empreendimento — CRM Digikasa" },
       { property: "og:description", content: "Gerencie todas as listas suspensas de qualificação e funil do CRM." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
   }),
-  loader: ({ context }) => context.queryClient.ensureQueryData(workspaceQueryOptions),
+  loader: ({ context }) => loadSelectedWorkspace(context.queryClient),
   component: ListasPage,
 });
 
 function ListasPage() {
   const queryClient = useQueryClient();
-  const { data } = useSuspenseQuery(workspaceQueryOptions);
+  const { workspaceId } = useWorkspace();
+  const { data } = useSuspenseQuery(workspaceQueryOptions(workspaceId));
   const addOption = useServerFn(addListOptionFn);
   const deleteOption = useServerFn(deleteListOptionFn);
   const [drafts, setDrafts] = useState<Record<string, string>>({});
@@ -44,7 +46,7 @@ function ListasPage() {
     if (!label) return;
     setBusyCat(category);
     try {
-      await addOption({ data: { category, label } });
+      await addOption({ data: { workspaceId, category, label } });
       setDrafts((prev) => ({ ...prev, [category]: "" }));
       await queryClient.invalidateQueries({ queryKey: ["crm", "workspace"] });
       toast.success("Opção adicionada.");
@@ -57,7 +59,7 @@ function ListasPage() {
 
   async function handleRemove(id: string) {
     try {
-      await deleteOption({ data: { id } });
+      await deleteOption({ data: { workspaceId, id } });
       await queryClient.invalidateQueries({ queryKey: ["crm", "workspace"] });
       toast.success("Opção removida.");
     } catch (err) {

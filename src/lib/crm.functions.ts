@@ -14,32 +14,39 @@ import {
   toLeadUpdate,
 } from "@/lib/crm-schemas";
 
+const workspaceInputSchema = z.object({ workspaceId: z.string().uuid() });
+const workspaceId = z.string().uuid();
+
 export const getWorkspaceAccessFn = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => {
+  .inputValidator((input) => workspaceInputSchema.parse(input))
+  .handler(async ({ data, context }) => {
     const { supabase } = context;
     const { error: claimError } = await supabase.rpc("claim_crm_invitations");
     if (claimError) throw new Error("Não foi possível ativar seu convite.");
-    const { data: role, error } = await supabase.rpc("crm_workspace_role");
-    if (error) throw new Error("Não foi possível verificar seu acesso.");
+    const { data: role, error } = await supabase.rpc("crm_workspace_role", { _workspace_id: data.workspaceId });
+    if (error || !role) throw new Error("Você não tem acesso a este empreendimento.");
     return getWorkspaceAccess(role);
   });
 
 export const getWorkspaceDataFn = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => {
+  .inputValidator((input) => workspaceInputSchema.parse(input))
+  .handler(async ({ data, context }) => {
     const { supabase } = context;
+    const workspaceId = data.workspaceId;
     const { error: claimError } = await supabase.rpc("claim_crm_invitations");
     if (claimError) throw new Error("Não foi possível ativar seu convite.");
 
     const [roleRes, listsRes, ctxRes, colsRes] = await Promise.all([
-      supabase.rpc("crm_workspace_role"),
-      supabase.from("crm_list_options").select("id, category, label, sort_order").order("sort_order", { ascending: true }).limit(500),
-      supabase.from("crm_context_items").select("id, field_key, label, value, sort_order, updated_at").order("sort_order", { ascending: true }).limit(100),
-      supabase.from("crm_lead_columns").select("id, column_key, label, data_type, sort_order").order("sort_order", { ascending: true }).order("created_at", { ascending: true }).limit(100),
+      supabase.rpc("crm_workspace_role", { _workspace_id: workspaceId }),
+      supabase.from("crm_list_options").select("id, category, label, sort_order").eq("workspace_id", workspaceId).order("sort_order", { ascending: true }).limit(500),
+      supabase.from("crm_context_items").select("id, field_key, label, value, sort_order, updated_at").eq("workspace_id", workspaceId).order("sort_order", { ascending: true }).limit(100),
+      supabase.from("crm_lead_columns").select("id, column_key, label, data_type, sort_order").eq("workspace_id", workspaceId).order("sort_order", { ascending: true }).order("created_at", { ascending: true }).limit(100),
     ]);
 
-    if (roleRes.error || listsRes.error || ctxRes.error || colsRes.error) throw new Error("Não foi possível carregar as configurações.");
+    if (roleRes.error || !roleRes.data) throw new Error("Você não tem acesso a este empreendimento.");
+    if (listsRes.error || ctxRes.error || colsRes.error) throw new Error("Não foi possível carregar as configurações.");
     const access = getWorkspaceAccess(roleRes.data);
     const listOptions = listsRes.data ?? [];
     const contextItems = ctxRes.data ?? [];
@@ -47,32 +54,26 @@ export const getWorkspaceDataFn = createServerFn({ method: "GET" })
 
     const leads: CrmLeadRow[] = [];
     for (let offset = 0; ; offset += 1000) {
-      const res = await supabase.from("crm_leads").select("*").order("seq_num", { ascending: false }).range(offset, offset + 999);
+      const res = await supabase.from("crm_leads").select("*").eq("workspace_id", workspaceId).order("seq_num", { ascending: false }).range(offset, offset + 999);
       if (res.error) throw new Error("Não foi possível carregar os leads.");
       const page = res.data ?? [];
       leads.push(...page as CrmLeadRow[]);
       if (page.length < 1000) break;
     }
 
-    return {
-      access,
-      leads,
-      listOptions,
-      contextItems,
-      leadColumns,
-    };
+    return { access, leads, listOptions, contextItems, leadColumns };
   });
 
 export const createLeadFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input) => leadInputSchema.parse(input))
+  .inputValidator((input) => leadInputSchema.extend({ workspaceId }).parse(input))
   .handler(async ({ data, context }) => {
     const { supabase } = context;
-    const { data: ownerId, error: ownerError } = await supabase.rpc("crm_workspace_owner_id");
-    if (ownerError || !ownerId) throw new Error("Não foi possível identificar o CRM compartilhado.");
+    const { data: ownerId, error: ownerError } = await supabase.rpc("crm_workspace_owner_id", { _workspace_id: data.workspaceId });
+    if (ownerError || !ownerId) throw new Error("Não foi possível identificar o empreendimento.");
     const { data: created, error } = await supabase
       .from("crm_leads")
-      .insert(toLeadInsert(ownerId, data))
+      .insert({ ...toLeadInsert(ownerId, data), workspace_id: data.workspaceId })
       .select("*")
       .single();
     if (error) throw new Error(error.message);
@@ -81,21 +82,21 @@ export const createLeadFn = createServerFn({ method: "POST" })
 
 export const updateLeadFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input) => z.object({ id: z.string().uuid(), patch: leadPatchSchema }).parse(input))
+  .inputValidator((input) => z.object({ workspaceId, id: z.string().uuid(), patch: leadPatchSchema }).parse(input))
   .handler(async ({ data, context }) => {
     const { supabase } = context;
     let prevHistorico: string | undefined;
     let prevCustomFields: unknown;
     if (data.patch.append_historico || data.patch.custom_fields !== undefined) {
-      const { data: existing } = await supabase.from("crm_leads").select("historico, custom_fields").eq("id", data.id).single();
+      const { data: existing } = await supabase.from("crm_leads").select("historico, custom_fields").eq("workspace_id", data.workspaceId).eq("id", data.id).single();
       prevHistorico = existing?.historico ?? "";
       prevCustomFields = existing?.custom_fields;
     }
     const updatePayload = toLeadUpdate(data.patch, prevHistorico, prevCustomFields);
-
     const { data: updated, error } = await supabase
       .from("crm_leads")
       .update(updatePayload)
+      .eq("workspace_id", data.workspaceId)
       .eq("id", data.id)
       .select("*")
       .single();
@@ -105,32 +106,34 @@ export const updateLeadFn = createServerFn({ method: "POST" })
 
 export const deleteLeadFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input) => z.object({ id: z.string().uuid() }).parse(input))
+  .inputValidator((input) => z.object({ workspaceId, id: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
-    const { error } = await context.supabase.from("crm_leads").delete().eq("id", data.id);
+    const { error } = await context.supabase.from("crm_leads").delete().eq("workspace_id", data.workspaceId).eq("id", data.id);
     if (error) throw new Error(error.message);
     return { deleted: true, id: data.id };
   });
 
 export const createLeadColumnFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input) => leadColumnCreateSchema.parse(input))
+  .inputValidator((input) => z.object({ workspaceId, column: leadColumnCreateSchema }).parse(input))
   .handler(async ({ data, context }) => {
-    const { data: ownerId, error: ownerError } = await context.supabase.rpc("crm_workspace_owner_id");
-    if (ownerError || !ownerId) throw new Error("Não foi possível identificar o CRM compartilhado.");
+    const { data: ownerId, error: ownerError } = await context.supabase.rpc("crm_workspace_owner_id", { _workspace_id: data.workspaceId });
+    if (ownerError || !ownerId) throw new Error("Não foi possível identificar o empreendimento.");
     const { data: existing } = await context.supabase
       .from("crm_lead_columns")
       .select("sort_order")
+      .eq("workspace_id", data.workspaceId)
       .order("sort_order", { ascending: false })
       .limit(1);
     const nextOrder = (existing?.[0]?.sort_order ?? -1) + 1;
     const { data: created, error } = await context.supabase
       .from("crm_lead_columns")
       .insert({
+        workspace_id: data.workspaceId,
         owner_id: ownerId,
-        column_key: data.column_key,
-        label: data.label,
-        data_type: data.data_type,
+        column_key: data.column.column_key,
+        label: data.column.label,
+        data_type: data.column.data_type,
         sort_order: nextOrder,
       })
       .select("id, column_key, label, data_type, sort_order")
@@ -144,29 +147,30 @@ export const createLeadColumnFn = createServerFn({ method: "POST" })
 
 export const deleteLeadColumnFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input) => z.object({ id: z.string().uuid() }).parse(input))
+  .inputValidator((input) => z.object({ workspaceId, id: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
-    const { error } = await context.supabase.from("crm_lead_columns").delete().eq("id", data.id);
+    const { error } = await context.supabase.from("crm_lead_columns").delete().eq("workspace_id", data.workspaceId).eq("id", data.id);
     if (error) throw new Error(error.message);
     return { deleted: true };
   });
 
 export const addListOptionFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input) => listOptionCreateSchema.parse(input))
+  .inputValidator((input) => listOptionCreateSchema.extend({ workspaceId }).parse(input))
   .handler(async ({ data, context }) => {
-    const { data: ownerId, error: ownerError } = await context.supabase.rpc("crm_workspace_owner_id");
-    if (ownerError || !ownerId) throw new Error("Não foi possível identificar o CRM compartilhado.");
+    const { data: ownerId, error: ownerError } = await context.supabase.rpc("crm_workspace_owner_id", { _workspace_id: data.workspaceId });
+    if (ownerError || !ownerId) throw new Error("Não foi possível identificar o empreendimento.");
     const { data: existing } = await context.supabase
       .from("crm_list_options")
       .select("sort_order")
+      .eq("workspace_id", data.workspaceId)
       .eq("category", data.category)
       .order("sort_order", { ascending: false })
       .limit(1);
     const nextOrder = data.sort_order ?? ((existing?.[0]?.sort_order ?? -1) + 1);
     const { data: created, error } = await context.supabase
       .from("crm_list_options")
-      .insert({ owner_id: ownerId, category: data.category, label: data.label, sort_order: nextOrder })
+      .insert({ workspace_id: data.workspaceId, owner_id: ownerId, category: data.category, label: data.label, sort_order: nextOrder })
       .select("id, category, label, sort_order")
       .single();
     if (error) throw new Error(error.message);
@@ -175,30 +179,31 @@ export const addListOptionFn = createServerFn({ method: "POST" })
 
 export const deleteListOptionFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input) => z.object({ id: z.string().uuid() }).parse(input))
+  .inputValidator((input) => z.object({ workspaceId, id: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
-    const { error } = await context.supabase.from("crm_list_options").delete().eq("id", data.id);
+    const { error } = await context.supabase.from("crm_list_options").delete().eq("workspace_id", data.workspaceId).eq("id", data.id);
     if (error) throw new Error(error.message);
     return { deleted: true };
   });
 
 export const upsertContextItemFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input) => contextItemUpsertSchema.parse(input))
+  .inputValidator((input) => contextItemUpsertSchema.extend({ workspaceId }).parse(input))
   .handler(async ({ data, context }) => {
-    const { data: ownerId, error: ownerError } = await context.supabase.rpc("crm_workspace_owner_id");
-    if (ownerError || !ownerId) throw new Error("Não foi possível identificar o CRM compartilhado.");
+    const { data: ownerId, error: ownerError } = await context.supabase.rpc("crm_workspace_owner_id", { _workspace_id: data.workspaceId });
+    if (ownerError || !ownerId) throw new Error("Não foi possível identificar o empreendimento.");
     const { data: saved, error } = await context.supabase
       .from("crm_context_items")
       .upsert(
         {
+          workspace_id: data.workspaceId,
           owner_id: ownerId,
           field_key: data.field_key,
           label: data.label,
           value: data.value,
           ...(data.sort_order !== undefined ? { sort_order: data.sort_order } : {}),
         },
-        { onConflict: "owner_id,field_key" },
+        { onConflict: "workspace_id,field_key" },
       )
       .select("id, field_key, label, value, sort_order, updated_at")
       .single();
@@ -208,19 +213,21 @@ export const upsertContextItemFn = createServerFn({ method: "POST" })
 
 export const listApiKeysFn = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => {
-    const { data, error } = await context.supabase
+  .inputValidator((input) => workspaceInputSchema.parse(input))
+  .handler(async ({ data, context }) => {
+    const { data: keys, error } = await context.supabase
       .from("crm_api_keys")
       .select("id, name, key_prefix, is_active, request_count, last_used_at, created_at")
+      .eq("workspace_id", data.workspaceId)
       .order("created_at", { ascending: false })
       .limit(100);
     if (error) throw new Error(error.message);
-    return data ?? [];
+    return keys ?? [];
   });
 
 export const createApiKeyFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input) => apiKeyCreateSchema.parse(input))
+  .inputValidator((input) => apiKeyCreateSchema.extend({ workspaceId }).parse(input))
   .handler(async ({ data, context }) => {
     const { generateRawApiKey, sha256Hex } = await import("@/lib/api-auth.server");
     const { rawKey, prefix } = generateRawApiKey();
@@ -228,6 +235,7 @@ export const createApiKeyFn = createServerFn({ method: "POST" })
     const { data: created, error } = await context.supabase
       .from("crm_api_keys")
       .insert({
+        workspace_id: data.workspaceId,
         owner_id: context.userId,
         name: data.name,
         key_prefix: prefix,
@@ -241,11 +249,12 @@ export const createApiKeyFn = createServerFn({ method: "POST" })
 
 export const toggleApiKeyFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input) => z.object({ id: z.string().uuid(), is_active: z.boolean() }).parse(input))
+  .inputValidator((input) => z.object({ workspaceId, id: z.string().uuid(), is_active: z.boolean() }).parse(input))
   .handler(async ({ data, context }) => {
     const { data: updated, error } = await context.supabase
       .from("crm_api_keys")
       .update({ is_active: data.is_active })
+      .eq("workspace_id", data.workspaceId)
       .eq("id", data.id)
       .select("id, name, key_prefix, is_active, request_count, last_used_at, created_at")
       .single();
@@ -255,9 +264,9 @@ export const toggleApiKeyFn = createServerFn({ method: "POST" })
 
 export const deleteApiKeyFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input) => z.object({ id: z.string().uuid() }).parse(input))
+  .inputValidator((input) => z.object({ workspaceId, id: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
-    const { error } = await context.supabase.from("crm_api_keys").delete().eq("id", data.id);
+    const { error } = await context.supabase.from("crm_api_keys").delete().eq("workspace_id", data.workspaceId).eq("id", data.id);
     if (error) throw new Error(error.message);
     return { deleted: true };
   });

@@ -4,17 +4,17 @@ import { AuthPage } from "@/components/AuthScreen";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "SkyTower Jacaré — CRM Comercial & API" },
+      { title: "CRM Digikasa — Empreendimentos, Leads & API" },
       {
         name: "description",
         content:
-          "Painel comercial, gestão completa de leads do SkyTower Jacaré e API REST ilimitada para automações e integrações.",
+          "CRM Digikasa com contas independentes por empreendimento, gestão completa de leads, equipes e API REST ilimitada.",
       },
-      { property: "og:title", content: "SkyTower Jacaré — CRM Comercial & API" },
+      { property: "og:title", content: "CRM Digikasa — Empreendimentos, Leads & API" },
       {
         property: "og:description",
         content:
-          "Painel comercial, gestão completa de leads do SkyTower Jacaré e API REST ilimitada para automações e integrações.",
+          "CRM Digikasa com contas independentes por empreendimento, gestão completa de leads, equipes e API REST ilimitada.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

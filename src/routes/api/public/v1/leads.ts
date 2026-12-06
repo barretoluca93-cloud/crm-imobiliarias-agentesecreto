@@ -27,7 +27,7 @@ export const Route = createFileRoute("/api/public/v1/leads")({
         let query = supabaseAdmin
           .from("crm_leads")
           .select("*")
-          .eq("owner_id", auth.ownerId)
+          .eq("workspace_id", auth.workspaceId)
           .order("seq_num", { ascending: false })
           .range(offset, offset + limit - 1);
 
@@ -81,7 +81,7 @@ export const Route = createFileRoute("/api/public/v1/leads")({
         for (const item of list) {
           const { data: created, error } = await supabaseAdmin
             .from("crm_leads")
-            .insert(toLeadInsert(auth.ownerId, item))
+            .insert({ ...toLeadInsert(auth.ownerId, item), workspace_id: auth.workspaceId })
             .select("*")
             .single();
           if (error) return apiJson({ error: error.message }, 400);

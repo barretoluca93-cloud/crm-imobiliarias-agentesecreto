@@ -2,10 +2,10 @@ import { createFileRoute } from "@tanstack/react-router";
 import { enrichLead, type CrmLeadRow } from "@/lib/crm-constants";
 import { leadPatchSchema, toLeadUpdate } from "@/lib/crm-schemas";
 
-async function findLeadByIdOrCode(ownerId: string, idOrCode: string) {
+async function findLeadByIdOrCode(workspaceId: string, idOrCode: string) {
   const { isUuid } = await import("@/lib/api-auth.server");
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const query = supabaseAdmin.from("crm_leads").select("*").eq("owner_id", ownerId);
+  const query = supabaseAdmin.from("crm_leads").select("*").eq("workspace_id", workspaceId);
   const res = isUuid(idOrCode)
     ? await query.eq("id", idOrCode).maybeSingle()
     : await query.eq("code", idOrCode.toUpperCase()).maybeSingle();
@@ -29,7 +29,7 @@ async function handleUpdate(request: Request, idOrCode: string) {
     return apiJson({ error: "Dados inválidos", details: parsed.error.flatten() }, 400);
   }
 
-  const { data: existing, error: findErr } = await findLeadByIdOrCode(auth.ownerId, idOrCode);
+  const { data: existing, error: findErr } = await findLeadByIdOrCode(auth.workspaceId, idOrCode);
   if (findErr) return apiJson({ error: findErr.message }, 500);
   if (!existing) return apiJson({ error: "Lead não encontrado" }, 404);
 
@@ -44,7 +44,7 @@ async function handleUpdate(request: Request, idOrCode: string) {
     .from("crm_leads")
     .update(updatePayload)
     .eq("id", existing.id)
-    .eq("owner_id", auth.ownerId)
+    .eq("workspace_id", auth.workspaceId)
     .select("*")
     .single();
   if (error) return apiJson({ error: error.message }, 400);
@@ -63,7 +63,7 @@ export const Route = createFileRoute("/api/public/v1/leads/$id")({
         const auth = await authenticateApiRequest(request);
         if (!auth.ok) return auth.response;
 
-        const { data, error } = await findLeadByIdOrCode(auth.ownerId, params.id);
+        const { data, error } = await findLeadByIdOrCode(auth.workspaceId, params.id);
         if (error) return apiJson({ error: error.message }, 500);
         if (!data) return apiJson({ error: "Lead não encontrado" }, 404);
         return apiJson({ data: enrichLead(data as CrmLeadRow) });
@@ -75,7 +75,7 @@ export const Route = createFileRoute("/api/public/v1/leads/$id")({
         const auth = await authenticateApiRequest(request);
         if (!auth.ok) return auth.response;
 
-        const { data: existing, error: findErr } = await findLeadByIdOrCode(auth.ownerId, params.id);
+        const { data: existing, error: findErr } = await findLeadByIdOrCode(auth.workspaceId, params.id);
         if (findErr) return apiJson({ error: findErr.message }, 500);
         if (!existing) return apiJson({ error: "Lead não encontrado" }, 404);
 
@@ -84,7 +84,7 @@ export const Route = createFileRoute("/api/public/v1/leads/$id")({
           .from("crm_leads")
           .delete()
           .eq("id", existing.id)
-          .eq("owner_id", auth.ownerId);
+          .eq("workspace_id", auth.workspaceId);
         if (error) return apiJson({ error: error.message }, 500);
         return apiJson({ deleted: true, id: existing.id, code: existing.code });
       },

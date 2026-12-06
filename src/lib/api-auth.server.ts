@@ -51,7 +51,7 @@ export function extractApiKey(request: Request): string | null {
 
 export async function authenticateApiRequest(
   request: Request,
-): Promise<{ ok: true; ownerId: string; keyId: string } | { ok: false; response: Response }> {
+): Promise<{ ok: true; ownerId: string; workspaceId: string; keyId: string } | { ok: false; response: Response }> {
   const rawKey = extractApiKey(request);
   if (!rawKey) {
     return {
@@ -69,7 +69,7 @@ export async function authenticateApiRequest(
   const hash = await sha256Hex(rawKey);
   const { data: keyRow, error } = await supabaseAdmin
     .from("crm_api_keys")
-    .select("id, owner_id, is_active, request_count")
+    .select("id, owner_id, workspace_id, is_active, request_count")
     .eq("key_hash", hash)
     .maybeSingle();
 
@@ -79,10 +79,13 @@ export async function authenticateApiRequest(
   if (!keyRow.is_active) {
     return { ok: false, response: apiJson({ error: "Chave de API desativada" }, 403) };
   }
+  if (!keyRow.workspace_id) {
+    return { ok: false, response: apiJson({ error: "Chave de API sem empreendimento vinculado" }, 403) };
+  }
 
   await supabaseAdmin.rpc("record_crm_api_request", { key_id: keyRow.id });
 
-  return { ok: true, ownerId: keyRow.owner_id, keyId: keyRow.id };
+  return { ok: true, ownerId: keyRow.owner_id, workspaceId: keyRow.workspace_id, keyId: keyRow.id };
 }
 
 export function isUuid(value: string): boolean {

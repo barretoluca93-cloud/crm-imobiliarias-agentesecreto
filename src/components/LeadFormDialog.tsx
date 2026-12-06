@@ -189,7 +189,7 @@ export function LeadFormDialog({ open, onOpenChange, lead, listOptions, leadColu
             {lead ? `${lead.code ?? "Lead"} — ${lead.nome}` : "Novo Lead"}
           </DialogTitle>
           <DialogDescription>
-            Preencha os campos comerciais do CRM SkyTower Jacaré. ID, dias sem contato e alerta são automáticos.
+            Preencha os campos comerciais do empreendimento selecionado. ID, dias sem contato e alerta são automáticos.
           </DialogDescription>
         </DialogHeader>
 

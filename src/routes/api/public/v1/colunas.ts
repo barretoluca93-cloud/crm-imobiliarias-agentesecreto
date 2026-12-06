@@ -17,7 +17,7 @@ export const Route = createFileRoute("/api/public/v1/colunas")({
         const { data, error } = await supabaseAdmin
           .from("crm_lead_columns")
           .select("id, column_key, label, data_type, sort_order, created_at")
-          .eq("owner_id", auth.ownerId)
+          .eq("workspace_id", auth.workspaceId)
           .order("sort_order", { ascending: true })
           .order("created_at", { ascending: true })
           .limit(100);
@@ -44,7 +44,7 @@ export const Route = createFileRoute("/api/public/v1/colunas")({
         const { data: existing } = await supabaseAdmin
           .from("crm_lead_columns")
           .select("sort_order")
-          .eq("owner_id", auth.ownerId)
+          .eq("workspace_id", auth.workspaceId)
           .order("sort_order", { ascending: false })
           .limit(1);
         const nextOrder = (existing?.[0]?.sort_order ?? -1) + 1;
@@ -52,6 +52,7 @@ export const Route = createFileRoute("/api/public/v1/colunas")({
         const { data: created, error } = await supabaseAdmin
           .from("crm_lead_columns")
           .insert({
+            workspace_id: auth.workspaceId,
             owner_id: auth.ownerId,
             column_key: parsed.data.column_key,
             label: parsed.data.label,
@@ -79,7 +80,7 @@ export const Route = createFileRoute("/api/public/v1/colunas")({
         }
 
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-        let query = supabaseAdmin.from("crm_lead_columns").delete().eq("owner_id", auth.ownerId);
+        let query = supabaseAdmin.from("crm_lead_columns").delete().eq("workspace_id", auth.workspaceId);
         if (id) {
           if (!isUuid(id)) return apiJson({ error: "ID inválido" }, 400);
           query = query.eq("id", id);

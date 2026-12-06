@@ -5,6 +5,7 @@ function makeLead(overrides: Partial<CrmLeadRow>): CrmLeadRow {
   return {
     id: "00000000-0000-0000-0000-000000000001",
     owner_id: "00000000-0000-0000-0000-000000000099",
+    workspace_id: "00000000-0000-0000-0000-000000000098",
     seq_num: 1,
     code: "STJ-0001",
     data_entrada: "2026-12-01",

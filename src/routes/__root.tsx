@@ -80,17 +80,17 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "SkyTower Jacaré — CRM Imobiliário" },
+      { title: "CRM Digikasa — Gestão de Empreendimentos" },
       {
         name: "description",
         content:
-          "CRM comercial do empreendimento SkyTower Jacaré com painel de indicadores, gestão de leads e API REST ilimitada.",
+          "CRM Digikasa com contas independentes por empreendimento, gestão de leads, equipes e API REST ilimitada.",
       },
-      { property: "og:title", content: "SkyTower Jacaré — CRM Imobiliário" },
+      { property: "og:title", content: "CRM Digikasa — Gestão de Empreendimentos" },
       {
         property: "og:description",
         content:
-          "CRM comercial do empreendimento SkyTower Jacaré com painel de indicadores, gestão de leads e API REST ilimitada.",
+          "CRM Digikasa com contas independentes por empreendimento, gestão de leads, equipes e API REST ilimitada.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

@@ -20,7 +20,7 @@ export const Route = createFileRoute("/api/public/v1/listas")({
         let query = supabaseAdmin
           .from("crm_list_options")
           .select("id, category, label, sort_order")
-          .eq("owner_id", auth.ownerId)
+          .eq("workspace_id", auth.workspaceId)
           .order("sort_order", { ascending: true })
           .limit(500);
         if (category) query = query.eq("category", category);
@@ -56,6 +56,7 @@ export const Route = createFileRoute("/api/public/v1/listas")({
         const { data: created, error } = await supabaseAdmin
           .from("crm_list_options")
           .insert({
+            workspace_id: auth.workspaceId,
             owner_id: auth.ownerId,
             category: parsed.data.category,
             label: parsed.data.label,

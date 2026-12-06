@@ -87,15 +87,15 @@ export function AuthPage() {
           <Building2 className="h-5 w-5" />
         </div>
         <div>
-          <p className="text-base font-semibold leading-tight">SkyTower Jacaré</p>
-          <p className="text-xs text-muted-foreground">CRM Comercial</p>
+          <p className="text-base font-semibold leading-tight">CRM Digikasa</p>
+          <p className="text-xs text-muted-foreground">Gestão de empreendimentos</p>
         </div>
       </Link>
 
       <Card className="w-full max-w-md">
         <CardHeader>
           <CardTitle className="font-serif text-2xl font-normal">Acesso ao CRM</CardTitle>
-          <CardDescription>Entre para gerenciar os leads do SkyTower Jacaré e suas chaves de API.</CardDescription>
+          <CardDescription>Entre para gerenciar seus empreendimentos, leads, equipes e integrações.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-5">
           <div className="grid grid-cols-2 gap-2.5">

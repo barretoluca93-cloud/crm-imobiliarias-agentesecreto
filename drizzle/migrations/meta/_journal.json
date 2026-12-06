@@ -29,6 +29,20 @@
       "when": 1796582531699,
       "tag": "0003_add_shared_crm_users",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796583024428,
+      "tag": "0004_add_independent_development_workspaces",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796583458939,
+      "tag": "0005_backfill_remaining_workspace_links",
+      "breakpoints": true
     }
   ]
 }

@@ -34,4 +34,4 @@ use the editor.
 - REST endpoints live under `/api/public/v1` and verify a hashed, revocable API key before owner-scoped access; no application request quota is enforced.
 - Default spreadsheet lists and context are initialized by the signup database trigger, never by page reads, so deleted settings stay deleted.
 - Browser-safe validation and spreadsheet calculations are shared by UI and REST handlers so partial updates and follow-up alerts follow the same rules.
-- Workspace membership routes invited users to the primary owner's CRM; owner/editor/viewer permissions are enforced by database policies as well as hidden UI controls.
+- Each development is an independent workspace: leads, configuration, memberships and API keys are scoped by workspace ID, while owner/editor/viewer permissions are enforced by database policies and UI controls.

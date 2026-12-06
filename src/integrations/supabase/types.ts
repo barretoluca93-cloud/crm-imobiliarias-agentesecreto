@@ -25,6 +25,7 @@ export type Database = {
           name: string
           owner_id: string
           request_count: number
+          workspace_id: string | null
         }
         ComputedFields: never
         Insert: {
@@ -37,6 +38,7 @@ export type Database = {
           name: string
           owner_id: string
           request_count?: number
+          workspace_id?: string | null
         }
         Update: {
           created_at?: string
@@ -48,6 +50,7 @@ export type Database = {
           name?: string
           owner_id?: string
           request_count?: number
+          workspace_id?: string | null
         }
         Relationships: []
       }
@@ -60,6 +63,7 @@ export type Database = {
           sort_order: number
           updated_at: string
           value: string
+          workspace_id: string | null
         }
         ComputedFields: never
         Insert: {
@@ -70,6 +74,7 @@ export type Database = {
           sort_order?: number
           updated_at?: string
           value?: string
+          workspace_id?: string | null
         }
         Update: {
           field_key?: string
@@ -79,6 +84,7 @@ export type Database = {
           sort_order?: number
           updated_at?: string
           value?: string
+          workspace_id?: string | null
         }
         Relationships: []
       }
@@ -91,6 +97,7 @@ export type Database = {
           label: string
           owner_id: string
           sort_order: number
+          workspace_id: string | null
         }
         ComputedFields: never
         Insert: {
@@ -101,6 +108,7 @@ export type Database = {
           label: string
           owner_id: string
           sort_order?: number
+          workspace_id?: string | null
         }
         Update: {
           column_key?: string
@@ -110,6 +118,7 @@ export type Database = {
           label?: string
           owner_id?: string
           sort_order?: number
+          workspace_id?: string | null
         }
         Relationships: []
       }
@@ -149,6 +158,7 @@ export type Database = {
           valor_proposta: number | null
           visita_agendada: string
           whatsapp: string
+          workspace_id: string | null
         }
         ComputedFields: never
         Insert: {
@@ -186,6 +196,7 @@ export type Database = {
           valor_proposta?: number | null
           visita_agendada?: string
           whatsapp?: string
+          workspace_id?: string | null
         }
         Update: {
           campanha_anuncio?: string
@@ -222,6 +233,7 @@ export type Database = {
           valor_proposta?: number | null
           visita_agendada?: string
           whatsapp?: string
+          workspace_id?: string | null
         }
         Relationships: []
       }
@@ -233,6 +245,7 @@ export type Database = {
           label: string
           owner_id: string
           sort_order: number
+          workspace_id: string | null
         }
         ComputedFields: never
         Insert: {
@@ -242,6 +255,7 @@ export type Database = {
           label: string
           owner_id: string
           sort_order?: number
+          workspace_id?: string | null
         }
         Update: {
           category?: string
@@ -250,6 +264,7 @@ export type Database = {
           label?: string
           owner_id?: string
           sort_order?: number
+          workspace_id?: string | null
         }
         Relationships: []
       }
@@ -263,6 +278,7 @@ export type Database = {
           role: string
           status: string
           user_id: string | null
+          workspace_id: string | null
         }
         ComputedFields: never
         Insert: {
@@ -274,6 +290,7 @@ export type Database = {
           role: string
           status?: string
           user_id?: string | null
+          workspace_id?: string | null
         }
         Update: {
           email?: string
@@ -284,6 +301,29 @@ export type Database = {
           role?: string
           status?: string
           user_id?: string | null
+          workspace_id?: string | null
+        }
+        Relationships: []
+      }
+      crm_workspaces: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          owner_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          owner_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          owner_id?: string
         }
         Relationships: []
       }
@@ -300,20 +340,42 @@ export type Database = {
         Args: { _email: string; _user_id: string }
         Returns: undefined
       }
-      crm_workspace_can_edit: {
-        Args: Record<PropertyKey, never>
+      create_crm_workspace: {
+        Args: { _name: string }
+        Returns: {
+          created_at: string
+          id: string
+          name: string
+          owner_id: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "crm_workspaces"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
+      crm_workspace_can_access: {
+        Args: { _workspace_id: string }
         Returns: boolean
       }
-      crm_workspace_is_owner: {
-        Args: Record<PropertyKey, never>
-        Returns: boolean
-      }
-      crm_workspace_owner_id: {
-        Args: Record<PropertyKey, never>
-        Returns: string
-      }
-      crm_workspace_role: { Args: Record<PropertyKey, never>; Returns: string }
+      crm_workspace_can_edit:
+        | { Args: Record<PropertyKey, never>; Returns: boolean }
+        | { Args: { _workspace_id: string }; Returns: boolean }
+      crm_workspace_is_owner:
+        | { Args: Record<PropertyKey, never>; Returns: boolean }
+        | { Args: { _workspace_id: string }; Returns: boolean }
+      crm_workspace_owner_id:
+        | { Args: Record<PropertyKey, never>; Returns: string }
+        | { Args: { _workspace_id: string }; Returns: string }
+      crm_workspace_role:
+        | { Args: Record<PropertyKey, never>; Returns: string }
+        | { Args: { _workspace_id: string }; Returns: string }
       initialize_crm_workspace: { Args: { uid: string }; Returns: undefined }
+      initialize_crm_workspace_data: {
+        Args: { _name: string; _owner_id: string; _workspace_id: string }
+        Returns: undefined
+      }
       record_crm_api_request: { Args: { key_id: string }; Returns: undefined }
     }
     Enums: {

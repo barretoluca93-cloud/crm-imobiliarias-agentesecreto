@@ -1,26 +1,44 @@
-import { queryOptions } from "@tanstack/react-query";
+import { queryOptions, type QueryClient } from "@tanstack/react-query";
 import { getWorkspaceAccessFn, getWorkspaceDataFn, listApiKeysFn } from "@/lib/crm.functions";
 import { getWorkspaceUsersFn } from "@/lib/users.functions";
+import { listWorkspacesFn } from "@/lib/workspaces.functions";
+import { resolveWorkspaceId } from "@/lib/workspace-selection";
 import { DEFAULT_LISTS, LIST_CATEGORIES, type ListCategoryKey } from "@/lib/crm-constants";
 
-export const accessQueryOptions = queryOptions({
-  queryKey: ["crm", "access"],
-  queryFn: () => getWorkspaceAccessFn(),
+export const workspacesQueryOptions = queryOptions({
+  queryKey: ["crm", "workspaces"],
+  queryFn: () => listWorkspacesFn(),
 });
 
-export const usersQueryOptions = queryOptions({
-  queryKey: ["crm", "users"],
-  queryFn: () => getWorkspaceUsersFn(),
+export async function resolveSelectedWorkspace(queryClient: QueryClient): Promise<string> {
+  const workspaces = await queryClient.ensureQueryData(workspacesQueryOptions);
+  return resolveWorkspaceId(workspaces);
+}
+
+export async function loadSelectedWorkspace(queryClient: QueryClient): Promise<string> {
+  const workspaceId = await resolveSelectedWorkspace(queryClient);
+  await queryClient.ensureQueryData(workspaceQueryOptions(workspaceId));
+  return workspaceId;
+}
+
+export const accessQueryOptions = (workspaceId: string) => queryOptions({
+  queryKey: ["crm", "access", workspaceId],
+  queryFn: () => getWorkspaceAccessFn({ data: { workspaceId } }),
 });
 
-export const workspaceQueryOptions = queryOptions({
-  queryKey: ["crm", "workspace"],
-  queryFn: () => getWorkspaceDataFn(),
+export const usersQueryOptions = (workspaceId: string) => queryOptions({
+  queryKey: ["crm", "users", workspaceId],
+  queryFn: () => getWorkspaceUsersFn({ data: { workspaceId } }),
 });
 
-export const apiKeysQueryOptions = queryOptions({
-  queryKey: ["crm", "api-keys"],
-  queryFn: () => listApiKeysFn(),
+export const workspaceQueryOptions = (workspaceId: string) => queryOptions({
+  queryKey: ["crm", "workspace", workspaceId],
+  queryFn: () => getWorkspaceDataFn({ data: { workspaceId } }),
+});
+
+export const apiKeysQueryOptions = (workspaceId: string) => queryOptions({
+  queryKey: ["crm", "api-keys", workspaceId],
+  queryFn: () => listApiKeysFn({ data: { workspaceId } }),
 });
 
 export interface ListOptionRow {

@@ -20,7 +20,7 @@ export const Route = createFileRoute("/api/public/v1/listas/$id")({
         };
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
         const { data, error } = await supabaseAdmin.from("crm_list_options").update(patch)
-          .eq("id", params.id).eq("owner_id", auth.ownerId).select("id, category, label, sort_order").maybeSingle();
+          .eq("id", params.id).eq("workspace_id", auth.workspaceId).select("id, category, label, sort_order").maybeSingle();
         if (error) return apiJson({ error: "Não foi possível alterar a opção" }, 400);
         if (!data) return apiJson({ error: "Opção não encontrada" }, 404);
         return apiJson({ data });
@@ -40,7 +40,7 @@ export const Route = createFileRoute("/api/public/v1/listas/$id")({
           .from("crm_list_options")
           .delete()
           .eq("id", params.id)
-          .eq("owner_id", auth.ownerId);
+          .eq("workspace_id", auth.workspaceId);
         if (error) return apiJson({ error: error.message }, 500);
         return apiJson({ deleted: true, id: params.id });
       },
