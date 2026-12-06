@@ -244,6 +244,7 @@ function LeadsPage() {
                   <TableHead className="whitespace-nowrap">Motivo perda</TableHead>
                 </>
               ) : null}
+              {showAllCols ? <TableHead className="whitespace-nowrap">Última atualização</TableHead> : null}
               <TableHead className="whitespace-nowrap">Dias s/ contato</TableHead>
               <TableHead className="whitespace-nowrap">Follow-up</TableHead>
               <TableHead className="text-right">Ações</TableHead>
@@ -314,6 +315,7 @@ function LeadsPage() {
                       <TableCell className="whitespace-nowrap">{lead.motivo_perda_pausa || "—"}</TableCell>
                     </>
                   ) : null}
+                  {showAllCols ? <TableCell className="whitespace-nowrap">{new Date(lead.updated_at).toLocaleString("pt-BR")}</TableCell> : null}
                   <TableCell className="font-mono text-center">
                     {lead.dias_sem_contato !== null ? `${lead.dias_sem_contato}d` : "—"}
                   </TableCell>

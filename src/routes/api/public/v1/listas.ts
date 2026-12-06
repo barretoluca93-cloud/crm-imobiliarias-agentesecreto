@@ -9,11 +9,10 @@ export const Route = createFileRoute("/api/public/v1/listas")({
         return apiOptionsResponse();
       },
       GET: async ({ request }) => {
-        const { apiJson, authenticateApiRequest, ensureOwnerDefaultsServer } = await import("@/lib/api-auth.server");
+        const { apiJson, authenticateApiRequest } = await import("@/lib/api-auth.server");
         const auth = await authenticateApiRequest(request);
         if (!auth.ok) return auth.response;
 
-        await ensureOwnerDefaultsServer(auth.ownerId);
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
         const url = new URL(request.url);
         const category = url.searchParams.get("category")?.trim();

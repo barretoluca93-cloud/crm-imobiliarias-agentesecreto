@@ -4,16 +4,28 @@ import { contextItemUpsertSchema } from "@/lib/crm-schemas";
 export const Route = createFileRoute("/api/public/v1/contexto")({
   server: {
     handlers: {
+      DELETE: async ({ request }) => {
+        const { apiJson, authenticateApiRequest } = await import("@/lib/api-auth.server");
+        const auth = await authenticateApiRequest(request);
+        if (!auth.ok) return auth.response;
+        const key = new URL(request.url).searchParams.get("field_key");
+        if (!key || !/^[a-z0-9_]{1,80}$/i.test(key)) return apiJson({ error: "Informe ?field_key=chave_do_campo" }, 400);
+        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+        const { data, error } = await supabaseAdmin.from("crm_context_items").delete()
+          .eq("owner_id", auth.ownerId).eq("field_key", key).select("id").maybeSingle();
+        if (error) return apiJson({ error: "Não foi possível excluir o campo" }, 400);
+        if (!data) return apiJson({ error: "Campo não encontrado" }, 404);
+        return apiJson({ deleted: true, field_key: key });
+      },
       OPTIONS: async () => {
         const { apiOptionsResponse } = await import("@/lib/api-auth.server");
         return apiOptionsResponse();
       },
       GET: async ({ request }) => {
-        const { apiJson, authenticateApiRequest, ensureOwnerDefaultsServer } = await import("@/lib/api-auth.server");
+        const { apiJson, authenticateApiRequest } = await import("@/lib/api-auth.server");
         const auth = await authenticateApiRequest(request);
         if (!auth.ok) return auth.response;
 
-        await ensureOwnerDefaultsServer(auth.ownerId);
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
         const { data, error } = await supabaseAdmin
           .from("crm_context_items")

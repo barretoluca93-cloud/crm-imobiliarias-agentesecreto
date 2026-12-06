@@ -51,8 +51,22 @@ export const leadInputSchema = z.object({
   motivo_perda_pausa: z.string().trim().max(1000).optional().default(""),
 });
 
-export const leadPatchSchema = leadInputSchema.partial().extend({
+const leadPatchBaseSchema = leadInputSchema.partial().extend({
   append_historico: z.string().trim().min(1).max(3000).optional(),
+});
+
+// Zod defaults must not populate fields absent from a PATCH request.
+export const leadPatchSchema = z.record(z.string(), z.unknown()).transform((raw, ctx) => {
+  const parsed = leadPatchBaseSchema.safeParse(raw);
+  if (!parsed.success) {
+    for (const issue of parsed.error.issues) ctx.addIssue({ code: "custom", message: issue.message, path: issue.path });
+    return z.NEVER;
+  }
+  const result = parsed.data;
+  for (const key of Object.keys(result)) {
+    if (!(key in raw)) delete result[key as keyof typeof result];
+  }
+  return result;
 });
 
 export const listOptionCreateSchema = z.object({

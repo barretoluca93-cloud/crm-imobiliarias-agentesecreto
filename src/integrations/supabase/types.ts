@@ -224,7 +224,8 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      initialize_crm_workspace: { Args: { uid: string }; Returns: undefined }
+      record_crm_api_request: { Args: { key_id: string }; Returns: undefined }
     }
     Enums: {
       [_ in never]: never

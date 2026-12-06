@@ -9,23 +9,27 @@ export const Route = createFileRoute("/api/public/v1/painel")({
         return apiOptionsResponse();
       },
       GET: async ({ request }) => {
-        const { apiJson, authenticateApiRequest, ensureOwnerDefaultsServer } = await import("@/lib/api-auth.server");
+        const { apiJson, authenticateApiRequest } = await import("@/lib/api-auth.server");
         const auth = await authenticateApiRequest(request);
         if (!auth.ok) return auth.response;
 
-        await ensureOwnerDefaultsServer(auth.ownerId);
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
 
-        const [{ data: leads, error: leadsErr }, { data: stages }] = await Promise.all([
-          supabaseAdmin.from("crm_leads").select("*").eq("owner_id", auth.ownerId).limit(1000),
-          supabaseAdmin
+        const { data: stages } = await supabaseAdmin
             .from("crm_list_options")
             .select("label")
             .eq("owner_id", auth.ownerId)
             .eq("category", "etapa_funil")
-            .order("sort_order", { ascending: true }),
-        ]);
-        if (leadsErr) return apiJson({ error: leadsErr.message }, 500);
+            .order("sort_order", { ascending: true }).limit(500);
+        const leads: CrmLeadRow[] = [];
+        for (let offset = 0; ; offset += 1000) {
+          const res = await supabaseAdmin.from("crm_leads").select("*").eq("owner_id", auth.ownerId)
+            .order("seq_num", { ascending: false }).range(offset, offset + 999);
+          if (res.error) return apiJson({ error: "Não foi possível carregar o painel" }, 500);
+          const page = res.data ?? [];
+          leads.push(...page as CrmLeadRow[]);
+          if (page.length < 1000) break;
+        }
 
         const stageLabels = stages?.length ? stages.map((s) => s.label) : [...DEFAULT_LISTS.etapa_funil];
         const enriched = ((leads ?? []) as CrmLeadRow[]).map((row) => enrichLead(row));

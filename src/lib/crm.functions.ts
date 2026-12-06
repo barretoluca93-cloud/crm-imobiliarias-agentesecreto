@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { DEFAULT_CONTEXT_ITEMS, DEFAULT_LISTS, LIST_CATEGORIES, type CrmLeadRow } from "@/lib/crm-constants";
+import { type CrmLeadRow } from "@/lib/crm-constants";
 import {
   apiKeyCreateSchema,
   contextItemUpsertSchema,
@@ -15,55 +15,28 @@ import {
 export const getWorkspaceDataFn = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
-    const { supabase, userId } = context;
+    const { supabase } = context;
 
     const [listsRes, ctxRes] = await Promise.all([
       supabase.from("crm_list_options").select("id, category, label, sort_order").order("sort_order", { ascending: true }).limit(500),
       supabase.from("crm_context_items").select("id, field_key, label, value, sort_order, updated_at").order("sort_order", { ascending: true }).limit(100),
     ]);
 
-    let listOptions = listsRes.data ?? [];
-    let contextItems = ctxRes.data ?? [];
+    if (listsRes.error || ctxRes.error) throw new Error("Não foi possível carregar as configurações.");
+    const listOptions = listsRes.data ?? [];
+    const contextItems = ctxRes.data ?? [];
 
-    if (listOptions.length === 0) {
-      const seedRows: Array<{ owner_id: string; category: string; label: string; sort_order: number }> = [];
-      for (const cat of LIST_CATEGORIES) {
-        DEFAULT_LISTS[cat.key].forEach((label, idx) => {
-          seedRows.push({ owner_id: userId, category: cat.key, label, sort_order: idx });
-        });
-      }
-      const inserted = await supabase
-        .from("crm_list_options")
-        .upsert(seedRows, { onConflict: "owner_id,category,label" })
-        .select("id, category, label, sort_order")
-        .order("sort_order", { ascending: true });
-      listOptions = inserted.data ?? [];
+    const leads: CrmLeadRow[] = [];
+    for (let offset = 0; ; offset += 1000) {
+      const res = await supabase.from("crm_leads").select("*").order("seq_num", { ascending: false }).range(offset, offset + 999);
+      if (res.error) throw new Error("Não foi possível carregar os leads.");
+      const page = res.data ?? [];
+      leads.push(...page as CrmLeadRow[]);
+      if (page.length < 1000) break;
     }
-
-    if (contextItems.length === 0) {
-      const seedCtx = DEFAULT_CONTEXT_ITEMS.map((item, idx) => ({
-        owner_id: userId,
-        field_key: item.field_key,
-        label: item.label,
-        value: item.value,
-        sort_order: idx,
-      }));
-      const insertedCtx = await supabase
-        .from("crm_context_items")
-        .upsert(seedCtx, { onConflict: "owner_id,field_key" })
-        .select("id, field_key, label, value, sort_order, updated_at")
-        .order("sort_order", { ascending: true });
-      contextItems = insertedCtx.data ?? [];
-    }
-
-    const leadsRes = await supabase
-      .from("crm_leads")
-      .select("*")
-      .order("seq_num", { ascending: false })
-      .limit(1000);
 
     return {
-      leads: (leadsRes.data ?? []) as CrmLeadRow[],
+      leads,
       listOptions,
       contextItems,
     };

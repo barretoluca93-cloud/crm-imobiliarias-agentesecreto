@@ -1,5 +1,4 @@
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
-import { DEFAULT_CONTEXT_ITEMS, DEFAULT_LISTS, LIST_CATEGORIES } from "@/lib/crm-constants";
 
 export const API_CORS_HEADERS: Record<string, string> = {
   "Access-Control-Allow-Origin": "*",
@@ -81,44 +80,9 @@ export async function authenticateApiRequest(
     return { ok: false, response: apiJson({ error: "Chave de API desativada" }, 403) };
   }
 
-  await supabaseAdmin
-    .from("crm_api_keys")
-    .update({
-      request_count: Number(keyRow.request_count ?? 0) + 1,
-      last_used_at: new Date().toISOString(),
-    })
-    .eq("id", keyRow.id);
+  await supabaseAdmin.rpc("record_crm_api_request", { key_id: keyRow.id });
 
   return { ok: true, ownerId: keyRow.owner_id, keyId: keyRow.id };
-}
-
-export async function ensureOwnerDefaultsServer(ownerId: string): Promise<void> {
-  const [{ count: listCount }, { count: ctxCount }] = await Promise.all([
-    supabaseAdmin.from("crm_list_options").select("id", { count: "exact", head: true }).eq("owner_id", ownerId),
-    supabaseAdmin.from("crm_context_items").select("id", { count: "exact", head: true }).eq("owner_id", ownerId),
-  ]);
-
-  if ((listCount ?? 0) === 0) {
-    const rows: Array<{ owner_id: string; category: string; label: string; sort_order: number }> = [];
-    for (const cat of LIST_CATEGORIES) {
-      const items = DEFAULT_LISTS[cat.key];
-      items.forEach((label, idx) => {
-        rows.push({ owner_id: ownerId, category: cat.key, label, sort_order: idx });
-      });
-    }
-    await supabaseAdmin.from("crm_list_options").upsert(rows, { onConflict: "owner_id,category,label" });
-  }
-
-  if ((ctxCount ?? 0) === 0) {
-    const rows = DEFAULT_CONTEXT_ITEMS.map((item, idx) => ({
-      owner_id: ownerId,
-      field_key: item.field_key,
-      label: item.label,
-      value: item.value,
-      sort_order: idx,
-    }));
-    await supabaseAdmin.from("crm_context_items").upsert(rows, { onConflict: "owner_id,field_key" });
-  }
 }
 
 export function isUuid(value: string): boolean {

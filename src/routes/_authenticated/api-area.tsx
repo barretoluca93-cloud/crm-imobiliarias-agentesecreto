@@ -40,8 +40,10 @@ const ENDPOINTS = [
   { method: "GET", path: "/api/public/v1/listas", desc: "Listar todas as listas suspensas por categoria" },
   { method: "POST", path: "/api/public/v1/listas", desc: "Adicionar nova opção em qualquer lista suspensa" },
   { method: "DELETE", path: "/api/public/v1/listas/{id}", desc: "Remover opção de lista suspensa" },
+  { method: "PATCH", path: "/api/public/v1/listas/{id}", desc: "Alterar opção de lista suspensa" },
   { method: "GET", path: "/api/public/v1/contexto", desc: "Ler todas as informações do Contexto SkyTower" },
   { method: "PUT", path: "/api/public/v1/contexto", desc: "Alterar ou criar item do Contexto SkyTower" },
+  { method: "DELETE", path: "/api/public/v1/contexto?field_key=campo", desc: "Excluir um campo do contexto" },
 ] as const;
 
 const SAMPLE_LEAD_JSON = JSON.stringify(
@@ -136,6 +138,10 @@ function ApiAreaPage() {
     setRunning(true);
     const started = performance.now();
     try {
+      const target = new URL(testPath, window.location.origin);
+      if (target.origin !== window.location.origin || !target.pathname.startsWith("/api/public/v1/")) {
+        throw new Error("O testador aceita apenas endereços da API deste CRM.");
+      }
       const init: RequestInit = {
         method: testMethod,
         headers: {
@@ -146,7 +152,7 @@ function ApiAreaPage() {
       if (testMethod !== "GET" && testMethod !== "DELETE" && testBody.trim()) {
         init.body = testBody;
       }
-      const resp = await fetch(testPath, init);
+      const resp = await fetch(target, { ...init, redirect: "error" });
       const text = await resp.text();
       const ms = Math.round(performance.now() - started);
       setResult({ status: resp.status, ms, body: text });

@@ -8,6 +8,13 @@
       "when": 1796524256204,
       "tag": "0000_create_skytower_crm",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796571138899,
+      "tag": "0001_initialize_crm_on_signup",
+      "breakpoints": true
     }
   ]
 }
