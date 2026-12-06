@@ -45,7 +45,7 @@ function AuthenticatedLayout() {
           <Building2 className="h-4 w-4" />
         </div>
         <div className="min-w-0">
-          <p className="truncate text-sm font-semibold">SkyTower Jacaré</p>
+          <p className="truncate text-sm font-semibold">CRM Digikasa</p>
           <p className="truncate text-[11px] text-sidebar-foreground/70">Viva esse horizonte</p>
         </div>
       </div>
