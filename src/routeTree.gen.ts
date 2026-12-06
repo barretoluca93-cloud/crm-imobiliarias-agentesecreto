@@ -17,6 +17,7 @@ import { Route as AuthenticatedContextoRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedCrmRouteImport } from './routes/_authenticated/crm'
 import { Route as AuthenticatedLeadsRouteImport } from './routes/_authenticated/leads'
 import { Route as AuthenticatedListasRouteImport } from './routes/_authenticated/listas'
+import { Route as ApiPublicV1ColunasRouteImport } from './routes/api/public/v1/colunas'
 import { Route as ApiPublicV1ContextoRouteImport } from './routes/api/public/v1/contexto'
 import { Route as ApiPublicV1LeadsRouteImport } from './routes/api/public/v1/leads'
 import { Route as ApiPublicV1ListasRouteImport } from './routes/api/public/v1/listas'
@@ -63,6 +64,11 @@ const AuthenticatedListasRoute = AuthenticatedListasRouteImport.update({
   path: '/listas',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const ApiPublicV1ColunasRoute = ApiPublicV1ColunasRouteImport.update({
+  id: '/api/public/v1/colunas',
+  path: '/api/public/v1/colunas',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicV1ContextoRoute = ApiPublicV1ContextoRouteImport.update({
   id: '/api/public/v1/contexto',
   path: '/api/public/v1/contexto',
@@ -102,6 +108,7 @@ export interface FileRoutesByFullPath {
   '/crm': typeof AuthenticatedCrmRoute
   '/leads': typeof AuthenticatedLeadsRoute
   '/listas': typeof AuthenticatedListasRoute
+  '/api/public/v1/colunas': typeof ApiPublicV1ColunasRoute
   '/api/public/v1/contexto': typeof ApiPublicV1ContextoRoute
   '/api/public/v1/leads': typeof ApiPublicV1LeadsRouteWithChildren
   '/api/public/v1/listas': typeof ApiPublicV1ListasRouteWithChildren
@@ -117,6 +124,7 @@ export interface FileRoutesByTo {
   '/crm': typeof AuthenticatedCrmRoute
   '/leads': typeof AuthenticatedLeadsRoute
   '/listas': typeof AuthenticatedListasRoute
+  '/api/public/v1/colunas': typeof ApiPublicV1ColunasRoute
   '/api/public/v1/contexto': typeof ApiPublicV1ContextoRoute
   '/api/public/v1/leads': typeof ApiPublicV1LeadsRouteWithChildren
   '/api/public/v1/listas': typeof ApiPublicV1ListasRouteWithChildren
@@ -134,6 +142,7 @@ export interface FileRoutesById {
   '/_authenticated/crm': typeof AuthenticatedCrmRoute
   '/_authenticated/leads': typeof AuthenticatedLeadsRoute
   '/_authenticated/listas': typeof AuthenticatedListasRoute
+  '/api/public/v1/colunas': typeof ApiPublicV1ColunasRoute
   '/api/public/v1/contexto': typeof ApiPublicV1ContextoRoute
   '/api/public/v1/leads': typeof ApiPublicV1LeadsRouteWithChildren
   '/api/public/v1/listas': typeof ApiPublicV1ListasRouteWithChildren
@@ -151,6 +160,7 @@ export interface FileRouteTypes {
     | '/crm'
     | '/leads'
     | '/listas'
+    | '/api/public/v1/colunas'
     | '/api/public/v1/contexto'
     | '/api/public/v1/leads'
     | '/api/public/v1/listas'
@@ -166,6 +176,7 @@ export interface FileRouteTypes {
     | '/crm'
     | '/leads'
     | '/listas'
+    | '/api/public/v1/colunas'
     | '/api/public/v1/contexto'
     | '/api/public/v1/leads'
     | '/api/public/v1/listas'
@@ -182,6 +193,7 @@ export interface FileRouteTypes {
     | '/_authenticated/crm'
     | '/_authenticated/leads'
     | '/_authenticated/listas'
+    | '/api/public/v1/colunas'
     | '/api/public/v1/contexto'
     | '/api/public/v1/leads'
     | '/api/public/v1/listas'
@@ -194,6 +206,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
+  ApiPublicV1ColunasRoute: typeof ApiPublicV1ColunasRoute
   ApiPublicV1ContextoRoute: typeof ApiPublicV1ContextoRoute
   ApiPublicV1LeadsRoute: typeof ApiPublicV1LeadsRouteWithChildren
   ApiPublicV1ListasRoute: typeof ApiPublicV1ListasRouteWithChildren
@@ -257,6 +270,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/listas'
       preLoaderRoute: typeof AuthenticatedListasRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/api/public/v1/colunas': {
+      id: '/api/public/v1/colunas'
+      path: '/api/public/v1/colunas'
+      fullPath: '/api/public/v1/colunas'
+      preLoaderRoute: typeof ApiPublicV1ColunasRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/api/public/v1/contexto': {
       id: '/api/public/v1/contexto'
@@ -348,6 +368,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
+  ApiPublicV1ColunasRoute: ApiPublicV1ColunasRoute,
   ApiPublicV1ContextoRoute: ApiPublicV1ContextoRoute,
   ApiPublicV1LeadsRoute: ApiPublicV1LeadsRouteWithChildren,
   ApiPublicV1ListasRoute: ApiPublicV1ListasRouteWithChildren,

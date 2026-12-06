@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
-import { todayIsoDate, type CrmLeadRow, type ListCategoryKey } from "@/lib/crm-constants";
+import { todayIsoDate, type CrmLeadColumn, type CrmLeadRow, type ListCategoryKey } from "@/lib/crm-constants";
 import { getOptionLabels, type ListOptionRow } from "@/lib/crm-queries";
 
 export interface LeadFormValues {
@@ -38,6 +38,7 @@ export interface LeadFormValues {
   proposta_enviada: string;
   valor_proposta: string;
   motivo_perda_pausa: string;
+  custom_fields: Record<string, string>;
 }
 
 function emptyForm(): LeadFormValues {
@@ -69,10 +70,17 @@ function emptyForm(): LeadFormValues {
     proposta_enviada: "Não",
     valor_proposta: "",
     motivo_perda_pausa: "",
+    custom_fields: {},
   };
 }
 
 function leadToForm(lead: CrmLeadRow): LeadFormValues {
+  const customStrings: Record<string, string> = {};
+  if (lead.custom_fields && typeof lead.custom_fields === "object") {
+    for (const [k, v] of Object.entries(lead.custom_fields)) {
+      if (v !== null && v !== undefined) customStrings[k] = String(v);
+    }
+  }
   return {
     data_entrada: lead.data_entrada ?? todayIsoDate(),
     nome: lead.nome,
@@ -101,6 +109,7 @@ function leadToForm(lead: CrmLeadRow): LeadFormValues {
     proposta_enviada: lead.proposta_enviada,
     valor_proposta: lead.valor_proposta !== null ? String(lead.valor_proposta) : "",
     motivo_perda_pausa: lead.motivo_perda_pausa,
+    custom_fields: customStrings,
   };
 }
 
@@ -109,11 +118,12 @@ interface LeadFormDialogProps {
   onOpenChange: (open: boolean) => void;
   lead: CrmLeadRow | null;
   listOptions: readonly ListOptionRow[];
+  leadColumns: readonly CrmLeadColumn[];
   saving: boolean;
   onSave: (values: LeadFormValues) => Promise<void>;
 }
 
-export function LeadFormDialog({ open, onOpenChange, lead, listOptions, saving, onSave }: LeadFormDialogProps) {
+export function LeadFormDialog({ open, onOpenChange, lead, listOptions, leadColumns, saving, onSave }: LeadFormDialogProps) {
   const [form, setForm] = useState<LeadFormValues>(() => (lead ? leadToForm(lead) : emptyForm()));
   const [noteEntry, setNoteEntry] = useState("");
 
@@ -128,6 +138,10 @@ export function LeadFormDialog({ open, onOpenChange, lead, listOptions, saving, 
     setForm((prev) => ({ ...prev, [key]: value }));
   }
 
+  function setCustomField(columnKey: string, value: string) {
+    setForm((prev) => ({ ...prev, custom_fields: { ...prev.custom_fields, [columnKey]: value } }));
+  }
+
   function appendNote() {
     const text = noteEntry.trim();
     if (!text) return;
@@ -139,7 +153,7 @@ export function LeadFormDialog({ open, onOpenChange, lead, listOptions, saving, 
 
   function renderSelect(label: string, key: keyof LeadFormValues, category: ListCategoryKey) {
     const options = getOptionLabels(listOptions, category);
-    const current = form[key];
+    const current = String(form[key] ?? "");
     const allOptions = current && !options.includes(current) ? [current, ...options] : options;
     return (
       <div className="space-y-1.5">
@@ -181,11 +195,12 @@ export function LeadFormDialog({ open, onOpenChange, lead, listOptions, saving, 
 
         <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
           <Tabs defaultValue="contato">
-            <TabsList className="grid w-full grid-cols-2 sm:grid-cols-4">
+            <TabsList className={`grid w-full grid-cols-2 ${leadColumns.length > 0 ? "sm:grid-cols-5" : "sm:grid-cols-4"}`}>
               <TabsTrigger value="contato">Contato</TabsTrigger>
               <TabsTrigger value="qualificacao">Qualificação</TabsTrigger>
               <TabsTrigger value="funil">Funil & Ação</TabsTrigger>
               <TabsTrigger value="historico">Histórico & Proposta</TabsTrigger>
+              {leadColumns.length > 0 ? <TabsTrigger value="extras">Extras ({leadColumns.length})</TabsTrigger> : null}
             </TabsList>
 
             <TabsContent value="contato" className="grid gap-3 pt-3 sm:grid-cols-2">
@@ -295,6 +310,23 @@ export function LeadFormDialog({ open, onOpenChange, lead, listOptions, saving, 
                 <Textarea id="lead-hist" rows={5} value={form.historico} onChange={(e) => setField("historico", e.target.value)} />
               </div>
             </TabsContent>
+
+            {leadColumns.length > 0 ? (
+              <TabsContent value="extras" className="grid gap-3 pt-3 sm:grid-cols-2">
+                {leadColumns.map((col) => (
+                  <div key={col.id} className="space-y-1.5">
+                    <Label htmlFor={`custom-${col.column_key}`}>{col.label}</Label>
+                    <Input
+                      id={`custom-${col.column_key}`}
+                      type={col.data_type === "number" ? "number" : col.data_type === "date" ? "date" : "text"}
+                      step={col.data_type === "number" ? "any" : undefined}
+                      value={form.custom_fields[col.column_key] ?? ""}
+                      onChange={(e) => setCustomField(col.column_key, e.target.value)}
+                    />
+                  </div>
+                ))}
+              </TabsContent>
+            ) : null}
           </Tabs>
 
           <DialogFooter>

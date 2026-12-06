@@ -34,6 +34,7 @@ function makeLead(overrides: Partial<CrmLeadRow>): CrmLeadRow {
     proposta_enviada: "Não",
     valor_proposta: null,
     motivo_perda_pausa: "",
+    custom_fields: {},
     created_at: "2026-12-01T12:00:00Z",
     updated_at: "2026-12-05T12:00:00Z",
     ...overrides,

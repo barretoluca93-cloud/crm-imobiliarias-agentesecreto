@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { leadPatchSchema, toLeadUpdate } from "@/lib/crm-schemas";
+import { slugifyColumnKey } from "@/lib/crm-constants";
+import { leadColumnCreateSchema, leadPatchSchema, toLeadUpdate } from "@/lib/crm-schemas";
 
 describe("API changes preserve other CRM data", () => {
   it("changes only the supplied stage, leaving contact and qualification intact", () => {
@@ -14,5 +15,22 @@ describe("API changes preserve other CRM data", () => {
   it("does not accept owner or automatic code changes", () => {
     const patch = toLeadUpdate(leadPatchSchema.parse({ owner_id: "other-account", code: "STJ-9999", nome: "Carlos" }));
     expect(patch).toEqual({ nome: "Carlos" });
+  });
+  it("generates clean column keys from Portuguese labels", () => {
+    expect(slugifyColumnKey("Andar desejado")).toBe("andar_desejado");
+    expect(slugifyColumnKey("Observação VIP (2026)")).toBe("observacao_vip_2026");
+    expect(leadColumnCreateSchema.parse({ label: "Profissão", data_type: "text" })).toEqual({
+      label: "Profissão",
+      column_key: "profissao",
+      data_type: "text",
+    });
+  });
+  it("merges custom column edits without erasing other custom columns", () => {
+    const existing = { profissao: "Engenheiro", andar_desejado: 8 };
+    const patch = toLeadUpdate(leadPatchSchema.parse({ custom_fields: { andar_desejado: 12 } }), undefined, existing);
+    expect(patch.custom_fields).toEqual({ profissao: "Engenheiro", andar_desejado: 12 });
+
+    const cleared = toLeadUpdate(leadPatchSchema.parse({ custom_fields: { profissao: "" } }), undefined, existing);
+    expect(cleared.custom_fields).toEqual({ andar_desejado: 8 });
   });
 });

@@ -1,10 +1,11 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { type CrmLeadRow } from "@/lib/crm-constants";
+import { type CrmLeadColumn, type CrmLeadRow } from "@/lib/crm-constants";
 import {
   apiKeyCreateSchema,
   contextItemUpsertSchema,
+  leadColumnCreateSchema,
   leadInputSchema,
   leadPatchSchema,
   listOptionCreateSchema,
@@ -17,14 +18,16 @@ export const getWorkspaceDataFn = createServerFn({ method: "GET" })
   .handler(async ({ context }) => {
     const { supabase } = context;
 
-    const [listsRes, ctxRes] = await Promise.all([
+    const [listsRes, ctxRes, colsRes] = await Promise.all([
       supabase.from("crm_list_options").select("id, category, label, sort_order").order("sort_order", { ascending: true }).limit(500),
       supabase.from("crm_context_items").select("id, field_key, label, value, sort_order, updated_at").order("sort_order", { ascending: true }).limit(100),
+      supabase.from("crm_lead_columns").select("id, column_key, label, data_type, sort_order").order("sort_order", { ascending: true }).order("created_at", { ascending: true }).limit(100),
     ]);
 
-    if (listsRes.error || ctxRes.error) throw new Error("Não foi possível carregar as configurações.");
+    if (listsRes.error || ctxRes.error || colsRes.error) throw new Error("Não foi possível carregar as configurações.");
     const listOptions = listsRes.data ?? [];
     const contextItems = ctxRes.data ?? [];
+    const leadColumns = (colsRes.data ?? []) as CrmLeadColumn[];
 
     const leads: CrmLeadRow[] = [];
     for (let offset = 0; ; offset += 1000) {
@@ -39,6 +42,7 @@ export const getWorkspaceDataFn = createServerFn({ method: "GET" })
       leads,
       listOptions,
       contextItems,
+      leadColumns,
     };
   });
 
@@ -62,11 +66,13 @@ export const updateLeadFn = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { supabase } = context;
     let prevHistorico: string | undefined;
-    if (data.patch.append_historico) {
-      const { data: existing } = await supabase.from("crm_leads").select("historico").eq("id", data.id).single();
+    let prevCustomFields: unknown;
+    if (data.patch.append_historico || data.patch.custom_fields !== undefined) {
+      const { data: existing } = await supabase.from("crm_leads").select("historico, custom_fields").eq("id", data.id).single();
       prevHistorico = existing?.historico ?? "";
+      prevCustomFields = existing?.custom_fields;
     }
-    const updatePayload = toLeadUpdate(data.patch, prevHistorico);
+    const updatePayload = toLeadUpdate(data.patch, prevHistorico, prevCustomFields);
 
     const { data: updated, error } = await supabase
       .from("crm_leads")
@@ -85,6 +91,43 @@ export const deleteLeadFn = createServerFn({ method: "POST" })
     const { error } = await context.supabase.from("crm_leads").delete().eq("id", data.id);
     if (error) throw new Error(error.message);
     return { deleted: true, id: data.id };
+  });
+
+export const createLeadColumnFn = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input) => leadColumnCreateSchema.parse(input))
+  .handler(async ({ data, context }) => {
+    const { data: existing } = await context.supabase
+      .from("crm_lead_columns")
+      .select("sort_order")
+      .order("sort_order", { ascending: false })
+      .limit(1);
+    const nextOrder = (existing?.[0]?.sort_order ?? -1) + 1;
+    const { data: created, error } = await context.supabase
+      .from("crm_lead_columns")
+      .insert({
+        owner_id: context.userId,
+        column_key: data.column_key,
+        label: data.label,
+        data_type: data.data_type,
+        sort_order: nextOrder,
+      })
+      .select("id, column_key, label, data_type, sort_order")
+      .single();
+    if (error) {
+      if (error.code === "23505") throw new Error("Já existe uma coluna com esse nome.");
+      throw new Error(error.message);
+    }
+    return created as CrmLeadColumn;
+  });
+
+export const deleteLeadColumnFn = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input) => z.object({ id: z.string().uuid() }).parse(input))
+  .handler(async ({ data, context }) => {
+    const { error } = await context.supabase.from("crm_lead_columns").delete().eq("id", data.id);
+    if (error) throw new Error(error.message);
+    return { deleted: true };
   });
 
 export const addListOptionFn = createServerFn({ method: "POST" })

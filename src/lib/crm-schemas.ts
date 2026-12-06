@@ -1,6 +1,6 @@
 import { z } from "zod";
 import type { Database } from "@/integrations/supabase/types";
-import { todayIsoDate } from "@/lib/crm-constants";
+import { slugifyColumnKey, todayIsoDate, type CustomFieldsMap } from "@/lib/crm-constants";
 
 type LeadInsertRow = Database["public"]["Tables"]["crm_leads"]["Insert"];
 type LeadUpdateRow = Database["public"]["Tables"]["crm_leads"]["Update"];
@@ -20,6 +20,49 @@ const optionalMoney = z
     if (!Number.isFinite(n) || n < 0) throw new Error("Valor da proposta inválido");
     return Math.round(n * 100) / 100;
   });
+
+export const customFieldsSchema = z
+  .record(
+    z.string().trim().min(1).max(64).regex(/^[a-z0-9_]+$/i, "Chave de coluna inválida"),
+    z.union([z.string().max(2000), z.number().finite(), z.null()]),
+  )
+  .transform((record) => {
+    const clean: CustomFieldsMap = {};
+    for (const [k, v] of Object.entries(record)) {
+      const key = k.toLowerCase();
+      if (v === null || (typeof v === "string" && v.trim() === "")) {
+        clean[key] = null;
+      } else if (typeof v === "string") {
+        clean[key] = v.trim();
+      } else {
+        clean[key] = v;
+      }
+    }
+    return clean;
+  });
+
+export function normalizeCustomFields(raw: unknown): CustomFieldsMap {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return {};
+  const out: CustomFieldsMap = {};
+  for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
+    if (typeof v === "string" || typeof v === "number" || v === null) {
+      out[k] = v;
+    }
+  }
+  return out;
+}
+
+export function mergeCustomFields(existing: unknown, patch: CustomFieldsMap): CustomFieldsMap {
+  const merged: CustomFieldsMap = { ...normalizeCustomFields(existing) };
+  for (const [k, v] of Object.entries(patch)) {
+    if (v === null || v === "") {
+      delete merged[k];
+    } else {
+      merged[k] = v;
+    }
+  }
+  return merged;
+}
 
 export const leadInputSchema = z.object({
   data_entrada: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
@@ -49,6 +92,7 @@ export const leadInputSchema = z.object({
   proposta_enviada: z.string().trim().max(40).optional().default("Não"),
   valor_proposta: optionalMoney,
   motivo_perda_pausa: z.string().trim().max(1000).optional().default(""),
+  custom_fields: customFieldsSchema.optional().default({}),
 });
 
 const leadPatchBaseSchema = leadInputSchema.partial().extend({
@@ -86,10 +130,29 @@ export const apiKeyCreateSchema = z.object({
   name: z.string().trim().min(1, "Informe um nome para a chave").max(120),
 });
 
+export const leadColumnCreateSchema = z
+  .object({
+    label: z.string().trim().min(1, "Informe o nome da coluna").max(80),
+    column_key: z
+      .string()
+      .trim()
+      .min(1)
+      .max(60)
+      .regex(/^[a-z0-9_]+$/i, "Use apenas letras, números e _")
+      .optional(),
+    data_type: z.enum(["text", "number", "date"]).optional().default("text"),
+  })
+  .transform((val) => ({
+    label: val.label,
+    column_key: (val.column_key ? val.column_key.toLowerCase() : slugifyColumnKey(val.label)),
+    data_type: val.data_type,
+  }));
+
 export type LeadInput = z.infer<typeof leadInputSchema>;
 export type LeadPatch = z.infer<typeof leadPatchSchema>;
 
 export function toLeadInsert(ownerId: string, input: LeadInput): LeadInsertRow {
+  const cleanCustom = mergeCustomFields({}, input.custom_fields);
   return {
     owner_id: ownerId,
     seq_num: 0,
@@ -120,10 +183,15 @@ export function toLeadInsert(ownerId: string, input: LeadInput): LeadInsertRow {
     proposta_enviada: input.proposta_enviada,
     valor_proposta: input.valor_proposta ?? null,
     motivo_perda_pausa: input.motivo_perda_pausa,
+    custom_fields: cleanCustom,
   };
 }
 
-export function toLeadUpdate(patch: LeadPatch, existingHistorico?: string): LeadUpdateRow {
+export function toLeadUpdate(
+  patch: LeadPatch,
+  existingHistorico?: string,
+  existingCustomFields?: unknown,
+): LeadUpdateRow {
   const out: LeadUpdateRow = {};
   if (patch.data_entrada !== undefined) out.data_entrada = patch.data_entrada;
   if (patch.nome !== undefined) out.nome = patch.nome;
@@ -152,6 +220,9 @@ export function toLeadUpdate(patch: LeadPatch, existingHistorico?: string): Lead
   if (patch.proposta_enviada !== undefined) out.proposta_enviada = patch.proposta_enviada;
   if (patch.valor_proposta !== undefined) out.valor_proposta = patch.valor_proposta;
   if (patch.motivo_perda_pausa !== undefined) out.motivo_perda_pausa = patch.motivo_perda_pausa;
+  if (patch.custom_fields !== undefined) {
+    out.custom_fields = mergeCustomFields(existingCustomFields, patch.custom_fields);
+  }
   if (patch.append_historico) {
     const prev = (out.historico ?? existingHistorico ?? "").trim();
     out.historico = prev ? `${prev}\n${patch.append_historico}` : patch.append_historico;

@@ -1,5 +1,29 @@
 export type FollowUpAlert = "AÇÃO ATRASADA" | "RETOMAR CONTATO" | "Em dia";
 
+export type LeadColumnType = "text" | "number" | "date";
+
+export type CustomFieldValue = string | number | null;
+export type CustomFieldsMap = Record<string, CustomFieldValue>;
+
+export interface CrmLeadColumn {
+  id: string;
+  column_key: string;
+  label: string;
+  data_type: LeadColumnType;
+  sort_order: number;
+}
+
+export function slugifyColumnKey(label: string): string {
+  const normalized = label
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "_")
+    .replace(/^_+|_+$/g, "")
+    .slice(0, 60);
+  return normalized || "coluna";
+}
+
 export interface CrmLeadRow {
   id: string;
   owner_id: string;
@@ -32,6 +56,7 @@ export interface CrmLeadRow {
   proposta_enviada: string;
   valor_proposta: number | null;
   motivo_perda_pausa: string;
+  custom_fields: CustomFieldsMap;
   created_at: string;
   updated_at: string;
 }

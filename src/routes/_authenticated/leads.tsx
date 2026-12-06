@@ -1,17 +1,18 @@
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { Columns3, Pencil, Plus, Search, Trash2 } from "lucide-react";
+import { Columns3, Pencil, Plus, Search, TableProperties, Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
+import { LeadColumnsDialog } from "@/components/LeadColumnsDialog";
 import { LeadFormDialog, type LeadFormValues } from "@/components/LeadFormDialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { enrichLead, type CrmLeadRow, type FollowUpAlert } from "@/lib/crm-constants";
-import { createLeadFn, deleteLeadFn, updateLeadFn } from "@/lib/crm.functions";
+import { enrichLead, type CrmLeadColumn, type CrmLeadRow, type FollowUpAlert, type LeadColumnType } from "@/lib/crm-constants";
+import { createLeadColumnFn, createLeadFn, deleteLeadColumnFn, deleteLeadFn, updateLeadFn } from "@/lib/crm.functions";
 import { getOptionLabels, workspaceQueryOptions } from "@/lib/crm-queries";
 
 export const Route = createFileRoute("/_authenticated/leads")({
@@ -41,12 +42,77 @@ function tempBadgeClass(temp: string): string {
   return "crm-badge-cold";
 }
 
+function InlineCustomCell({
+  column,
+  value,
+  onCommit,
+}: {
+  column: CrmLeadColumn;
+  value: string | number | null | undefined;
+  onCommit: (nextValue: string | number | null) => Promise<void>;
+}) {
+  const initial = value !== null && value !== undefined ? String(value) : "";
+  const [draft, setDraft] = useState(initial);
+  const [prevProp, setPrevProp] = useState(initial);
+  const [busy, setBusy] = useState(false);
+
+  if (initial !== prevProp) {
+    setPrevProp(initial);
+    setDraft(initial);
+  }
+
+  async function commit() {
+    const trimmed = draft.trim();
+    if (trimmed === initial) return;
+    let parsed: string | number | null = trimmed === "" ? null : trimmed;
+    if (column.data_type === "number" && trimmed !== "") {
+      const num = Number(trimmed.replace(",", "."));
+      if (!Number.isFinite(num)) {
+        toast.error(`Valor numérico inválido em "${column.label}".`);
+        setDraft(initial);
+        return;
+      }
+      parsed = num;
+    }
+    setBusy(true);
+    try {
+      await onCommit(parsed);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <Input
+      aria-label={column.label}
+      type={column.data_type === "number" ? "number" : column.data_type === "date" ? "date" : "text"}
+      step={column.data_type === "number" ? "any" : undefined}
+      value={draft}
+      disabled={busy}
+      placeholder="—"
+      onChange={(e) => setDraft(e.target.value)}
+      onBlur={() => void commit()}
+      onKeyDown={(e) => {
+        if (e.key === "Enter") {
+          e.currentTarget.blur();
+        } else if (e.key === "Escape") {
+          setDraft(initial);
+          e.currentTarget.blur();
+        }
+      }}
+      className="h-7 min-w-28 border-transparent bg-transparent px-1.5 text-xs shadow-none hover:border-border focus-visible:border-ring focus-visible:bg-background"
+    />
+  );
+}
+
 function LeadsPage() {
   const queryClient = useQueryClient();
   const { data } = useSuspenseQuery(workspaceQueryOptions);
   const createLead = useServerFn(createLeadFn);
   const updateLead = useServerFn(updateLeadFn);
   const deleteLead = useServerFn(deleteLeadFn);
+  const createLeadColumn = useServerFn(createLeadColumnFn);
+  const deleteLeadColumn = useServerFn(deleteLeadColumnFn);
 
   const [search, setSearch] = useState("");
   const [stageFilter, setStageFilter] = useState("ALL");
@@ -54,11 +120,13 @@ function LeadsPage() {
   const [alertFilter, setAlertFilter] = useState("ALL");
   const [showAllCols, setShowAllCols] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [columnsOpen, setColumnsOpen] = useState(false);
   const [editingLead, setEditingLead] = useState<CrmLeadRow | null>(null);
   const [saving, setSaving] = useState(false);
 
   const stages = getOptionLabels(data.listOptions, "etapa_funil");
   const temps = getOptionLabels(data.listOptions, "temperatura");
+  const leadColumns = data.leadColumns;
 
   const enriched = useMemo(() => data.leads.map((l) => enrichLead(l)), [data.leads]);
 
@@ -69,12 +137,16 @@ function LeadsPage() {
       if (tempFilter !== "ALL" && lead.temperatura !== tempFilter) return false;
       if (alertFilter !== "ALL" && lead.alerta_followup !== alertFilter) return false;
       if (!q) return true;
+      const customMatch = Object.values(lead.custom_fields ?? {}).some(
+        (val) => val !== null && val !== undefined && String(val).toLowerCase().includes(q),
+      );
       return (
         lead.nome.toLowerCase().includes(q) ||
         (lead.code ?? "").toLowerCase().includes(q) ||
         lead.whatsapp.toLowerCase().includes(q) ||
         lead.email.toLowerCase().includes(q) ||
-        lead.responsavel.toLowerCase().includes(q)
+        lead.responsavel.toLowerCase().includes(q) ||
+        customMatch
       );
     });
   }, [enriched, search, stageFilter, tempFilter, alertFilter]);
@@ -82,12 +154,26 @@ function LeadsPage() {
   async function handleSave(values: LeadFormValues) {
     setSaving(true);
     try {
+      const customFields: Record<string, string | number | null> = {};
+      for (const col of leadColumns) {
+        const raw = (values.custom_fields[col.column_key] ?? "").trim();
+        if (raw === "") {
+          customFields[col.column_key] = null;
+        } else if (col.data_type === "number") {
+          const num = Number(raw.replace(",", "."));
+          if (!Number.isFinite(num)) throw new Error(`Valor numérico inválido em "${col.label}".`);
+          customFields[col.column_key] = num;
+        } else {
+          customFields[col.column_key] = raw;
+        }
+      }
       const payload = {
         ...values,
         ultimo_contato: values.ultimo_contato || null,
         data_proxima_acao: values.data_proxima_acao || null,
         data_visita: values.data_visita || null,
         valor_proposta: values.valor_proposta ? Number(values.valor_proposta) : null,
+        ...(leadColumns.length > 0 ? { custom_fields: customFields } : {}),
       };
       if (editingLead) {
         await updateLead({ data: { id: editingLead.id, patch: payload } });
@@ -116,6 +202,37 @@ function LeadsPage() {
     }
   }
 
+  async function handleQuickCustomCell(leadId: string, columnKey: string, nextValue: string | number | null) {
+    try {
+      await updateLead({ data: { id: leadId, patch: { custom_fields: { [columnKey]: nextValue } } } });
+      await queryClient.invalidateQueries({ queryKey: ["crm", "workspace"] });
+      toast.success("Célula salva.");
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Erro ao salvar valor.");
+    }
+  }
+
+  async function handleCreateColumn(input: { label: string; data_type: LeadColumnType }) {
+    try {
+      await createLeadColumn({ data: input });
+      await queryClient.invalidateQueries({ queryKey: ["crm", "workspace"] });
+      toast.success(`Coluna "${input.label}" adicionada.`);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Erro ao criar coluna.");
+    }
+  }
+
+  async function handleDeleteColumn(col: CrmLeadColumn) {
+    if (!window.confirm(`Remover a coluna "${col.label}" da tabela de leads?`)) return;
+    try {
+      await deleteLeadColumn({ data: { id: col.id } });
+      await queryClient.invalidateQueries({ queryKey: ["crm", "workspace"] });
+      toast.success(`Coluna "${col.label}" removida.`);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Erro ao remover coluna.");
+    }
+  }
+
   async function handleDelete(lead: CrmLeadRow) {
     if (!window.confirm(`Excluir o lead ${lead.code ?? ""} (${lead.nome})?`)) return;
     try {
@@ -138,9 +255,13 @@ function LeadsPage() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
+          <Button variant="outline" size="sm" onClick={() => setColumnsOpen(true)}>
+            <TableProperties className="mr-1.5 h-4 w-4" />
+            Adicionar coluna
+          </Button>
           <Button variant="outline" size="sm" onClick={() => setShowAllCols((v) => !v)}>
             <Columns3 className="mr-1.5 h-4 w-4" />
-            {showAllCols ? "Visão essencial" : "Todas as 31 colunas"}
+            {showAllCols ? "Visão essencial" : `Todas as ${31 + leadColumns.length} colunas`}
           </Button>
           <Button
             size="sm"
@@ -247,13 +368,31 @@ function LeadsPage() {
               {showAllCols ? <TableHead className="whitespace-nowrap">Última atualização</TableHead> : null}
               <TableHead className="whitespace-nowrap">Dias s/ contato</TableHead>
               <TableHead className="whitespace-nowrap">Follow-up</TableHead>
+              {leadColumns.map((col) => (
+                <TableHead key={col.id} className="whitespace-nowrap">
+                  {col.label}
+                </TableHead>
+              ))}
+              <TableHead className="w-10 px-1 text-center">
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  className="h-7 w-7"
+                  aria-label="Adicionar nova coluna"
+                  title="Adicionar nova coluna"
+                  onClick={() => setColumnsOpen(true)}
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                </Button>
+              </TableHead>
               <TableHead className="text-right">Ações</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
             {filtered.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={showAllCols ? 30 : 14} className="py-12 text-center text-sm text-muted-foreground">
+                <TableCell colSpan={(showAllCols ? 31 : 15) + leadColumns.length} className="py-12 text-center text-sm text-muted-foreground">
                   Nenhum lead encontrado. Clique em <strong>Novo Lead</strong> ou adicione via API REST.
                 </TableCell>
               </TableRow>
@@ -324,6 +463,16 @@ function LeadsPage() {
                       {lead.alerta_followup}
                     </Badge>
                   </TableCell>
+                  {leadColumns.map((col) => (
+                    <TableCell key={col.id} className="p-1">
+                      <InlineCustomCell
+                        column={col}
+                        value={lead.custom_fields?.[col.column_key]}
+                        onCommit={(val) => handleQuickCustomCell(lead.id, col.column_key, val)}
+                      />
+                    </TableCell>
+                  ))}
+                  <TableCell className="w-10 px-1" />
                   <TableCell className="text-right whitespace-nowrap">
                     <Button
                       variant="ghost"
@@ -357,8 +506,17 @@ function LeadsPage() {
         onOpenChange={setDialogOpen}
         lead={editingLead}
         listOptions={data.listOptions}
+        leadColumns={leadColumns}
         saving={saving}
         onSave={handleSave}
+      />
+
+      <LeadColumnsDialog
+        open={columnsOpen}
+        onOpenChange={setColumnsOpen}
+        columns={leadColumns}
+        onCreate={handleCreateColumn}
+        onDelete={handleDeleteColumn}
       />
     </div>
   );

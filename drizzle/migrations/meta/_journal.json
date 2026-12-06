@@ -15,6 +15,13 @@
       "when": 1796571138899,
       "tag": "0001_initialize_crm_on_signup",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796582044107,
+      "tag": "0002_add_crm_lead_columns",
+      "breakpoints": true
     }
   ]
 }

@@ -1,0 +1,96 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { leadColumnCreateSchema } from "@/lib/crm-schemas";
+
+export const Route = createFileRoute("/api/public/v1/colunas")({
+  server: {
+    handlers: {
+      OPTIONS: async () => {
+        const { apiOptionsResponse } = await import("@/lib/api-auth.server");
+        return apiOptionsResponse();
+      },
+      GET: async ({ request }) => {
+        const { apiJson, authenticateApiRequest } = await import("@/lib/api-auth.server");
+        const auth = await authenticateApiRequest(request);
+        if (!auth.ok) return auth.response;
+
+        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+        const { data, error } = await supabaseAdmin
+          .from("crm_lead_columns")
+          .select("id, column_key, label, data_type, sort_order, created_at")
+          .eq("owner_id", auth.ownerId)
+          .order("sort_order", { ascending: true })
+          .order("created_at", { ascending: true })
+          .limit(100);
+        if (error) return apiJson({ error: error.message }, 500);
+        return apiJson({ count: (data ?? []).length, data: data ?? [] });
+      },
+      POST: async ({ request }) => {
+        const { apiJson, authenticateApiRequest } = await import("@/lib/api-auth.server");
+        const auth = await authenticateApiRequest(request);
+        if (!auth.ok) return auth.response;
+
+        let body: unknown;
+        try {
+          body = await request.json();
+        } catch {
+          return apiJson({ error: "JSON inválido" }, 400);
+        }
+        const parsed = leadColumnCreateSchema.safeParse(body);
+        if (!parsed.success) {
+          return apiJson({ error: "Dados inválidos", details: parsed.error.flatten() }, 400);
+        }
+
+        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+        const { data: existing } = await supabaseAdmin
+          .from("crm_lead_columns")
+          .select("sort_order")
+          .eq("owner_id", auth.ownerId)
+          .order("sort_order", { ascending: false })
+          .limit(1);
+        const nextOrder = (existing?.[0]?.sort_order ?? -1) + 1;
+
+        const { data: created, error } = await supabaseAdmin
+          .from("crm_lead_columns")
+          .insert({
+            owner_id: auth.ownerId,
+            column_key: parsed.data.column_key,
+            label: parsed.data.label,
+            data_type: parsed.data.data_type,
+            sort_order: nextOrder,
+          })
+          .select("id, column_key, label, data_type, sort_order, created_at")
+          .single();
+        if (error) {
+          if (error.code === "23505") return apiJson({ error: "Já existe uma coluna com essa chave" }, 409);
+          return apiJson({ error: error.message }, 400);
+        }
+        return apiJson({ data: created }, 201);
+      },
+      DELETE: async ({ request }) => {
+        const { apiJson, authenticateApiRequest, isUuid } = await import("@/lib/api-auth.server");
+        const auth = await authenticateApiRequest(request);
+        if (!auth.ok) return auth.response;
+
+        const url = new URL(request.url);
+        const id = url.searchParams.get("id")?.trim();
+        const columnKey = url.searchParams.get("column_key")?.trim().toLowerCase();
+        if (!id && !columnKey) {
+          return apiJson({ error: "Informe ?id=... ou ?column_key=..." }, 400);
+        }
+
+        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+        let query = supabaseAdmin.from("crm_lead_columns").delete().eq("owner_id", auth.ownerId);
+        if (id) {
+          if (!isUuid(id)) return apiJson({ error: "ID inválido" }, 400);
+          query = query.eq("id", id);
+        } else if (columnKey) {
+          query = query.eq("column_key", columnKey);
+        }
+        const { data, error } = await query.select("id, column_key").maybeSingle();
+        if (error) return apiJson({ error: error.message }, 400);
+        if (!data) return apiJson({ error: "Coluna não encontrada" }, 404);
+        return apiJson({ deleted: true, ...data });
+      },
+    },
+  },
+});

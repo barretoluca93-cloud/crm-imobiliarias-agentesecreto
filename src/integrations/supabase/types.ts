@@ -82,11 +82,43 @@ export type Database = {
         }
         Relationships: []
       }
+      crm_lead_columns: {
+        Row: {
+          column_key: string
+          created_at: string
+          data_type: string
+          id: string
+          label: string
+          owner_id: string
+          sort_order: number
+        }
+        ComputedFields: never
+        Insert: {
+          column_key: string
+          created_at?: string
+          data_type?: string
+          id?: string
+          label: string
+          owner_id: string
+          sort_order?: number
+        }
+        Update: {
+          column_key?: string
+          created_at?: string
+          data_type?: string
+          id?: string
+          label?: string
+          owner_id?: string
+          sort_order?: number
+        }
+        Relationships: []
+      }
       crm_leads: {
         Row: {
           campanha_anuncio: string
           code: string | null
           created_at: string
+          custom_fields: NonNullable<Json>
           data_entrada: string
           data_proxima_acao: string | null
           data_visita: string | null
@@ -123,6 +155,7 @@ export type Database = {
           campanha_anuncio?: string
           code?: never
           created_at?: string
+          custom_fields?: NonNullable<Json>
           data_entrada?: string
           data_proxima_acao?: string | null
           data_visita?: string | null
@@ -158,6 +191,7 @@ export type Database = {
           campanha_anuncio?: string
           code?: never
           created_at?: string
+          custom_fields?: NonNullable<Json>
           data_entrada?: string
           data_proxima_acao?: string | null
           data_visita?: string | null

@@ -33,7 +33,7 @@ async function handleUpdate(request: Request, idOrCode: string) {
   if (findErr) return apiJson({ error: findErr.message }, 500);
   if (!existing) return apiJson({ error: "Lead não encontrado" }, 404);
 
-  const updatePayload = toLeadUpdate(parsed.data, existing.historico);
+  const updatePayload = toLeadUpdate(parsed.data, existing.historico, existing.custom_fields);
 
   if (Object.keys(updatePayload).length === 0) {
     return apiJson({ data: enrichLead(existing as CrmLeadRow) });
