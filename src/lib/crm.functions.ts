@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { type CrmLeadColumn, type CrmLeadRow } from "@/lib/crm-constants";
+import { getWorkspaceAccess } from "@/lib/workspace-access";
 import {
   apiKeyCreateSchema,
   contextItemUpsertSchema,
@@ -13,18 +14,33 @@ import {
   toLeadUpdate,
 } from "@/lib/crm-schemas";
 
+export const getWorkspaceAccessFn = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { supabase } = context;
+    const { error: claimError } = await supabase.rpc("claim_crm_invitations");
+    if (claimError) throw new Error("Não foi possível ativar seu convite.");
+    const { data: role, error } = await supabase.rpc("crm_workspace_role");
+    if (error) throw new Error("Não foi possível verificar seu acesso.");
+    return getWorkspaceAccess(role);
+  });
+
 export const getWorkspaceDataFn = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const { supabase } = context;
+    const { error: claimError } = await supabase.rpc("claim_crm_invitations");
+    if (claimError) throw new Error("Não foi possível ativar seu convite.");
 
-    const [listsRes, ctxRes, colsRes] = await Promise.all([
+    const [roleRes, listsRes, ctxRes, colsRes] = await Promise.all([
+      supabase.rpc("crm_workspace_role"),
       supabase.from("crm_list_options").select("id, category, label, sort_order").order("sort_order", { ascending: true }).limit(500),
       supabase.from("crm_context_items").select("id, field_key, label, value, sort_order, updated_at").order("sort_order", { ascending: true }).limit(100),
       supabase.from("crm_lead_columns").select("id, column_key, label, data_type, sort_order").order("sort_order", { ascending: true }).order("created_at", { ascending: true }).limit(100),
     ]);
 
-    if (listsRes.error || ctxRes.error || colsRes.error) throw new Error("Não foi possível carregar as configurações.");
+    if (roleRes.error || listsRes.error || ctxRes.error || colsRes.error) throw new Error("Não foi possível carregar as configurações.");
+    const access = getWorkspaceAccess(roleRes.data);
     const listOptions = listsRes.data ?? [];
     const contextItems = ctxRes.data ?? [];
     const leadColumns = (colsRes.data ?? []) as CrmLeadColumn[];
@@ -39,6 +55,7 @@ export const getWorkspaceDataFn = createServerFn({ method: "GET" })
     }
 
     return {
+      access,
       leads,
       listOptions,
       contextItems,
@@ -50,10 +67,12 @@ export const createLeadFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) => leadInputSchema.parse(input))
   .handler(async ({ data, context }) => {
-    const { supabase, userId } = context;
+    const { supabase } = context;
+    const { data: ownerId, error: ownerError } = await supabase.rpc("crm_workspace_owner_id");
+    if (ownerError || !ownerId) throw new Error("Não foi possível identificar o CRM compartilhado.");
     const { data: created, error } = await supabase
       .from("crm_leads")
-      .insert(toLeadInsert(userId, data))
+      .insert(toLeadInsert(ownerId, data))
       .select("*")
       .single();
     if (error) throw new Error(error.message);
@@ -97,6 +116,8 @@ export const createLeadColumnFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) => leadColumnCreateSchema.parse(input))
   .handler(async ({ data, context }) => {
+    const { data: ownerId, error: ownerError } = await context.supabase.rpc("crm_workspace_owner_id");
+    if (ownerError || !ownerId) throw new Error("Não foi possível identificar o CRM compartilhado.");
     const { data: existing } = await context.supabase
       .from("crm_lead_columns")
       .select("sort_order")
@@ -106,7 +127,7 @@ export const createLeadColumnFn = createServerFn({ method: "POST" })
     const { data: created, error } = await context.supabase
       .from("crm_lead_columns")
       .insert({
-        owner_id: context.userId,
+        owner_id: ownerId,
         column_key: data.column_key,
         label: data.label,
         data_type: data.data_type,
@@ -134,6 +155,8 @@ export const addListOptionFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) => listOptionCreateSchema.parse(input))
   .handler(async ({ data, context }) => {
+    const { data: ownerId, error: ownerError } = await context.supabase.rpc("crm_workspace_owner_id");
+    if (ownerError || !ownerId) throw new Error("Não foi possível identificar o CRM compartilhado.");
     const { data: existing } = await context.supabase
       .from("crm_list_options")
       .select("sort_order")
@@ -143,7 +166,7 @@ export const addListOptionFn = createServerFn({ method: "POST" })
     const nextOrder = data.sort_order ?? ((existing?.[0]?.sort_order ?? -1) + 1);
     const { data: created, error } = await context.supabase
       .from("crm_list_options")
-      .insert({ owner_id: context.userId, category: data.category, label: data.label, sort_order: nextOrder })
+      .insert({ owner_id: ownerId, category: data.category, label: data.label, sort_order: nextOrder })
       .select("id, category, label, sort_order")
       .single();
     if (error) throw new Error(error.message);
@@ -163,11 +186,13 @@ export const upsertContextItemFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) => contextItemUpsertSchema.parse(input))
   .handler(async ({ data, context }) => {
+    const { data: ownerId, error: ownerError } = await context.supabase.rpc("crm_workspace_owner_id");
+    if (ownerError || !ownerId) throw new Error("Não foi possível identificar o CRM compartilhado.");
     const { data: saved, error } = await context.supabase
       .from("crm_context_items")
       .upsert(
         {
-          owner_id: context.userId,
+          owner_id: ownerId,
           field_key: data.field_key,
           label: data.label,
           value: data.value,

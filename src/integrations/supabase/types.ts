@@ -253,11 +253,66 @@ export type Database = {
         }
         Relationships: []
       }
+      crm_workspace_members: {
+        Row: {
+          email: string
+          id: string
+          invited_at: string
+          joined_at: string | null
+          owner_id: string
+          role: string
+          status: string
+          user_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          email: string
+          id?: string
+          invited_at?: string
+          joined_at?: string | null
+          owner_id: string
+          role: string
+          status?: string
+          user_id?: string | null
+        }
+        Update: {
+          email?: string
+          id?: string
+          invited_at?: string
+          joined_at?: string | null
+          owner_id?: string
+          role?: string
+          status?: string
+          user_id?: string | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
+      claim_crm_invitations: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      claim_crm_invitations_for_user: {
+        Args: { _email: string; _user_id: string }
+        Returns: undefined
+      }
+      crm_workspace_can_edit: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      crm_workspace_is_owner: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      crm_workspace_owner_id: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      crm_workspace_role: { Args: Record<PropertyKey, never>; Returns: string }
       initialize_crm_workspace: { Args: { uid: string }; Returns: undefined }
       record_crm_api_request: { Args: { key_id: string }; Returns: undefined }
     }

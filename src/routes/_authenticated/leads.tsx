@@ -46,10 +46,12 @@ function InlineCustomCell({
   column,
   value,
   onCommit,
+  readOnly,
 }: {
   column: CrmLeadColumn;
   value: string | number | null | undefined;
   onCommit: (nextValue: string | number | null) => Promise<void>;
+  readOnly: boolean;
 }) {
   const initial = value !== null && value !== undefined ? String(value) : "";
   const [draft, setDraft] = useState(initial);
@@ -62,6 +64,7 @@ function InlineCustomCell({
   }
 
   async function commit() {
+    if (readOnly) return;
     const trimmed = draft.trim();
     if (trimmed === initial) return;
     let parsed: string | number | null = trimmed === "" ? null : trimmed;
@@ -88,7 +91,7 @@ function InlineCustomCell({
       type={column.data_type === "number" ? "number" : column.data_type === "date" ? "date" : "text"}
       step={column.data_type === "number" ? "any" : undefined}
       value={draft}
-      disabled={busy}
+      disabled={busy || readOnly}
       placeholder="—"
       onChange={(e) => setDraft(e.target.value)}
       onBlur={() => void commit()}
@@ -127,6 +130,7 @@ function LeadsPage() {
   const stages = getOptionLabels(data.listOptions, "etapa_funil");
   const temps = getOptionLabels(data.listOptions, "temperatura");
   const leadColumns = data.leadColumns;
+  const canEdit = data.access.canEdit;
 
   const enriched = useMemo(() => data.leads.map((l) => enrichLead(l)), [data.leads]);
 
@@ -255,24 +259,28 @@ function LeadsPage() {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <Button variant="outline" size="sm" onClick={() => setColumnsOpen(true)}>
-            <TableProperties className="mr-1.5 h-4 w-4" />
-            Adicionar coluna
-          </Button>
+          {canEdit ? (
+            <Button variant="outline" size="sm" onClick={() => setColumnsOpen(true)}>
+              <TableProperties className="mr-1.5 h-4 w-4" />
+              Adicionar coluna
+            </Button>
+          ) : null}
           <Button variant="outline" size="sm" onClick={() => setShowAllCols((v) => !v)}>
             <Columns3 className="mr-1.5 h-4 w-4" />
             {showAllCols ? "Visão essencial" : `Todas as ${31 + leadColumns.length} colunas`}
           </Button>
-          <Button
-            size="sm"
-            onClick={() => {
-              setEditingLead(null);
-              setDialogOpen(true);
-            }}
-          >
-            <Plus className="mr-1.5 h-4 w-4" />
-            Novo Lead
-          </Button>
+          {canEdit ? (
+            <Button
+              size="sm"
+              onClick={() => {
+                setEditingLead(null);
+                setDialogOpen(true);
+              }}
+            >
+              <Plus className="mr-1.5 h-4 w-4" />
+              Novo Lead
+            </Button>
+          ) : null}
         </div>
       </div>
 
@@ -373,27 +381,29 @@ function LeadsPage() {
                   {col.label}
                 </TableHead>
               ))}
-              <TableHead className="w-10 px-1 text-center">
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  className="h-7 w-7"
-                  aria-label="Adicionar nova coluna"
-                  title="Adicionar nova coluna"
-                  onClick={() => setColumnsOpen(true)}
-                >
-                  <Plus className="h-3.5 w-3.5" />
-                </Button>
-              </TableHead>
-              <TableHead className="text-right">Ações</TableHead>
+              {canEdit ? (
+                <TableHead className="w-10 px-1 text-center">
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    className="h-7 w-7"
+                    aria-label="Adicionar nova coluna"
+                    title="Adicionar nova coluna"
+                    onClick={() => setColumnsOpen(true)}
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                  </Button>
+                </TableHead>
+              ) : null}
+              {canEdit ? <TableHead className="text-right">Ações</TableHead> : null}
             </TableRow>
           </TableHeader>
           <TableBody>
             {filtered.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={(showAllCols ? 31 : 15) + leadColumns.length} className="py-12 text-center text-sm text-muted-foreground">
-                  Nenhum lead encontrado. Clique em <strong>Novo Lead</strong> ou adicione via API REST.
+                  {canEdit ? "Nenhum lead encontrado. Clique em Novo Lead ou adicione via API REST." : "Nenhum lead encontrado neste CRM."}
                 </TableCell>
               </TableRow>
             ) : (
@@ -418,7 +428,7 @@ function LeadsPage() {
                     </>
                   ) : null}
                   <TableCell>
-                    <Select value={lead.etapa_funil} onValueChange={(v) => void handleQuickStage(lead.id, v)}>
+                    <Select value={lead.etapa_funil} disabled={!canEdit} onValueChange={(v) => void handleQuickStage(lead.id, v)}>
                       <SelectTrigger className="h-7 text-xs">
                         <SelectValue />
                       </SelectTrigger>
@@ -469,31 +479,34 @@ function LeadsPage() {
                         column={col}
                         value={lead.custom_fields?.[col.column_key]}
                         onCommit={(val) => handleQuickCustomCell(lead.id, col.column_key, val)}
+                        readOnly={!canEdit}
                       />
                     </TableCell>
                   ))}
-                  <TableCell className="w-10 px-1" />
-                  <TableCell className="text-right whitespace-nowrap">
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      aria-label={`Editar ${lead.nome}`}
-                      onClick={() => {
-                        setEditingLead(lead);
-                        setDialogOpen(true);
-                      }}
-                    >
-                      <Pencil className="h-3.5 w-3.5" />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      aria-label={`Excluir ${lead.nome}`}
-                      onClick={() => void handleDelete(lead)}
-                    >
-                      <Trash2 className="h-3.5 w-3.5 text-destructive" />
-                    </Button>
-                  </TableCell>
+                  {canEdit ? <TableCell className="w-10 px-1" /> : null}
+                  {canEdit ? (
+                    <TableCell className="text-right whitespace-nowrap">
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        aria-label={`Editar ${lead.nome}`}
+                        onClick={() => {
+                          setEditingLead(lead);
+                          setDialogOpen(true);
+                        }}
+                      >
+                        <Pencil className="h-3.5 w-3.5" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        aria-label={`Excluir ${lead.nome}`}
+                        onClick={() => void handleDelete(lead)}
+                      >
+                        <Trash2 className="h-3.5 w-3.5 text-destructive" />
+                      </Button>
+                    </TableCell>
+                  ) : null}
                 </TableRow>
               ))
             )}
@@ -501,23 +514,27 @@ function LeadsPage() {
         </Table>
       </div>
 
-      <LeadFormDialog
-        open={dialogOpen}
-        onOpenChange={setDialogOpen}
-        lead={editingLead}
-        listOptions={data.listOptions}
-        leadColumns={leadColumns}
-        saving={saving}
-        onSave={handleSave}
-      />
+      {canEdit ? (
+        <>
+          <LeadFormDialog
+            open={dialogOpen}
+            onOpenChange={setDialogOpen}
+            lead={editingLead}
+            listOptions={data.listOptions}
+            leadColumns={leadColumns}
+            saving={saving}
+            onSave={handleSave}
+          />
 
-      <LeadColumnsDialog
-        open={columnsOpen}
-        onOpenChange={setColumnsOpen}
-        columns={leadColumns}
-        onCreate={handleCreateColumn}
-        onDelete={handleDeleteColumn}
-      />
+          <LeadColumnsDialog
+            open={columnsOpen}
+            onOpenChange={setColumnsOpen}
+            columns={leadColumns}
+            onCreate={handleCreateColumn}
+            onDelete={handleDeleteColumn}
+          />
+        </>
+      ) : null}
     </div>
   );
 }

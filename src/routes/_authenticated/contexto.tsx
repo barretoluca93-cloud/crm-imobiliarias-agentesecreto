@@ -33,6 +33,7 @@ function ContextoPage() {
   const upsertItem = useServerFn(upsertContextItemFn);
   const [edits, setEdits] = useState<Record<string, string>>({});
   const [savingKey, setSavingKey] = useState<string | null>(null);
+  const canEdit = data.access.canEdit;
 
   async function handleSave(item: { field_key: string; label: string; value: string; sort_order: number }) {
     const nextValue = edits[item.field_key] ?? item.value;
@@ -85,19 +86,22 @@ function ContextoPage() {
                   <Textarea
                     rows={2}
                     value={currentVal}
+                    readOnly={!canEdit}
                     onChange={(e) => setEdits((prev) => ({ ...prev, [item.field_key]: e.target.value }))}
                     className="flex-1 text-sm"
                   />
-                  <Button
-                    size="sm"
-                    variant={dirty ? "default" : "outline"}
-                    disabled={savingKey === item.field_key || !dirty}
-                    onClick={() => void handleSave(item)}
-                    className="shrink-0"
-                  >
-                    <Save className="mr-1.5 h-3.5 w-3.5" />
-                    Salvar
-                  </Button>
+                  {canEdit ? (
+                    <Button
+                      size="sm"
+                      variant={dirty ? "default" : "outline"}
+                      disabled={savingKey === item.field_key || !dirty}
+                      onClick={() => void handleSave(item)}
+                      className="shrink-0"
+                    >
+                      <Save className="mr-1.5 h-3.5 w-3.5" />
+                      Salvar
+                    </Button>
+                  ) : null}
                 </CardContent>
               </Card>
             );

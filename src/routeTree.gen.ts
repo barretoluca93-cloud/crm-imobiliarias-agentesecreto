@@ -17,6 +17,7 @@ import { Route as AuthenticatedContextoRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedCrmRouteImport } from './routes/_authenticated/crm'
 import { Route as AuthenticatedLeadsRouteImport } from './routes/_authenticated/leads'
 import { Route as AuthenticatedListasRouteImport } from './routes/_authenticated/listas'
+import { Route as AuthenticatedUsuariosRouteImport } from './routes/_authenticated/usuarios'
 import { Route as ApiPublicV1ColunasRouteImport } from './routes/api/public/v1/colunas'
 import { Route as ApiPublicV1ContextoRouteImport } from './routes/api/public/v1/contexto'
 import { Route as ApiPublicV1LeadsRouteImport } from './routes/api/public/v1/leads'
@@ -64,6 +65,11 @@ const AuthenticatedListasRoute = AuthenticatedListasRouteImport.update({
   path: '/listas',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedUsuariosRoute = AuthenticatedUsuariosRouteImport.update({
+  id: '/usuarios',
+  path: '/usuarios',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const ApiPublicV1ColunasRoute = ApiPublicV1ColunasRouteImport.update({
   id: '/api/public/v1/colunas',
   path: '/api/public/v1/colunas',
@@ -108,6 +114,7 @@ export interface FileRoutesByFullPath {
   '/crm': typeof AuthenticatedCrmRoute
   '/leads': typeof AuthenticatedLeadsRoute
   '/listas': typeof AuthenticatedListasRoute
+  '/usuarios': typeof AuthenticatedUsuariosRoute
   '/api/public/v1/colunas': typeof ApiPublicV1ColunasRoute
   '/api/public/v1/contexto': typeof ApiPublicV1ContextoRoute
   '/api/public/v1/leads': typeof ApiPublicV1LeadsRouteWithChildren
@@ -124,6 +131,7 @@ export interface FileRoutesByTo {
   '/crm': typeof AuthenticatedCrmRoute
   '/leads': typeof AuthenticatedLeadsRoute
   '/listas': typeof AuthenticatedListasRoute
+  '/usuarios': typeof AuthenticatedUsuariosRoute
   '/api/public/v1/colunas': typeof ApiPublicV1ColunasRoute
   '/api/public/v1/contexto': typeof ApiPublicV1ContextoRoute
   '/api/public/v1/leads': typeof ApiPublicV1LeadsRouteWithChildren
@@ -142,6 +150,7 @@ export interface FileRoutesById {
   '/_authenticated/crm': typeof AuthenticatedCrmRoute
   '/_authenticated/leads': typeof AuthenticatedLeadsRoute
   '/_authenticated/listas': typeof AuthenticatedListasRoute
+  '/_authenticated/usuarios': typeof AuthenticatedUsuariosRoute
   '/api/public/v1/colunas': typeof ApiPublicV1ColunasRoute
   '/api/public/v1/contexto': typeof ApiPublicV1ContextoRoute
   '/api/public/v1/leads': typeof ApiPublicV1LeadsRouteWithChildren
@@ -160,6 +169,7 @@ export interface FileRouteTypes {
     | '/crm'
     | '/leads'
     | '/listas'
+    | '/usuarios'
     | '/api/public/v1/colunas'
     | '/api/public/v1/contexto'
     | '/api/public/v1/leads'
@@ -176,6 +186,7 @@ export interface FileRouteTypes {
     | '/crm'
     | '/leads'
     | '/listas'
+    | '/usuarios'
     | '/api/public/v1/colunas'
     | '/api/public/v1/contexto'
     | '/api/public/v1/leads'
@@ -193,6 +204,7 @@ export interface FileRouteTypes {
     | '/_authenticated/crm'
     | '/_authenticated/leads'
     | '/_authenticated/listas'
+    | '/_authenticated/usuarios'
     | '/api/public/v1/colunas'
     | '/api/public/v1/contexto'
     | '/api/public/v1/leads'
@@ -271,6 +283,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedListasRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/usuarios': {
+      id: '/_authenticated/usuarios'
+      path: '/usuarios'
+      fullPath: '/usuarios'
+      preLoaderRoute: typeof AuthenticatedUsuariosRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/api/public/v1/colunas': {
       id: '/api/public/v1/colunas'
       path: '/api/public/v1/colunas'
@@ -329,6 +348,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedCrmRoute: typeof AuthenticatedCrmRoute
   AuthenticatedLeadsRoute: typeof AuthenticatedLeadsRoute
   AuthenticatedListasRoute: typeof AuthenticatedListasRoute
+  AuthenticatedUsuariosRoute: typeof AuthenticatedUsuariosRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
@@ -337,6 +357,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedCrmRoute: AuthenticatedCrmRoute,
   AuthenticatedLeadsRoute: AuthenticatedLeadsRoute,
   AuthenticatedListasRoute: AuthenticatedListasRoute,
+  AuthenticatedUsuariosRoute: AuthenticatedUsuariosRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =

@@ -36,6 +36,7 @@ function ListasPage() {
   const [busyCat, setBusyCat] = useState<string | null>(null);
 
   const grouped = groupListOptions(data.listOptions);
+  const canEdit = data.access.canEdit;
 
   async function handleAdd(e: FormEvent, category: ListCategoryKey) {
     e.preventDefault();
@@ -90,28 +91,32 @@ function ListasPage() {
                   {items.map((item) => (
                     <Badge key={item.id} variant="secondary" className="gap-1 py-1 pr-1.5 pl-2.5 text-xs font-normal">
                       <span>{item.label}</span>
-                      <button
-                        type="button"
-                        onClick={() => void handleRemove(item.id)}
-                        aria-label={`Remover ${item.label}`}
-                        className="rounded-sm p-0.5 text-muted-foreground hover:bg-background hover:text-foreground"
-                      >
-                        <X className="h-3 w-3" />
-                      </button>
+                      {canEdit ? (
+                        <button
+                          type="button"
+                          onClick={() => void handleRemove(item.id)}
+                          aria-label={`Remover ${item.label}`}
+                          className="rounded-sm p-0.5 text-muted-foreground hover:bg-background hover:text-foreground"
+                        >
+                          <X className="h-3 w-3" />
+                        </button>
+                      ) : null}
                     </Badge>
                   ))}
                 </div>
-                <form onSubmit={(e) => void handleAdd(e, key)} className="flex gap-2">
-                  <Input
-                    value={drafts[key] ?? ""}
-                    onChange={(e) => setDrafts((prev) => ({ ...prev, [key]: e.target.value }))}
-                    placeholder="Nova opção..."
-                    className="h-8 text-xs"
-                  />
-                  <Button type="submit" size="sm" variant="outline" className="h-8 px-2.5" disabled={busyCat === key}>
-                    <Plus className="h-3.5 w-3.5" />
-                  </Button>
-                </form>
+                {canEdit ? (
+                  <form onSubmit={(e) => void handleAdd(e, key)} className="flex gap-2">
+                    <Input
+                      value={drafts[key] ?? ""}
+                      onChange={(e) => setDrafts((prev) => ({ ...prev, [key]: e.target.value }))}
+                      placeholder="Nova opção..."
+                      className="h-8 text-xs"
+                    />
+                    <Button type="submit" size="sm" variant="outline" className="h-8 px-2.5" disabled={busyCat === key}>
+                      <Plus className="h-3.5 w-3.5" />
+                    </Button>
+                  </form>
+                ) : null}
               </CardContent>
             </Card>
           );

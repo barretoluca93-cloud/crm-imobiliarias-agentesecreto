@@ -13,7 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { createApiKeyFn, deleteApiKeyFn, toggleApiKeyFn } from "@/lib/crm.functions";
-import { apiKeysQueryOptions } from "@/lib/crm-queries";
+import { accessQueryOptions, apiKeysQueryOptions } from "@/lib/crm-queries";
 
 export const Route = createFileRoute("/_authenticated/api-area")({
   head: () => ({
@@ -26,7 +26,10 @@ export const Route = createFileRoute("/_authenticated/api-area")({
       { name: "twitter:card", content: "summary" },
     ],
   }),
-  loader: ({ context }) => context.queryClient.ensureQueryData(apiKeysQueryOptions),
+  loader: ({ context }) => Promise.all([
+    context.queryClient.ensureQueryData(accessQueryOptions),
+    context.queryClient.ensureQueryData(apiKeysQueryOptions),
+  ]),
   component: ApiAreaPage,
 });
 
@@ -67,6 +70,7 @@ const SAMPLE_LEAD_JSON = JSON.stringify(
 function ApiAreaPage() {
   const queryClient = useQueryClient();
   const { data: keys } = useSuspenseQuery(apiKeysQueryOptions);
+  const { data: access } = useSuspenseQuery(accessQueryOptions);
   const createKey = useServerFn(createApiKeyFn);
   const toggleKey = useServerFn(toggleApiKeyFn);
   const deleteKey = useServerFn(deleteApiKeyFn);
@@ -85,6 +89,17 @@ function ApiAreaPage() {
   const [result, setResult] = useState<{ status: number; ms: number; body: string } | null>(null);
 
   const origin = typeof window !== "undefined" ? window.location.origin : "";
+
+  if (!access.isOwner) {
+    return (
+      <Card className="mx-auto max-w-2xl">
+        <CardHeader>
+          <CardTitle>Acesso restrito ao proprietário</CardTitle>
+          <CardDescription>Somente o proprietário do CRM pode visualizar e gerenciar as chaves de API.</CardDescription>
+        </CardHeader>
+      </Card>
+    );
+  }
 
   async function handleCreateKey(e: FormEvent) {
     e.preventDefault();

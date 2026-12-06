@@ -1,9 +1,12 @@
+import { useQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, Outlet, redirect, useNavigate, useRouterState } from "@tanstack/react-router";
-import { BookOpen, Building2, KeyRound, LayoutDashboard, ListChecks, LogOut, Menu, Users } from "lucide-react";
+import { BookOpen, Building2, KeyRound, LayoutDashboard, ListChecks, LogOut, Menu, UserCog, Users } from "lucide-react";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { supabase } from "@/integrations/supabase/client";
+import { accessQueryOptions } from "@/lib/crm-queries";
+import { workspaceRoleLabel } from "@/lib/workspace-access";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
@@ -22,7 +25,8 @@ const NAV_ITEMS = [
   { to: "/leads" as const, label: "Leads", icon: Users },
   { to: "/listas" as const, label: "Listas", icon: ListChecks },
   { to: "/contexto" as const, label: "Contexto & Guia", icon: BookOpen },
-  { to: "/api-area" as const, label: "Área de API", icon: KeyRound },
+  { to: "/usuarios" as const, label: "Usuários", icon: UserCog, ownerOnly: true },
+  { to: "/api-area" as const, label: "Área de API", icon: KeyRound, ownerOnly: true },
 ];
 
 function AuthenticatedLayout() {
@@ -30,6 +34,8 @@ function AuthenticatedLayout() {
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { data: access } = useQuery(accessQueryOptions);
+  const visibleNavItems = NAV_ITEMS.filter((item) => !("ownerOnly" in item) || access?.isOwner);
 
   async function handleSignOut() {
     await queryClient.cancelQueries();
@@ -51,7 +57,7 @@ function AuthenticatedLayout() {
       </div>
 
       <nav className="flex-1 space-y-1 px-2.5 py-4" aria-label="Navegação principal">
-        {NAV_ITEMS.map(({ to, label, icon: Icon }) => {
+        {visibleNavItems.map(({ to, label, icon: Icon }) => {
           const active = pathname === to;
           return (
             <Link
@@ -75,6 +81,7 @@ function AuthenticatedLayout() {
         <p className="truncate px-2 text-xs text-sidebar-foreground/70" title={userEmail}>
           {userEmail}
         </p>
+        {access ? <p className="mt-1 px-2 text-[11px] font-medium text-sidebar-foreground">{workspaceRoleLabel(access.role)}</p> : null}
         <Button
           variant="ghost"
           size="sm"

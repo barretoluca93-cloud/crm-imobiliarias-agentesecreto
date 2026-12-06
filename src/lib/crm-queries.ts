@@ -1,6 +1,17 @@
 import { queryOptions } from "@tanstack/react-query";
-import { getWorkspaceDataFn, listApiKeysFn } from "@/lib/crm.functions";
+import { getWorkspaceAccessFn, getWorkspaceDataFn, listApiKeysFn } from "@/lib/crm.functions";
+import { getWorkspaceUsersFn } from "@/lib/users.functions";
 import { DEFAULT_LISTS, LIST_CATEGORIES, type ListCategoryKey } from "@/lib/crm-constants";
+
+export const accessQueryOptions = queryOptions({
+  queryKey: ["crm", "access"],
+  queryFn: () => getWorkspaceAccessFn(),
+});
+
+export const usersQueryOptions = queryOptions({
+  queryKey: ["crm", "users"],
+  queryFn: () => getWorkspaceUsersFn(),
+});
 
 export const workspaceQueryOptions = queryOptions({
   queryKey: ["crm", "workspace"],
