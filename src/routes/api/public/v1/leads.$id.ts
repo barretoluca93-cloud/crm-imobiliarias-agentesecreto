@@ -1,0 +1,93 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { enrichLead, type CrmLeadRow } from "@/lib/crm-constants";
+import { leadPatchSchema, toLeadUpdate } from "@/lib/crm-schemas";
+
+async function findLeadByIdOrCode(ownerId: string, idOrCode: string) {
+  const { isUuid } = await import("@/lib/api-auth.server");
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const query = supabaseAdmin.from("crm_leads").select("*").eq("owner_id", ownerId);
+  const res = isUuid(idOrCode)
+    ? await query.eq("id", idOrCode).maybeSingle()
+    : await query.eq("code", idOrCode.toUpperCase()).maybeSingle();
+  return res;
+}
+
+async function handleUpdate(request: Request, idOrCode: string) {
+  const { apiJson, authenticateApiRequest } = await import("@/lib/api-auth.server");
+  const auth = await authenticateApiRequest(request);
+  if (!auth.ok) return auth.response;
+
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return apiJson({ error: "JSON inválido no corpo da requisição" }, 400);
+  }
+
+  const parsed = leadPatchSchema.safeParse(body);
+  if (!parsed.success) {
+    return apiJson({ error: "Dados inválidos", details: parsed.error.flatten() }, 400);
+  }
+
+  const { data: existing, error: findErr } = await findLeadByIdOrCode(auth.ownerId, idOrCode);
+  if (findErr) return apiJson({ error: findErr.message }, 500);
+  if (!existing) return apiJson({ error: "Lead não encontrado" }, 404);
+
+  const updatePayload = toLeadUpdate(parsed.data, existing.historico);
+
+  if (Object.keys(updatePayload).length === 0) {
+    return apiJson({ data: enrichLead(existing as CrmLeadRow) });
+  }
+
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data: updated, error } = await supabaseAdmin
+    .from("crm_leads")
+    .update(updatePayload)
+    .eq("id", existing.id)
+    .eq("owner_id", auth.ownerId)
+    .select("*")
+    .single();
+  if (error) return apiJson({ error: error.message }, 400);
+  return apiJson({ data: enrichLead(updated as CrmLeadRow) });
+}
+
+export const Route = createFileRoute("/api/public/v1/leads/$id")({
+  server: {
+    handlers: {
+      OPTIONS: async () => {
+        const { apiOptionsResponse } = await import("@/lib/api-auth.server");
+        return apiOptionsResponse();
+      },
+      GET: async ({ request, params }) => {
+        const { apiJson, authenticateApiRequest } = await import("@/lib/api-auth.server");
+        const auth = await authenticateApiRequest(request);
+        if (!auth.ok) return auth.response;
+
+        const { data, error } = await findLeadByIdOrCode(auth.ownerId, params.id);
+        if (error) return apiJson({ error: error.message }, 500);
+        if (!data) return apiJson({ error: "Lead não encontrado" }, 404);
+        return apiJson({ data: enrichLead(data as CrmLeadRow) });
+      },
+      PATCH: async ({ request, params }) => handleUpdate(request, params.id),
+      PUT: async ({ request, params }) => handleUpdate(request, params.id),
+      DELETE: async ({ request, params }) => {
+        const { apiJson, authenticateApiRequest } = await import("@/lib/api-auth.server");
+        const auth = await authenticateApiRequest(request);
+        if (!auth.ok) return auth.response;
+
+        const { data: existing, error: findErr } = await findLeadByIdOrCode(auth.ownerId, params.id);
+        if (findErr) return apiJson({ error: findErr.message }, 500);
+        if (!existing) return apiJson({ error: "Lead não encontrado" }, 404);
+
+        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+        const { error } = await supabaseAdmin
+          .from("crm_leads")
+          .delete()
+          .eq("id", existing.id)
+          .eq("owner_id", auth.ownerId);
+        if (error) return apiJson({ error: error.message }, 500);
+        return apiJson({ deleted: true, id: existing.id, code: existing.code });
+      },
+    },
+  },
+});

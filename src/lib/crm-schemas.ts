@@ -1,0 +1,146 @@
+import { z } from "zod";
+import type { Database } from "@/integrations/supabase/types";
+import { todayIsoDate } from "@/lib/crm-constants";
+
+type LeadInsertRow = Database["public"]["Tables"]["crm_leads"]["Insert"];
+type LeadUpdateRow = Database["public"]["Tables"]["crm_leads"]["Update"];
+
+const optionalDate = z
+  .union([z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use formato YYYY-MM-DD"), z.literal(""), z.null()])
+  .optional()
+  .transform((v) => (v === "" ? null : v));
+
+const optionalMoney = z
+  .union([z.number().nonnegative(), z.string(), z.null()])
+  .optional()
+  .transform((v) => {
+    if (v === undefined) return undefined;
+    if (v === null || v === "") return null;
+    const n = typeof v === "number" ? v : Number(String(v).replace(/[^\d.,-]/g, "").replace(",", "."));
+    if (!Number.isFinite(n) || n < 0) throw new Error("Valor da proposta inválido");
+    return Math.round(n * 100) / 100;
+  });
+
+export const leadInputSchema = z.object({
+  data_entrada: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+  nome: z.string().trim().min(1, "Nome do lead é obrigatório").max(200),
+  whatsapp: z.string().trim().max(60).optional().default(""),
+  email: z.string().trim().max(200).optional().default(""),
+  origem_lead: z.string().trim().max(100).optional().default(""),
+  campanha_anuncio: z.string().trim().max(200).optional().default(""),
+  interesse_principal: z.string().trim().max(100).optional().default(""),
+  tipo_unidade: z.string().trim().max(100).optional().default(""),
+  finalidade: z.string().trim().max(100).optional().default(""),
+  faixa_renda: z.string().trim().max(100).optional().default(""),
+  forma_pagamento: z.string().trim().max(100).optional().default(""),
+  possui_fgts: z.string().trim().max(60).optional().default(""),
+  prazo_compra: z.string().trim().max(100).optional().default(""),
+  etapa_funil: z.string().trim().max(120).optional().default("Novo lead"),
+  temperatura: z.string().trim().max(60).optional().default("Morno"),
+  ultimo_contato: optionalDate,
+  proxima_acao: z.string().trim().max(150).optional().default(""),
+  data_proxima_acao: optionalDate,
+  responsavel: z.string().trim().max(120).optional().default(""),
+  objecoes_duvidas: z.string().trim().max(2000).optional().default(""),
+  necessidades_criterios: z.string().trim().max(2000).optional().default(""),
+  historico: z.string().trim().max(10000).optional().default(""),
+  visita_agendada: z.string().trim().max(40).optional().default("Não"),
+  data_visita: optionalDate,
+  proposta_enviada: z.string().trim().max(40).optional().default("Não"),
+  valor_proposta: optionalMoney,
+  motivo_perda_pausa: z.string().trim().max(1000).optional().default(""),
+});
+
+export const leadPatchSchema = leadInputSchema.partial().extend({
+  append_historico: z.string().trim().min(1).max(3000).optional(),
+});
+
+export const listOptionCreateSchema = z.object({
+  category: z.string().trim().min(1).max(80),
+  label: z.string().trim().min(1, "Valor é obrigatório").max(140),
+  sort_order: z.number().int().min(0).max(9999).optional(),
+});
+
+export const contextItemUpsertSchema = z.object({
+  field_key: z.string().trim().min(1).max(80).regex(/^[a-z0-9_]+$/i, "Use letras, números ou _"),
+  label: z.string().trim().min(1).max(140),
+  value: z.string().trim().max(4000).default(""),
+  sort_order: z.number().int().min(0).max(9999).optional(),
+});
+
+export const apiKeyCreateSchema = z.object({
+  name: z.string().trim().min(1, "Informe um nome para a chave").max(120),
+});
+
+export type LeadInput = z.infer<typeof leadInputSchema>;
+export type LeadPatch = z.infer<typeof leadPatchSchema>;
+
+export function toLeadInsert(ownerId: string, input: LeadInput): LeadInsertRow {
+  return {
+    owner_id: ownerId,
+    seq_num: 0,
+    data_entrada: input.data_entrada ?? todayIsoDate(),
+    nome: input.nome,
+    whatsapp: input.whatsapp,
+    email: input.email,
+    origem_lead: input.origem_lead,
+    campanha_anuncio: input.campanha_anuncio,
+    interesse_principal: input.interesse_principal,
+    tipo_unidade: input.tipo_unidade,
+    finalidade: input.finalidade,
+    faixa_renda: input.faixa_renda,
+    forma_pagamento: input.forma_pagamento,
+    possui_fgts: input.possui_fgts,
+    prazo_compra: input.prazo_compra,
+    etapa_funil: input.etapa_funil,
+    temperatura: input.temperatura,
+    ultimo_contato: input.ultimo_contato ?? null,
+    proxima_acao: input.proxima_acao,
+    data_proxima_acao: input.data_proxima_acao ?? null,
+    responsavel: input.responsavel,
+    objecoes_duvidas: input.objecoes_duvidas,
+    necessidades_criterios: input.necessidades_criterios,
+    historico: input.historico,
+    visita_agendada: input.visita_agendada,
+    data_visita: input.data_visita ?? null,
+    proposta_enviada: input.proposta_enviada,
+    valor_proposta: input.valor_proposta ?? null,
+    motivo_perda_pausa: input.motivo_perda_pausa,
+  };
+}
+
+export function toLeadUpdate(patch: LeadPatch, existingHistorico?: string): LeadUpdateRow {
+  const out: LeadUpdateRow = {};
+  if (patch.data_entrada !== undefined) out.data_entrada = patch.data_entrada;
+  if (patch.nome !== undefined) out.nome = patch.nome;
+  if (patch.whatsapp !== undefined) out.whatsapp = patch.whatsapp;
+  if (patch.email !== undefined) out.email = patch.email;
+  if (patch.origem_lead !== undefined) out.origem_lead = patch.origem_lead;
+  if (patch.campanha_anuncio !== undefined) out.campanha_anuncio = patch.campanha_anuncio;
+  if (patch.interesse_principal !== undefined) out.interesse_principal = patch.interesse_principal;
+  if (patch.tipo_unidade !== undefined) out.tipo_unidade = patch.tipo_unidade;
+  if (patch.finalidade !== undefined) out.finalidade = patch.finalidade;
+  if (patch.faixa_renda !== undefined) out.faixa_renda = patch.faixa_renda;
+  if (patch.forma_pagamento !== undefined) out.forma_pagamento = patch.forma_pagamento;
+  if (patch.possui_fgts !== undefined) out.possui_fgts = patch.possui_fgts;
+  if (patch.prazo_compra !== undefined) out.prazo_compra = patch.prazo_compra;
+  if (patch.etapa_funil !== undefined) out.etapa_funil = patch.etapa_funil;
+  if (patch.temperatura !== undefined) out.temperatura = patch.temperatura;
+  if (patch.ultimo_contato !== undefined) out.ultimo_contato = patch.ultimo_contato;
+  if (patch.proxima_acao !== undefined) out.proxima_acao = patch.proxima_acao;
+  if (patch.data_proxima_acao !== undefined) out.data_proxima_acao = patch.data_proxima_acao;
+  if (patch.responsavel !== undefined) out.responsavel = patch.responsavel;
+  if (patch.objecoes_duvidas !== undefined) out.objecoes_duvidas = patch.objecoes_duvidas;
+  if (patch.necessidades_criterios !== undefined) out.necessidades_criterios = patch.necessidades_criterios;
+  if (patch.historico !== undefined) out.historico = patch.historico;
+  if (patch.visita_agendada !== undefined) out.visita_agendada = patch.visita_agendada;
+  if (patch.data_visita !== undefined) out.data_visita = patch.data_visita;
+  if (patch.proposta_enviada !== undefined) out.proposta_enviada = patch.proposta_enviada;
+  if (patch.valor_proposta !== undefined) out.valor_proposta = patch.valor_proposta;
+  if (patch.motivo_perda_pausa !== undefined) out.motivo_perda_pausa = patch.motivo_perda_pausa;
+  if (patch.append_historico) {
+    const prev = (out.historico ?? existingHistorico ?? "").trim();
+    out.historico = prev ? `${prev}\n${patch.append_historico}` : patch.append_historico;
+  }
+  return out;
+}

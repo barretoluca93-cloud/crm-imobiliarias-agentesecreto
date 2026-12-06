@@ -1,0 +1,207 @@
+export type FollowUpAlert = "AÇÃO ATRASADA" | "RETOMAR CONTATO" | "Em dia";
+
+export interface CrmLeadRow {
+  id: string;
+  owner_id: string;
+  seq_num: number;
+  code: string | null;
+  data_entrada: string;
+  nome: string;
+  whatsapp: string;
+  email: string;
+  origem_lead: string;
+  campanha_anuncio: string;
+  interesse_principal: string;
+  tipo_unidade: string;
+  finalidade: string;
+  faixa_renda: string;
+  forma_pagamento: string;
+  possui_fgts: string;
+  prazo_compra: string;
+  etapa_funil: string;
+  temperatura: string;
+  ultimo_contato: string | null;
+  proxima_acao: string;
+  data_proxima_acao: string | null;
+  responsavel: string;
+  objecoes_duvidas: string;
+  necessidades_criterios: string;
+  historico: string;
+  visita_agendada: string;
+  data_visita: string | null;
+  proposta_enviada: string;
+  valor_proposta: number | null;
+  motivo_perda_pausa: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface EnrichedLead extends CrmLeadRow {
+  dias_sem_contato: number | null;
+  alerta_followup: FollowUpAlert;
+}
+
+export const LIST_CATEGORIES = [
+  { key: "origem_lead", label: "Origem do lead" },
+  { key: "interesse_principal", label: "Interesse principal" },
+  { key: "tipo_unidade", label: "Tipo de unidade" },
+  { key: "finalidade", label: "Finalidade" },
+  { key: "faixa_renda", label: "Faixa de renda familiar" },
+  { key: "forma_pagamento", label: "Forma de pagamento" },
+  { key: "possui_fgts", label: "Possui FGTS?" },
+  { key: "prazo_compra", label: "Prazo para compra" },
+  { key: "etapa_funil", label: "Etapa do funil" },
+  { key: "temperatura", label: "Temperatura" },
+  { key: "proxima_acao", label: "Próxima ação" },
+  { key: "visita_agendada", label: "Visita agendada?" },
+  { key: "proposta_enviada", label: "Proposta enviada?" },
+] as const;
+
+export type ListCategoryKey = (typeof LIST_CATEGORIES)[number]["key"];
+
+export const DEFAULT_LISTS: Record<ListCategoryKey, readonly string[]> = {
+  origem_lead: ["WhatsApp", "Instagram", "Facebook", "Portal imobiliário", "Indicação", "Site", "Anúncio pago", "Outro"],
+  interesse_principal: ["Morar", "Investir", "Conhecendo opções", "Ainda não definido"],
+  tipo_unidade: ["Padrão - 64 m²", "Garden - térreo", "Ainda não definido"],
+  finalidade: ["Moradia própria", "Moradia com família", "Investimento", "Outro", "Ainda não definido"],
+  faixa_renda: ["Até R$ 5.000", "R$ 5.001 a R$ 8.000", "R$ 8.001 a R$ 10.000", "Acima de R$ 10.000", "Prefere não informar"],
+  forma_pagamento: ["Financiamento", "Financiamento + FGTS", "Recursos próprios", "A combinar", "Ainda não definido"],
+  possui_fgts: ["Sim", "Não", "Não informado"],
+  prazo_compra: ["Imediato (até 30 dias)", "1 a 3 meses", "3 a 6 meses", "Mais de 6 meses", "Sem previsão"],
+  etapa_funil: [
+    "Novo lead",
+    "Primeiro contato realizado",
+    "Em qualificação",
+    "Apresentação do empreendimento",
+    "Visita agendada",
+    "Visita realizada",
+    "Proposta / negociação",
+    "Venda concluída",
+    "Perdido",
+    "Em nutrição",
+  ],
+  temperatura: ["Quente", "Morno", "Frio"],
+  proxima_acao: [
+    "Enviar apresentação",
+    "Enviar informações de unidade",
+    "Responder dúvida",
+    "Fazer follow-up",
+    "Agendar visita",
+    "Confirmar visita",
+    "Realizar visita",
+    "Enviar proposta",
+    "Negociar",
+    "Aguardar retorno",
+    "Outro",
+  ],
+  visita_agendada: ["Sim", "Não"],
+  proposta_enviada: ["Sim", "Não"],
+};
+
+export const DEFAULT_CONTEXT_ITEMS: ReadonlyArray<{ field_key: string; label: string; value: string }> = [
+  { field_key: "nome", label: "Nome", value: "SkyTower Jacaré" },
+  { field_key: "endereco", label: "Endereço", value: "Rua Rio Grande do Sul, nº 69, bairro Jacaré" },
+  { field_key: "slogan", label: "Slogan", value: "Viva esse horizonte" },
+  { field_key: "posicionamento", label: "Posicionamento", value: "Lançamento imobiliário exclusivo no bairro Jacaré" },
+  { field_key: "apartamentos_padrao", label: "Apartamentos padrão", value: "64 m²; 2 dormitórios, sendo 1 suíte; 1 vaga de garagem; varanda gourmet" },
+  { field_key: "unidades_garden", label: "Unidades garden", value: "4 unidades no térreo; indicadas no material como interessantes para famílias com pets e para quem valoriza espaço e praticidade" },
+  { field_key: "areas_comuns", label: "Áreas comuns / diferenciais", value: "Salão de festas; vista destacada; altura ou recuo diferenciado em relação aos edifícios vizinhos; conceito arquitetônico ligado ao horizonte" },
+  { field_key: "exclusividade", label: "Exclusividade", value: "Material posiciona o SkyTower como único empreendimento com esse perfil no bairro Jacaré" },
+  { field_key: "condicoes", label: "Condições mencionadas", value: "Condições especiais no lançamento; entrada facilitada; possibilidade de utilizar FGTS" },
+  { field_key: "publico_alvo", label: "Público-alvo", value: "Classe média; renda familiar média estimada de aproximadamente R$ 8.000" },
+  { field_key: "motivacoes", label: "Motivações citadas", value: "Segurança, bem-estar familiar, modernidade, praticidade, exclusividade, diferenciação e valorização pessoal" },
+  { field_key: "canal_oficial", label: "Canal oficial", value: "WhatsApp" },
+  { field_key: "atencao", label: "Atenção", value: "Não prometer disponibilidade, preço, valorização garantida, aprovação de crédito ou condições específicas sem confirmação atualizada da equipe." },
+];
+
+export const HOW_TO_USE_ITEMS: ReadonlyArray<{ title: string; text: string }> = [
+  { title: "Objetivo", text: "Centralizar os interessados no SkyTower Jacaré e organizar o atendimento comercial feito pelo agente de vendas." },
+  { title: "Rotina do agente", text: "Ao receber um novo contato, cadastrar o lead em CRM - Leads. Atualizar o mesmo registro a cada nova interação; não criar duplicatas para o mesmo interessado." },
+  { title: "Campos essenciais", text: "Preencher pelo menos: Data de entrada, Nome do lead, WhatsApp, Origem do lead, Interesse principal, Etapa do funil, Temperatura, Último contato, Próxima ação e Data da próxima ação." },
+  { title: "Follow-up", text: "Sempre registrar a data do último contato e a próxima ação. O alerta é automático: AÇÃO ATRASADA se a data da próxima ação passou; RETOMAR CONTATO se já se passaram 3 dias ou mais desde o último contato." },
+  { title: "Histórico", text: "Acrescentar cada interação no campo Resumo da conversa / histórico com data, canal, assunto e resultado. Não apagar o histórico anterior." },
+  { title: "Qualificação", text: "Registrar finalidade, faixa de renda informada, forma de pagamento, uso de FGTS, prazo de compra, necessidades, dúvidas e objeções. Não presumir informações que o lead não forneceu." },
+  { title: "Privacidade", text: "Solicitar e registrar somente dados necessários ao atendimento. Restringir o acesso à equipe autorizada. Evitar dados pessoais sensíveis e documentos." },
+  { title: "Etapas", text: "Mover o lead pelo funil conforme o avanço real. Marcar Venda concluída somente após confirmação comercial; usar Perdido apenas quando houver desistência ou encerramento confirmado." },
+  { title: "Automação", text: "As colunas ID (STJ-0001), Dias sem contato e Alerta de follow-up são calculadas automaticamente." },
+  { title: "Limites do contexto", text: "O material fornecido não informa preço, tabela de unidades disponíveis, metragem/preço de garden, previsão de entrega, taxas ou condições detalhadas de financiamento. O agente deve consultar a equipe antes de responder esses pontos." },
+];
+
+function parseDateUtc(isoDate: string): number {
+  const [y, m, d] = isoDate.slice(0, 10).split("-").map(Number);
+  return Date.UTC(y ?? 1970, (m ?? 1) - 1, d ?? 1);
+}
+
+export function todayIsoDate(now = new Date()): string {
+  return now.toISOString().slice(0, 10);
+}
+
+export function computeDaysWithoutContact(ultimoContato: string | null, referenceDate = todayIsoDate()): number | null {
+  if (!ultimoContato) return null;
+  const diffMs = parseDateUtc(referenceDate) - parseDateUtc(ultimoContato);
+  return Math.floor(diffMs / 86_400_000);
+}
+
+export function computeFollowUpAlert(
+  lead: Pick<CrmLeadRow, "data_proxima_acao" | "ultimo_contato" | "etapa_funil">,
+  referenceDate = todayIsoDate(),
+): FollowUpAlert {
+  const closed = lead.etapa_funil === "Venda concluída" || lead.etapa_funil === "Perdido";
+  if (closed) return "Em dia";
+  if (lead.data_proxima_acao && parseDateUtc(lead.data_proxima_acao) < parseDateUtc(referenceDate)) {
+    return "AÇÃO ATRASADA";
+  }
+  const days = computeDaysWithoutContact(lead.ultimo_contato, referenceDate);
+  if (days !== null && days >= 3) {
+    return "RETOMAR CONTATO";
+  }
+  return "Em dia";
+}
+
+export function enrichLead(lead: CrmLeadRow, referenceDate = todayIsoDate()): EnrichedLead {
+  return {
+    ...lead,
+    dias_sem_contato: computeDaysWithoutContact(lead.ultimo_contato, referenceDate),
+    alerta_followup: computeFollowUpAlert(lead, referenceDate),
+  };
+}
+
+export function computeDashboardMetrics(leads: readonly EnrichedLead[], funnelStages: readonly string[] = DEFAULT_LISTS.etapa_funil) {
+  const byStage: Record<string, number> = {};
+  for (const stage of funnelStages) byStage[stage] = 0;
+  let quentes = 0;
+  let visitasAgendadas = 0;
+  let propostasEnviadas = 0;
+  let vendasConcluidas = 0;
+  let perdidos = 0;
+  let acoesAtrasadas = 0;
+  let retomarContato = 0;
+  let valorTotalPropostas = 0;
+
+  for (const lead of leads) {
+    byStage[lead.etapa_funil] = (byStage[lead.etapa_funil] ?? 0) + 1;
+    if (lead.temperatura === "Quente") quentes += 1;
+    if (lead.visita_agendada === "Sim") visitasAgendadas += 1;
+    if (lead.proposta_enviada === "Sim") propostasEnviadas += 1;
+    if (lead.etapa_funil === "Venda concluída") vendasConcluidas += 1;
+    if (lead.etapa_funil === "Perdido") perdidos += 1;
+    if (lead.alerta_followup === "AÇÃO ATRASADA") acoesAtrasadas += 1;
+    if (lead.alerta_followup === "RETOMAR CONTATO") retomarContato += 1;
+    if (typeof lead.valor_proposta === "number" && Number.isFinite(lead.valor_proposta)) {
+      valorTotalPropostas += lead.valor_proposta;
+    }
+  }
+
+  return {
+    total_leads: leads.length,
+    leads_quentes: quentes,
+    visitas_agendadas: visitasAgendadas,
+    propostas_enviadas: propostasEnviadas,
+    vendas_concluidas: vendasConcluidas,
+    leads_perdidos: perdidos,
+    followups_atrasados: acoesAtrasadas,
+    retomar_contato: retomarContato,
+    valor_total_propostas: valorTotalPropostas,
+    por_etapa: Object.entries(byStage).map(([etapa, quantidade]) => ({ etapa, quantidade })),
+  };
+}

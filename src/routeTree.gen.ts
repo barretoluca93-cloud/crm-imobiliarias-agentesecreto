@@ -10,33 +10,194 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
+import { Route as AuthRouteImport } from './routes/auth'
+import { Route as AuthenticatedApiAreaRouteImport } from './routes/_authenticated/api-area'
+import { Route as AuthenticatedContextoRouteImport } from './routes/_authenticated/contexto'
+import { Route as AuthenticatedCrmRouteImport } from './routes/_authenticated/crm'
+import { Route as AuthenticatedLeadsRouteImport } from './routes/_authenticated/leads'
+import { Route as AuthenticatedListasRouteImport } from './routes/_authenticated/listas'
+import { Route as ApiPublicV1ContextoRouteImport } from './routes/api/public/v1/contexto'
+import { Route as ApiPublicV1LeadsRouteImport } from './routes/api/public/v1/leads'
+import { Route as ApiPublicV1ListasRouteImport } from './routes/api/public/v1/listas'
+import { Route as ApiPublicV1PainelRouteImport } from './routes/api/public/v1/painel'
+import { Route as ApiPublicV1LeadsIdRouteImport } from './routes/api/public/v1/leads.$id'
+import { Route as ApiPublicV1ListasIdRouteImport } from './routes/api/public/v1/listas.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
+  id: '/_authenticated',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthRoute = AuthRouteImport.update({
+  id: '/auth',
+  path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedApiAreaRoute = AuthenticatedApiAreaRouteImport.update({
+  id: '/api-area',
+  path: '/api-area',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedContextoRoute = AuthenticatedContextoRouteImport.update({
+  id: '/contexto',
+  path: '/contexto',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedCrmRoute = AuthenticatedCrmRouteImport.update({
+  id: '/crm',
+  path: '/crm',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedLeadsRoute = AuthenticatedLeadsRouteImport.update({
+  id: '/leads',
+  path: '/leads',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedListasRoute = AuthenticatedListasRouteImport.update({
+  id: '/listas',
+  path: '/listas',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const ApiPublicV1ContextoRoute = ApiPublicV1ContextoRouteImport.update({
+  id: '/api/public/v1/contexto',
+  path: '/api/public/v1/contexto',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicV1LeadsRoute = ApiPublicV1LeadsRouteImport.update({
+  id: '/api/public/v1/leads',
+  path: '/api/public/v1/leads',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicV1ListasRoute = ApiPublicV1ListasRouteImport.update({
+  id: '/api/public/v1/listas',
+  path: '/api/public/v1/listas',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicV1PainelRoute = ApiPublicV1PainelRouteImport.update({
+  id: '/api/public/v1/painel',
+  path: '/api/public/v1/painel',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicV1LeadsIdRoute = ApiPublicV1LeadsIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ApiPublicV1LeadsRoute,
+} as any)
+const ApiPublicV1ListasIdRoute = ApiPublicV1ListasIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ApiPublicV1ListasRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/api-area': typeof AuthenticatedApiAreaRoute
+  '/contexto': typeof AuthenticatedContextoRoute
+  '/crm': typeof AuthenticatedCrmRoute
+  '/leads': typeof AuthenticatedLeadsRoute
+  '/listas': typeof AuthenticatedListasRoute
+  '/api/public/v1/contexto': typeof ApiPublicV1ContextoRoute
+  '/api/public/v1/leads': typeof ApiPublicV1LeadsRouteWithChildren
+  '/api/public/v1/listas': typeof ApiPublicV1ListasRouteWithChildren
+  '/api/public/v1/painel': typeof ApiPublicV1PainelRoute
+  '/api/public/v1/leads/$id': typeof ApiPublicV1LeadsIdRoute
+  '/api/public/v1/listas/$id': typeof ApiPublicV1ListasIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/auth': typeof AuthRoute
+  '/api-area': typeof AuthenticatedApiAreaRoute
+  '/contexto': typeof AuthenticatedContextoRoute
+  '/crm': typeof AuthenticatedCrmRoute
+  '/leads': typeof AuthenticatedLeadsRoute
+  '/listas': typeof AuthenticatedListasRoute
+  '/api/public/v1/contexto': typeof ApiPublicV1ContextoRoute
+  '/api/public/v1/leads': typeof ApiPublicV1LeadsRouteWithChildren
+  '/api/public/v1/listas': typeof ApiPublicV1ListasRouteWithChildren
+  '/api/public/v1/painel': typeof ApiPublicV1PainelRoute
+  '/api/public/v1/leads/$id': typeof ApiPublicV1LeadsIdRoute
+  '/api/public/v1/listas/$id': typeof ApiPublicV1ListasIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
+  '/auth': typeof AuthRoute
+  '/_authenticated/api-area': typeof AuthenticatedApiAreaRoute
+  '/_authenticated/contexto': typeof AuthenticatedContextoRoute
+  '/_authenticated/crm': typeof AuthenticatedCrmRoute
+  '/_authenticated/leads': typeof AuthenticatedLeadsRoute
+  '/_authenticated/listas': typeof AuthenticatedListasRoute
+  '/api/public/v1/contexto': typeof ApiPublicV1ContextoRoute
+  '/api/public/v1/leads': typeof ApiPublicV1LeadsRouteWithChildren
+  '/api/public/v1/listas': typeof ApiPublicV1ListasRouteWithChildren
+  '/api/public/v1/painel': typeof ApiPublicV1PainelRoute
+  '/api/public/v1/leads/$id': typeof ApiPublicV1LeadsIdRoute
+  '/api/public/v1/listas/$id': typeof ApiPublicV1ListasIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/'
+  fullPaths:
+    | '/'
+    | '/auth'
+    | '/api-area'
+    | '/contexto'
+    | '/crm'
+    | '/leads'
+    | '/listas'
+    | '/api/public/v1/contexto'
+    | '/api/public/v1/leads'
+    | '/api/public/v1/listas'
+    | '/api/public/v1/painel'
+    | '/api/public/v1/leads/$id'
+    | '/api/public/v1/listas/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/'
-  id: '__root__' | '/'
+  to:
+    | '/'
+    | '/auth'
+    | '/api-area'
+    | '/contexto'
+    | '/crm'
+    | '/leads'
+    | '/listas'
+    | '/api/public/v1/contexto'
+    | '/api/public/v1/leads'
+    | '/api/public/v1/listas'
+    | '/api/public/v1/painel'
+    | '/api/public/v1/leads/$id'
+    | '/api/public/v1/listas/$id'
+  id:
+    | '__root__'
+    | '/'
+    | '/_authenticated'
+    | '/auth'
+    | '/_authenticated/api-area'
+    | '/_authenticated/contexto'
+    | '/_authenticated/crm'
+    | '/_authenticated/leads'
+    | '/_authenticated/listas'
+    | '/api/public/v1/contexto'
+    | '/api/public/v1/leads'
+    | '/api/public/v1/listas'
+    | '/api/public/v1/painel'
+    | '/api/public/v1/leads/$id'
+    | '/api/public/v1/listas/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
+  AuthRoute: typeof AuthRoute
+  ApiPublicV1ContextoRoute: typeof ApiPublicV1ContextoRoute
+  ApiPublicV1LeadsRoute: typeof ApiPublicV1LeadsRouteWithChildren
+  ApiPublicV1ListasRoute: typeof ApiPublicV1ListasRouteWithChildren
+  ApiPublicV1PainelRoute: typeof ApiPublicV1PainelRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -48,11 +209,149 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated': {
+      id: '/_authenticated'
+      path: ''
+      fullPath: '/'
+      preLoaderRoute: typeof AuthenticatedRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth': {
+      id: '/auth'
+      path: '/auth'
+      fullPath: '/auth'
+      preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/api-area': {
+      id: '/_authenticated/api-area'
+      path: '/api-area'
+      fullPath: '/api-area'
+      preLoaderRoute: typeof AuthenticatedApiAreaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/contexto': {
+      id: '/_authenticated/contexto'
+      path: '/contexto'
+      fullPath: '/contexto'
+      preLoaderRoute: typeof AuthenticatedContextoRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/crm': {
+      id: '/_authenticated/crm'
+      path: '/crm'
+      fullPath: '/crm'
+      preLoaderRoute: typeof AuthenticatedCrmRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/leads': {
+      id: '/_authenticated/leads'
+      path: '/leads'
+      fullPath: '/leads'
+      preLoaderRoute: typeof AuthenticatedLeadsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/listas': {
+      id: '/_authenticated/listas'
+      path: '/listas'
+      fullPath: '/listas'
+      preLoaderRoute: typeof AuthenticatedListasRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/api/public/v1/contexto': {
+      id: '/api/public/v1/contexto'
+      path: '/api/public/v1/contexto'
+      fullPath: '/api/public/v1/contexto'
+      preLoaderRoute: typeof ApiPublicV1ContextoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/v1/leads': {
+      id: '/api/public/v1/leads'
+      path: '/api/public/v1/leads'
+      fullPath: '/api/public/v1/leads'
+      preLoaderRoute: typeof ApiPublicV1LeadsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/v1/listas': {
+      id: '/api/public/v1/listas'
+      path: '/api/public/v1/listas'
+      fullPath: '/api/public/v1/listas'
+      preLoaderRoute: typeof ApiPublicV1ListasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/v1/painel': {
+      id: '/api/public/v1/painel'
+      path: '/api/public/v1/painel'
+      fullPath: '/api/public/v1/painel'
+      preLoaderRoute: typeof ApiPublicV1PainelRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/v1/leads/$id': {
+      id: '/api/public/v1/leads/$id'
+      path: '/$id'
+      fullPath: '/api/public/v1/leads/$id'
+      preLoaderRoute: typeof ApiPublicV1LeadsIdRouteImport
+      parentRoute: typeof ApiPublicV1LeadsRoute
+    }
+    '/api/public/v1/listas/$id': {
+      id: '/api/public/v1/listas/$id'
+      path: '/$id'
+      fullPath: '/api/public/v1/listas/$id'
+      preLoaderRoute: typeof ApiPublicV1ListasIdRouteImport
+      parentRoute: typeof ApiPublicV1ListasRoute
+    }
   }
 }
 
+interface AuthenticatedRouteRouteChildren {
+  AuthenticatedApiAreaRoute: typeof AuthenticatedApiAreaRoute
+  AuthenticatedContextoRoute: typeof AuthenticatedContextoRoute
+  AuthenticatedCrmRoute: typeof AuthenticatedCrmRoute
+  AuthenticatedLeadsRoute: typeof AuthenticatedLeadsRoute
+  AuthenticatedListasRoute: typeof AuthenticatedListasRoute
+}
+
+const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedApiAreaRoute: AuthenticatedApiAreaRoute,
+  AuthenticatedContextoRoute: AuthenticatedContextoRoute,
+  AuthenticatedCrmRoute: AuthenticatedCrmRoute,
+  AuthenticatedLeadsRoute: AuthenticatedLeadsRoute,
+  AuthenticatedListasRoute: AuthenticatedListasRoute,
+}
+
+const AuthenticatedRouteRouteWithChildren =
+  AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
+
+interface ApiPublicV1LeadsRouteChildren {
+  ApiPublicV1LeadsIdRoute: typeof ApiPublicV1LeadsIdRoute
+}
+
+const ApiPublicV1LeadsRouteChildren: ApiPublicV1LeadsRouteChildren = {
+  ApiPublicV1LeadsIdRoute: ApiPublicV1LeadsIdRoute,
+}
+
+const ApiPublicV1LeadsRouteWithChildren =
+  ApiPublicV1LeadsRoute._addFileChildren(ApiPublicV1LeadsRouteChildren)
+
+interface ApiPublicV1ListasRouteChildren {
+  ApiPublicV1ListasIdRoute: typeof ApiPublicV1ListasIdRoute
+}
+
+const ApiPublicV1ListasRouteChildren: ApiPublicV1ListasRouteChildren = {
+  ApiPublicV1ListasIdRoute: ApiPublicV1ListasIdRoute,
+}
+
+const ApiPublicV1ListasRouteWithChildren =
+  ApiPublicV1ListasRoute._addFileChildren(ApiPublicV1ListasRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
+  AuthRoute: AuthRoute,
+  ApiPublicV1ContextoRoute: ApiPublicV1ContextoRoute,
+  ApiPublicV1LeadsRoute: ApiPublicV1LeadsRouteWithChildren,
+  ApiPublicV1ListasRoute: ApiPublicV1ListasRouteWithChildren,
+  ApiPublicV1PainelRoute: ApiPublicV1PainelRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

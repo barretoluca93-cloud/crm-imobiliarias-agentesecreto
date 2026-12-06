@@ -1,0 +1,96 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { z } from "zod";
+import { enrichLead, type CrmLeadRow } from "@/lib/crm-constants";
+import { leadInputSchema, toLeadInsert } from "@/lib/crm-schemas";
+
+export const Route = createFileRoute("/api/public/v1/leads")({
+  server: {
+    handlers: {
+      OPTIONS: async () => {
+        const { apiOptionsResponse } = await import("@/lib/api-auth.server");
+        return apiOptionsResponse();
+      },
+      GET: async ({ request }) => {
+        const { apiJson, authenticateApiRequest } = await import("@/lib/api-auth.server");
+        const auth = await authenticateApiRequest(request);
+        if (!auth.ok) return auth.response;
+
+        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+        const url = new URL(request.url);
+        const etapa = url.searchParams.get("etapa")?.trim();
+        const temperatura = url.searchParams.get("temperatura")?.trim();
+        const alerta = url.searchParams.get("alerta")?.trim();
+        const search = url.searchParams.get("search")?.trim().toLowerCase();
+        const limit = Math.min(Math.max(Number(url.searchParams.get("limit") ?? 500) || 500, 1), 1000);
+        const offset = Math.max(Number(url.searchParams.get("offset") ?? 0) || 0, 0);
+
+        let query = supabaseAdmin
+          .from("crm_leads")
+          .select("*")
+          .eq("owner_id", auth.ownerId)
+          .order("seq_num", { ascending: false })
+          .range(offset, offset + limit - 1);
+
+        if (etapa) query = query.eq("etapa_funil", etapa);
+        if (temperatura) query = query.eq("temperatura", temperatura);
+
+        const { data, error } = await query;
+        if (error) return apiJson({ error: error.message }, 500);
+
+        let items = ((data ?? []) as CrmLeadRow[]).map((row) => enrichLead(row));
+        if (alerta) {
+          items = items.filter((item) => item.alerta_followup.toLowerCase() === alerta.toLowerCase());
+        }
+        if (search) {
+          items = items.filter(
+            (item) =>
+              item.nome.toLowerCase().includes(search) ||
+              (item.code ?? "").toLowerCase().includes(search) ||
+              item.whatsapp.toLowerCase().includes(search) ||
+              item.email.toLowerCase().includes(search),
+          );
+        }
+
+        return apiJson({ count: items.length, data: items });
+      },
+      POST: async ({ request }) => {
+        const { apiJson, authenticateApiRequest } = await import("@/lib/api-auth.server");
+        const auth = await authenticateApiRequest(request);
+        if (!auth.ok) return auth.response;
+
+        let body: unknown;
+        try {
+          body = await request.json();
+        } catch {
+          return apiJson({ error: "JSON inválido no corpo da requisição" }, 400);
+        }
+
+        const isBatch = Array.isArray(body);
+        const parsed = isBatch
+          ? z.array(leadInputSchema).min(1).max(200).safeParse(body)
+          : leadInputSchema.safeParse(body);
+
+        if (!parsed.success) {
+          return apiJson({ error: "Dados inválidos", details: parsed.error.flatten() }, 400);
+        }
+
+        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+        const list = isBatch ? (parsed.data as Array<z.infer<typeof leadInputSchema>>) : [parsed.data as z.infer<typeof leadInputSchema>];
+
+        const createdRows: CrmLeadRow[] = [];
+        for (const item of list) {
+          const { data: created, error } = await supabaseAdmin
+            .from("crm_leads")
+            .insert(toLeadInsert(auth.ownerId, item))
+            .select("*")
+            .single();
+          if (error) return apiJson({ error: error.message }, 400);
+          createdRows.push(created as CrmLeadRow);
+        }
+
+        const enriched = createdRows.map((row) => enrichLead(row));
+        return apiJson(isBatch ? { count: enriched.length, data: enriched } : { data: enriched[0] }, 201);
+      },
+    },
+  },
+});
