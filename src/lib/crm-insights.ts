@@ -10,7 +10,8 @@ export function duplicateLeadIds(leads: readonly CrmLeadRow[]): Set<string> {
     const phone = normalizePhone(lead.whatsapp);
     const email = lead.email.trim().toLowerCase();
     for (const key of [phone ? `p:${phone}` : "", email ? `e:${email}` : ""]) {
-      if (key) matches.set(key, [...(matches.get(key) ?? []), lead.id]);
+      const scopedKey = `${lead.workspace_id}:${key}`;
+      if (key) matches.set(scopedKey, [...(matches.get(scopedKey) ?? []), lead.id]);
     }
   }
   return new Set([...matches.values()].filter((ids) => ids.length > 1).flat());
@@ -44,7 +45,7 @@ export function goalAchievement(goal: RecordRow, leads: readonly CrmLeadRow[], a
   if (goal['metric'] === 'Leads') return leads.filter((l) => assigned(l.broker_id) && inPeriod(l.data_entrada)).length;
   if (goal['metric'] === 'Visitas') return activities.filter((a) => assigned(a['broker_id']) && a['activity_type'] === 'Visita' && a['status'] === 'Concluída' && inPeriod(String(a['starts_at']))).length;
   if (goal['metric'] === 'Propostas') return proposals.filter((p) => assigned(p['broker_id']) && p['status'] !== 'Rascunho' && inPeriod(String(p['created_at']))).length;
-  const won = leads.filter((l) => assigned(l.broker_id) && isWon(l, pipelines) && inPeriod(l.updated_at));
+  const won = leads.filter((l) => assigned(l.broker_id) && isWon(l, pipelines) && inPeriod(l.closed_at ?? l.updated_at));
   if (goal['metric'] === 'Valor vendido') return won.reduce((sum, l) => sum + (l.valor_proposta ?? 0), 0);
   return won.length;
 }

@@ -65,6 +65,9 @@ export function mergeCustomFields(existing: unknown, patch: CustomFieldsMap): Cu
 }
 
 export const leadInputSchema = z.object({
+  property_id: z.union([z.string().uuid(), z.literal(""), z.null()]).transform((v) => v || null).optional(),
+  broker_id: z.union([z.string().uuid(), z.literal(""), z.null()]).transform((v) => v || null).optional(),
+  pipeline_id: z.union([z.string().uuid(), z.literal(""), z.null()]).transform((v) => v || null).optional(),
   data_entrada: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
   nome: z.string().trim().min(1, "Nome do lead é obrigatório").max(200),
   whatsapp: z.string().trim().max(60).optional().default(""),
@@ -155,6 +158,9 @@ export function toLeadInsert(ownerId: string, input: LeadInput): LeadInsertRow {
   const cleanCustom = mergeCustomFields({}, input.custom_fields);
   return {
     owner_id: ownerId,
+    property_id: input.property_id ?? null,
+    broker_id: input.broker_id ?? null,
+    pipeline_id: input.pipeline_id ?? null,
     seq_num: 0,
     data_entrada: input.data_entrada ?? todayIsoDate(),
     nome: input.nome,
@@ -193,6 +199,9 @@ export function toLeadUpdate(
   existingCustomFields?: unknown,
 ): LeadUpdateRow {
   const out: LeadUpdateRow = {};
+  if (patch.property_id !== undefined) out.property_id = patch.property_id;
+  if (patch.broker_id !== undefined) out.broker_id = patch.broker_id;
+  if (patch.pipeline_id !== undefined) out.pipeline_id = patch.pipeline_id;
   if (patch.data_entrada !== undefined) out.data_entrada = patch.data_entrada;
   if (patch.nome !== undefined) out.nome = patch.nome;
   if (patch.whatsapp !== undefined) out.whatsapp = patch.whatsapp;

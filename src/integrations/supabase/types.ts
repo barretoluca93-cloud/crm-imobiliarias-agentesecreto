@@ -419,6 +419,7 @@ export type Database = {
         Row: {
           broker_id: string | null
           campanha_anuncio: string
+          closed_at: string | null
           code: string | null
           created_at: string
           custom_fields: NonNullable<Json>
@@ -462,6 +463,7 @@ export type Database = {
         Insert: {
           broker_id?: string | null
           campanha_anuncio?: string
+          closed_at?: string | null
           code?: never
           created_at?: string
           custom_fields?: NonNullable<Json>
@@ -504,6 +506,7 @@ export type Database = {
         Update: {
           broker_id?: string | null
           campanha_anuncio?: string
+          closed_at?: string | null
           code?: never
           created_at?: string
           custom_fields?: NonNullable<Json>

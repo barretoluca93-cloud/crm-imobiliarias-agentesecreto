@@ -39,7 +39,7 @@ export const Route = createFileRoute("/_authenticated/api-area")({
 });
 
 const ENDPOINTS = [
-  { method: "GET", path: "/api/public/v1/leads", desc: "Listar todos os leads (filtros: ?etapa=&temperatura=&alerta=&search=)" },
+  { method: "GET", path: "/api/public/v1/leads", desc: "Listar leads: etapa, temperatura, search, telefone normalizado, broker_id, pipeline_id, property_id, limit (até 1000) e offset; resposta inclui total e has_more. O filtro alerta continua aplicado à página." },
   { method: "POST", path: "/api/public/v1/leads", desc: "Adicionar um lead (objeto JSON) ou lote de leads (array JSON)" },
   { method: "GET", path: "/api/public/v1/leads/{id_ou_STJ-0001}", desc: "Consultar um lead por UUID ou código STJ-0001" },
   { method: "PATCH", path: "/api/public/v1/leads/{id_ou_STJ-0001}", desc: "Alterar qualquer campo do lead ou usar append_historico" },
@@ -55,6 +55,20 @@ const ENDPOINTS = [
   { method: "GET", path: "/api/public/v1/contexto", desc: "Ler todas as informações do Contexto do empreendimento" },
   { method: "PUT", path: "/api/public/v1/contexto", desc: "Alterar ou criar item do Contexto do empreendimento" },
   { method: "DELETE", path: "/api/public/v1/contexto?field_key=campo", desc: "Excluir um campo do contexto" },
+  { method: "GET", path: "/api/public/v1/imoveis", desc: "Consultar imóveis: search, status, type, purpose, city, minPrice, maxPrice, bedrooms, limit e offset" },
+  { method: "POST", path: "/api/public/v1/imoveis", desc: "Cadastrar imóvel com code, title, property_type, purpose, preços, endereço, quartos, área e status" },
+  { method: "PATCH", path: "/api/public/v1/imoveis/{uuid}", desc: "Editar imóvel sem alterar os campos omitidos; GET e DELETE também disponíveis" },
+  { method: "GET", path: "/api/public/v1/corretores", desc: "Corretores e gestores: GET/POST na coleção, GET/PATCH/PUT/DELETE por UUID" },
+  { method: "GET", path: "/api/public/v1/funis", desc: "Funis: name, purpose, stages (array em ordem), won_stage, lost_stage; CRUD completo" },
+  { method: "GET", path: "/api/public/v1/atividades", desc: "Agenda: title, activity_type, starts_at/ends_at (ISO 8601 com fuso), lead_id, property_id, broker_id, status e notes; CRUD completo" },
+  { method: "GET", path: "/api/public/v1/propostas", desc: "Propostas: title, lead_id, property_id, broker_id, offered_value, payment_terms, valid_until, status e decision_notes; CRUD completo" },
+  { method: "GET", path: "/api/public/v1/metas", desc: "Metas individuais/coletivas: title, broker_id opcional, metric, target, starts_on, ends_on; CRUD completo" },
+  { method: "GET", path: "/api/public/v1/consentimentos", desc: "Consentimentos: lead_id, purpose, legal_basis, status e evidence; CRUD completo" },
+  { method: "GET", path: "/api/public/v1/solicitacoes", desc: "Solicitações LGPD: lead_id, request_type, status, details, resolution, received_on e due_on; CRUD completo" },
+  { method: "GET", path: "/api/public/v1/webhooks", desc: "Destinos assinados: name, url, events e active; CRUD completo; segredo retornado somente na criação" },
+  { method: "GET", path: "/api/public/v1/eventos", desc: "Eventos sem dados pessoais; filtros since (ISO 8601), limit e offset; para automações e n8n próprio" },
+  { method: "GET", path: "/api/public/v1/duplicados", desc: "Possíveis leads duplicados por telefone/e-mail na mesma conta; limit e offset" },
+  { method: "GET", path: "/api/public/v1/openapi", desc: "Especificação OpenAPI pública com campos, operações, autenticação e paginação" },
 ] as const;
 
 const SAMPLE_LEAD_JSON = JSON.stringify(

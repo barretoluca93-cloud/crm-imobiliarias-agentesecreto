@@ -12,18 +12,32 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as AuthenticatedAgendaRouteImport } from './routes/_authenticated/agenda'
 import { Route as AuthenticatedApiAreaRouteImport } from './routes/_authenticated/api-area'
 import { Route as AuthenticatedContextoRouteImport } from './routes/_authenticated/contexto'
+import { Route as AuthenticatedCorretoresRouteImport } from './routes/_authenticated/corretores'
 import { Route as AuthenticatedCrmRouteImport } from './routes/_authenticated/crm'
+import { Route as AuthenticatedFunisRouteImport } from './routes/_authenticated/funis'
+import { Route as AuthenticatedImoveisRouteImport } from './routes/_authenticated/imoveis'
+import { Route as AuthenticatedIntegracoesRouteImport } from './routes/_authenticated/integracoes'
 import { Route as AuthenticatedLeadsRouteImport } from './routes/_authenticated/leads'
 import { Route as AuthenticatedListasRouteImport } from './routes/_authenticated/listas'
+import { Route as AuthenticatedMetasRouteImport } from './routes/_authenticated/metas'
+import { Route as AuthenticatedPrivacidadeRouteImport } from './routes/_authenticated/privacidade'
+import { Route as AuthenticatedPropostasRouteImport } from './routes/_authenticated/propostas'
+import { Route as AuthenticatedRelatoriosRouteImport } from './routes/_authenticated/relatorios'
 import { Route as AuthenticatedUsuariosRouteImport } from './routes/_authenticated/usuarios'
+import { Route as ApiPublicV1ResourceRouteImport } from './routes/api/public/v1/$resource'
 import { Route as ApiPublicV1ColunasRouteImport } from './routes/api/public/v1/colunas'
 import { Route as ApiPublicV1ContextoRouteImport } from './routes/api/public/v1/contexto'
+import { Route as ApiPublicV1DuplicadosRouteImport } from './routes/api/public/v1/duplicados'
+import { Route as ApiPublicV1EventosRouteImport } from './routes/api/public/v1/eventos'
 import { Route as ApiPublicV1LeadsRouteImport } from './routes/api/public/v1/leads'
 import { Route as ApiPublicV1ListasRouteImport } from './routes/api/public/v1/listas'
+import { Route as ApiPublicV1OpenapiRouteImport } from './routes/api/public/v1/openapi'
 import { Route as ApiPublicV1PainelRouteImport } from './routes/api/public/v1/painel'
 import { Route as ApiWorkflowsWorkflowIdStepsRouteImport } from './routes/api/workflows/$workflowId/steps'
+import { Route as ApiPublicV1ResourceIdRouteImport } from './routes/api/public/v1/$resource.$id'
 import { Route as ApiPublicV1LeadsIdRouteImport } from './routes/api/public/v1/leads.$id'
 import { Route as ApiPublicV1ListasIdRouteImport } from './routes/api/public/v1/listas.$id'
 
@@ -41,6 +55,11 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedAgendaRoute = AuthenticatedAgendaRouteImport.update({
+  id: '/agenda',
+  path: '/agenda',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedApiAreaRoute = AuthenticatedApiAreaRouteImport.update({
   id: '/api-area',
   path: '/api-area',
@@ -51,11 +70,32 @@ const AuthenticatedContextoRoute = AuthenticatedContextoRouteImport.update({
   path: '/contexto',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedCorretoresRoute = AuthenticatedCorretoresRouteImport.update({
+  id: '/corretores',
+  path: '/corretores',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedCrmRoute = AuthenticatedCrmRouteImport.update({
   id: '/crm',
   path: '/crm',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedFunisRoute = AuthenticatedFunisRouteImport.update({
+  id: '/funis',
+  path: '/funis',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedImoveisRoute = AuthenticatedImoveisRouteImport.update({
+  id: '/imoveis',
+  path: '/imoveis',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedIntegracoesRoute =
+  AuthenticatedIntegracoesRouteImport.update({
+    id: '/integracoes',
+    path: '/integracoes',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedLeadsRoute = AuthenticatedLeadsRouteImport.update({
   id: '/leads',
   path: '/leads',
@@ -66,10 +106,36 @@ const AuthenticatedListasRoute = AuthenticatedListasRouteImport.update({
   path: '/listas',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedMetasRoute = AuthenticatedMetasRouteImport.update({
+  id: '/metas',
+  path: '/metas',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedPrivacidadeRoute =
+  AuthenticatedPrivacidadeRouteImport.update({
+    id: '/privacidade',
+    path: '/privacidade',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedPropostasRoute = AuthenticatedPropostasRouteImport.update({
+  id: '/propostas',
+  path: '/propostas',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedRelatoriosRoute = AuthenticatedRelatoriosRouteImport.update({
+  id: '/relatorios',
+  path: '/relatorios',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedUsuariosRoute = AuthenticatedUsuariosRouteImport.update({
   id: '/usuarios',
   path: '/usuarios',
   getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const ApiPublicV1ResourceRoute = ApiPublicV1ResourceRouteImport.update({
+  id: '/api/public/v1/$resource',
+  path: '/api/public/v1/$resource',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicV1ColunasRoute = ApiPublicV1ColunasRouteImport.update({
   id: '/api/public/v1/colunas',
@@ -81,6 +147,16 @@ const ApiPublicV1ContextoRoute = ApiPublicV1ContextoRouteImport.update({
   path: '/api/public/v1/contexto',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicV1DuplicadosRoute = ApiPublicV1DuplicadosRouteImport.update({
+  id: '/api/public/v1/duplicados',
+  path: '/api/public/v1/duplicados',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicV1EventosRoute = ApiPublicV1EventosRouteImport.update({
+  id: '/api/public/v1/eventos',
+  path: '/api/public/v1/eventos',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicV1LeadsRoute = ApiPublicV1LeadsRouteImport.update({
   id: '/api/public/v1/leads',
   path: '/api/public/v1/leads',
@@ -89,6 +165,11 @@ const ApiPublicV1LeadsRoute = ApiPublicV1LeadsRouteImport.update({
 const ApiPublicV1ListasRoute = ApiPublicV1ListasRouteImport.update({
   id: '/api/public/v1/listas',
   path: '/api/public/v1/listas',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicV1OpenapiRoute = ApiPublicV1OpenapiRouteImport.update({
+  id: '/api/public/v1/openapi',
+  path: '/api/public/v1/openapi',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiPublicV1PainelRoute = ApiPublicV1PainelRouteImport.update({
@@ -102,6 +183,11 @@ const ApiWorkflowsWorkflowIdStepsRoute =
     path: '/api/workflows/$workflowId/steps',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiPublicV1ResourceIdRoute = ApiPublicV1ResourceIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ApiPublicV1ResourceRoute,
+} as any)
 const ApiPublicV1LeadsIdRoute = ApiPublicV1LeadsIdRouteImport.update({
   id: '/$id',
   path: '/$id',
@@ -116,36 +202,64 @@ const ApiPublicV1ListasIdRoute = ApiPublicV1ListasIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/agenda': typeof AuthenticatedAgendaRoute
   '/api-area': typeof AuthenticatedApiAreaRoute
   '/contexto': typeof AuthenticatedContextoRoute
+  '/corretores': typeof AuthenticatedCorretoresRoute
   '/crm': typeof AuthenticatedCrmRoute
+  '/funis': typeof AuthenticatedFunisRoute
+  '/imoveis': typeof AuthenticatedImoveisRoute
+  '/integracoes': typeof AuthenticatedIntegracoesRoute
   '/leads': typeof AuthenticatedLeadsRoute
   '/listas': typeof AuthenticatedListasRoute
+  '/metas': typeof AuthenticatedMetasRoute
+  '/privacidade': typeof AuthenticatedPrivacidadeRoute
+  '/propostas': typeof AuthenticatedPropostasRoute
+  '/relatorios': typeof AuthenticatedRelatoriosRoute
   '/usuarios': typeof AuthenticatedUsuariosRoute
+  '/api/public/v1/$resource': typeof ApiPublicV1ResourceRouteWithChildren
   '/api/public/v1/colunas': typeof ApiPublicV1ColunasRoute
   '/api/public/v1/contexto': typeof ApiPublicV1ContextoRoute
+  '/api/public/v1/duplicados': typeof ApiPublicV1DuplicadosRoute
+  '/api/public/v1/eventos': typeof ApiPublicV1EventosRoute
   '/api/public/v1/leads': typeof ApiPublicV1LeadsRouteWithChildren
   '/api/public/v1/listas': typeof ApiPublicV1ListasRouteWithChildren
+  '/api/public/v1/openapi': typeof ApiPublicV1OpenapiRoute
   '/api/public/v1/painel': typeof ApiPublicV1PainelRoute
   '/api/workflows/$workflowId/steps': typeof ApiWorkflowsWorkflowIdStepsRoute
+  '/api/public/v1/$resource/$id': typeof ApiPublicV1ResourceIdRoute
   '/api/public/v1/leads/$id': typeof ApiPublicV1LeadsIdRoute
   '/api/public/v1/listas/$id': typeof ApiPublicV1ListasIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/agenda': typeof AuthenticatedAgendaRoute
   '/api-area': typeof AuthenticatedApiAreaRoute
   '/contexto': typeof AuthenticatedContextoRoute
+  '/corretores': typeof AuthenticatedCorretoresRoute
   '/crm': typeof AuthenticatedCrmRoute
+  '/funis': typeof AuthenticatedFunisRoute
+  '/imoveis': typeof AuthenticatedImoveisRoute
+  '/integracoes': typeof AuthenticatedIntegracoesRoute
   '/leads': typeof AuthenticatedLeadsRoute
   '/listas': typeof AuthenticatedListasRoute
+  '/metas': typeof AuthenticatedMetasRoute
+  '/privacidade': typeof AuthenticatedPrivacidadeRoute
+  '/propostas': typeof AuthenticatedPropostasRoute
+  '/relatorios': typeof AuthenticatedRelatoriosRoute
   '/usuarios': typeof AuthenticatedUsuariosRoute
+  '/api/public/v1/$resource': typeof ApiPublicV1ResourceRouteWithChildren
   '/api/public/v1/colunas': typeof ApiPublicV1ColunasRoute
   '/api/public/v1/contexto': typeof ApiPublicV1ContextoRoute
+  '/api/public/v1/duplicados': typeof ApiPublicV1DuplicadosRoute
+  '/api/public/v1/eventos': typeof ApiPublicV1EventosRoute
   '/api/public/v1/leads': typeof ApiPublicV1LeadsRouteWithChildren
   '/api/public/v1/listas': typeof ApiPublicV1ListasRouteWithChildren
+  '/api/public/v1/openapi': typeof ApiPublicV1OpenapiRoute
   '/api/public/v1/painel': typeof ApiPublicV1PainelRoute
   '/api/workflows/$workflowId/steps': typeof ApiWorkflowsWorkflowIdStepsRoute
+  '/api/public/v1/$resource/$id': typeof ApiPublicV1ResourceIdRoute
   '/api/public/v1/leads/$id': typeof ApiPublicV1LeadsIdRoute
   '/api/public/v1/listas/$id': typeof ApiPublicV1ListasIdRoute
 }
@@ -154,18 +268,32 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
+  '/_authenticated/agenda': typeof AuthenticatedAgendaRoute
   '/_authenticated/api-area': typeof AuthenticatedApiAreaRoute
   '/_authenticated/contexto': typeof AuthenticatedContextoRoute
+  '/_authenticated/corretores': typeof AuthenticatedCorretoresRoute
   '/_authenticated/crm': typeof AuthenticatedCrmRoute
+  '/_authenticated/funis': typeof AuthenticatedFunisRoute
+  '/_authenticated/imoveis': typeof AuthenticatedImoveisRoute
+  '/_authenticated/integracoes': typeof AuthenticatedIntegracoesRoute
   '/_authenticated/leads': typeof AuthenticatedLeadsRoute
   '/_authenticated/listas': typeof AuthenticatedListasRoute
+  '/_authenticated/metas': typeof AuthenticatedMetasRoute
+  '/_authenticated/privacidade': typeof AuthenticatedPrivacidadeRoute
+  '/_authenticated/propostas': typeof AuthenticatedPropostasRoute
+  '/_authenticated/relatorios': typeof AuthenticatedRelatoriosRoute
   '/_authenticated/usuarios': typeof AuthenticatedUsuariosRoute
+  '/api/public/v1/$resource': typeof ApiPublicV1ResourceRouteWithChildren
   '/api/public/v1/colunas': typeof ApiPublicV1ColunasRoute
   '/api/public/v1/contexto': typeof ApiPublicV1ContextoRoute
+  '/api/public/v1/duplicados': typeof ApiPublicV1DuplicadosRoute
+  '/api/public/v1/eventos': typeof ApiPublicV1EventosRoute
   '/api/public/v1/leads': typeof ApiPublicV1LeadsRouteWithChildren
   '/api/public/v1/listas': typeof ApiPublicV1ListasRouteWithChildren
+  '/api/public/v1/openapi': typeof ApiPublicV1OpenapiRoute
   '/api/public/v1/painel': typeof ApiPublicV1PainelRoute
   '/api/workflows/$workflowId/steps': typeof ApiWorkflowsWorkflowIdStepsRoute
+  '/api/public/v1/$resource/$id': typeof ApiPublicV1ResourceIdRoute
   '/api/public/v1/leads/$id': typeof ApiPublicV1LeadsIdRoute
   '/api/public/v1/listas/$id': typeof ApiPublicV1ListasIdRoute
 }
@@ -174,36 +302,64 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
+    | '/agenda'
     | '/api-area'
     | '/contexto'
+    | '/corretores'
     | '/crm'
+    | '/funis'
+    | '/imoveis'
+    | '/integracoes'
     | '/leads'
     | '/listas'
+    | '/metas'
+    | '/privacidade'
+    | '/propostas'
+    | '/relatorios'
     | '/usuarios'
+    | '/api/public/v1/$resource'
     | '/api/public/v1/colunas'
     | '/api/public/v1/contexto'
+    | '/api/public/v1/duplicados'
+    | '/api/public/v1/eventos'
     | '/api/public/v1/leads'
     | '/api/public/v1/listas'
+    | '/api/public/v1/openapi'
     | '/api/public/v1/painel'
     | '/api/workflows/$workflowId/steps'
+    | '/api/public/v1/$resource/$id'
     | '/api/public/v1/leads/$id'
     | '/api/public/v1/listas/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/auth'
+    | '/agenda'
     | '/api-area'
     | '/contexto'
+    | '/corretores'
     | '/crm'
+    | '/funis'
+    | '/imoveis'
+    | '/integracoes'
     | '/leads'
     | '/listas'
+    | '/metas'
+    | '/privacidade'
+    | '/propostas'
+    | '/relatorios'
     | '/usuarios'
+    | '/api/public/v1/$resource'
     | '/api/public/v1/colunas'
     | '/api/public/v1/contexto'
+    | '/api/public/v1/duplicados'
+    | '/api/public/v1/eventos'
     | '/api/public/v1/leads'
     | '/api/public/v1/listas'
+    | '/api/public/v1/openapi'
     | '/api/public/v1/painel'
     | '/api/workflows/$workflowId/steps'
+    | '/api/public/v1/$resource/$id'
     | '/api/public/v1/leads/$id'
     | '/api/public/v1/listas/$id'
   id:
@@ -211,18 +367,32 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/auth'
+    | '/_authenticated/agenda'
     | '/_authenticated/api-area'
     | '/_authenticated/contexto'
+    | '/_authenticated/corretores'
     | '/_authenticated/crm'
+    | '/_authenticated/funis'
+    | '/_authenticated/imoveis'
+    | '/_authenticated/integracoes'
     | '/_authenticated/leads'
     | '/_authenticated/listas'
+    | '/_authenticated/metas'
+    | '/_authenticated/privacidade'
+    | '/_authenticated/propostas'
+    | '/_authenticated/relatorios'
     | '/_authenticated/usuarios'
+    | '/api/public/v1/$resource'
     | '/api/public/v1/colunas'
     | '/api/public/v1/contexto'
+    | '/api/public/v1/duplicados'
+    | '/api/public/v1/eventos'
     | '/api/public/v1/leads'
     | '/api/public/v1/listas'
+    | '/api/public/v1/openapi'
     | '/api/public/v1/painel'
     | '/api/workflows/$workflowId/steps'
+    | '/api/public/v1/$resource/$id'
     | '/api/public/v1/leads/$id'
     | '/api/public/v1/listas/$id'
   fileRoutesById: FileRoutesById
@@ -231,10 +401,14 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
+  ApiPublicV1ResourceRoute: typeof ApiPublicV1ResourceRouteWithChildren
   ApiPublicV1ColunasRoute: typeof ApiPublicV1ColunasRoute
   ApiPublicV1ContextoRoute: typeof ApiPublicV1ContextoRoute
+  ApiPublicV1DuplicadosRoute: typeof ApiPublicV1DuplicadosRoute
+  ApiPublicV1EventosRoute: typeof ApiPublicV1EventosRoute
   ApiPublicV1LeadsRoute: typeof ApiPublicV1LeadsRouteWithChildren
   ApiPublicV1ListasRoute: typeof ApiPublicV1ListasRouteWithChildren
+  ApiPublicV1OpenapiRoute: typeof ApiPublicV1OpenapiRoute
   ApiPublicV1PainelRoute: typeof ApiPublicV1PainelRoute
   ApiWorkflowsWorkflowIdStepsRoute: typeof ApiWorkflowsWorkflowIdStepsRoute
 }
@@ -262,6 +436,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/agenda': {
+      id: '/_authenticated/agenda'
+      path: '/agenda'
+      fullPath: '/agenda'
+      preLoaderRoute: typeof AuthenticatedAgendaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/api-area': {
       id: '/_authenticated/api-area'
       path: '/api-area'
@@ -276,11 +457,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedContextoRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/corretores': {
+      id: '/_authenticated/corretores'
+      path: '/corretores'
+      fullPath: '/corretores'
+      preLoaderRoute: typeof AuthenticatedCorretoresRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/crm': {
       id: '/_authenticated/crm'
       path: '/crm'
       fullPath: '/crm'
       preLoaderRoute: typeof AuthenticatedCrmRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/funis': {
+      id: '/_authenticated/funis'
+      path: '/funis'
+      fullPath: '/funis'
+      preLoaderRoute: typeof AuthenticatedFunisRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/imoveis': {
+      id: '/_authenticated/imoveis'
+      path: '/imoveis'
+      fullPath: '/imoveis'
+      preLoaderRoute: typeof AuthenticatedImoveisRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/integracoes': {
+      id: '/_authenticated/integracoes'
+      path: '/integracoes'
+      fullPath: '/integracoes'
+      preLoaderRoute: typeof AuthenticatedIntegracoesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/leads': {
@@ -297,12 +506,47 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedListasRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/metas': {
+      id: '/_authenticated/metas'
+      path: '/metas'
+      fullPath: '/metas'
+      preLoaderRoute: typeof AuthenticatedMetasRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/privacidade': {
+      id: '/_authenticated/privacidade'
+      path: '/privacidade'
+      fullPath: '/privacidade'
+      preLoaderRoute: typeof AuthenticatedPrivacidadeRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/propostas': {
+      id: '/_authenticated/propostas'
+      path: '/propostas'
+      fullPath: '/propostas'
+      preLoaderRoute: typeof AuthenticatedPropostasRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/relatorios': {
+      id: '/_authenticated/relatorios'
+      path: '/relatorios'
+      fullPath: '/relatorios'
+      preLoaderRoute: typeof AuthenticatedRelatoriosRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/usuarios': {
       id: '/_authenticated/usuarios'
       path: '/usuarios'
       fullPath: '/usuarios'
       preLoaderRoute: typeof AuthenticatedUsuariosRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/api/public/v1/$resource': {
+      id: '/api/public/v1/$resource'
+      path: '/api/public/v1/$resource'
+      fullPath: '/api/public/v1/$resource'
+      preLoaderRoute: typeof ApiPublicV1ResourceRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/api/public/v1/colunas': {
       id: '/api/public/v1/colunas'
@@ -316,6 +560,20 @@ declare module '@tanstack/react-router' {
       path: '/api/public/v1/contexto'
       fullPath: '/api/public/v1/contexto'
       preLoaderRoute: typeof ApiPublicV1ContextoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/v1/duplicados': {
+      id: '/api/public/v1/duplicados'
+      path: '/api/public/v1/duplicados'
+      fullPath: '/api/public/v1/duplicados'
+      preLoaderRoute: typeof ApiPublicV1DuplicadosRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/v1/eventos': {
+      id: '/api/public/v1/eventos'
+      path: '/api/public/v1/eventos'
+      fullPath: '/api/public/v1/eventos'
+      preLoaderRoute: typeof ApiPublicV1EventosRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/public/v1/leads': {
@@ -332,6 +590,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicV1ListasRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/v1/openapi': {
+      id: '/api/public/v1/openapi'
+      path: '/api/public/v1/openapi'
+      fullPath: '/api/public/v1/openapi'
+      preLoaderRoute: typeof ApiPublicV1OpenapiRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/v1/painel': {
       id: '/api/public/v1/painel'
       path: '/api/public/v1/painel'
@@ -345,6 +610,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/api/workflows/$workflowId/steps'
       preLoaderRoute: typeof ApiWorkflowsWorkflowIdStepsRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/api/public/v1/$resource/$id': {
+      id: '/api/public/v1/$resource/$id'
+      path: '/$id'
+      fullPath: '/api/public/v1/$resource/$id'
+      preLoaderRoute: typeof ApiPublicV1ResourceIdRouteImport
+      parentRoute: typeof ApiPublicV1ResourceRoute
     }
     '/api/public/v1/leads/$id': {
       id: '/api/public/v1/leads/$id'
@@ -364,25 +636,54 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAgendaRoute: typeof AuthenticatedAgendaRoute
   AuthenticatedApiAreaRoute: typeof AuthenticatedApiAreaRoute
   AuthenticatedContextoRoute: typeof AuthenticatedContextoRoute
+  AuthenticatedCorretoresRoute: typeof AuthenticatedCorretoresRoute
   AuthenticatedCrmRoute: typeof AuthenticatedCrmRoute
+  AuthenticatedFunisRoute: typeof AuthenticatedFunisRoute
+  AuthenticatedImoveisRoute: typeof AuthenticatedImoveisRoute
+  AuthenticatedIntegracoesRoute: typeof AuthenticatedIntegracoesRoute
   AuthenticatedLeadsRoute: typeof AuthenticatedLeadsRoute
   AuthenticatedListasRoute: typeof AuthenticatedListasRoute
+  AuthenticatedMetasRoute: typeof AuthenticatedMetasRoute
+  AuthenticatedPrivacidadeRoute: typeof AuthenticatedPrivacidadeRoute
+  AuthenticatedPropostasRoute: typeof AuthenticatedPropostasRoute
+  AuthenticatedRelatoriosRoute: typeof AuthenticatedRelatoriosRoute
   AuthenticatedUsuariosRoute: typeof AuthenticatedUsuariosRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAgendaRoute: AuthenticatedAgendaRoute,
   AuthenticatedApiAreaRoute: AuthenticatedApiAreaRoute,
   AuthenticatedContextoRoute: AuthenticatedContextoRoute,
+  AuthenticatedCorretoresRoute: AuthenticatedCorretoresRoute,
   AuthenticatedCrmRoute: AuthenticatedCrmRoute,
+  AuthenticatedFunisRoute: AuthenticatedFunisRoute,
+  AuthenticatedImoveisRoute: AuthenticatedImoveisRoute,
+  AuthenticatedIntegracoesRoute: AuthenticatedIntegracoesRoute,
   AuthenticatedLeadsRoute: AuthenticatedLeadsRoute,
   AuthenticatedListasRoute: AuthenticatedListasRoute,
+  AuthenticatedMetasRoute: AuthenticatedMetasRoute,
+  AuthenticatedPrivacidadeRoute: AuthenticatedPrivacidadeRoute,
+  AuthenticatedPropostasRoute: AuthenticatedPropostasRoute,
+  AuthenticatedRelatoriosRoute: AuthenticatedRelatoriosRoute,
   AuthenticatedUsuariosRoute: AuthenticatedUsuariosRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
   AuthenticatedRouteRoute._addFileChildren(AuthenticatedRouteRouteChildren)
+
+interface ApiPublicV1ResourceRouteChildren {
+  ApiPublicV1ResourceIdRoute: typeof ApiPublicV1ResourceIdRoute
+}
+
+const ApiPublicV1ResourceRouteChildren: ApiPublicV1ResourceRouteChildren = {
+  ApiPublicV1ResourceIdRoute: ApiPublicV1ResourceIdRoute,
+}
+
+const ApiPublicV1ResourceRouteWithChildren =
+  ApiPublicV1ResourceRoute._addFileChildren(ApiPublicV1ResourceRouteChildren)
 
 interface ApiPublicV1LeadsRouteChildren {
   ApiPublicV1LeadsIdRoute: typeof ApiPublicV1LeadsIdRoute
@@ -410,10 +711,14 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
+  ApiPublicV1ResourceRoute: ApiPublicV1ResourceRouteWithChildren,
   ApiPublicV1ColunasRoute: ApiPublicV1ColunasRoute,
   ApiPublicV1ContextoRoute: ApiPublicV1ContextoRoute,
+  ApiPublicV1DuplicadosRoute: ApiPublicV1DuplicadosRoute,
+  ApiPublicV1EventosRoute: ApiPublicV1EventosRoute,
   ApiPublicV1LeadsRoute: ApiPublicV1LeadsRouteWithChildren,
   ApiPublicV1ListasRoute: ApiPublicV1ListasRouteWithChildren,
+  ApiPublicV1OpenapiRoute: ApiPublicV1OpenapiRoute,
   ApiPublicV1PainelRoute: ApiPublicV1PainelRoute,
   ApiWorkflowsWorkflowIdStepsRoute: ApiWorkflowsWorkflowIdStepsRoute,
 }

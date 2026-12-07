@@ -38,15 +38,18 @@ export const getWorkspaceDataFn = createServerFn({ method: "GET" })
     const { error: claimError } = await supabase.rpc("claim_crm_invitations");
     if (claimError) throw new Error("Não foi possível ativar seu convite.");
 
-    const [roleRes, listsRes, ctxRes, colsRes] = await Promise.all([
+    const [roleRes, listsRes, ctxRes, colsRes, propertiesRes, brokersRes, pipelinesRes] = await Promise.all([
       supabase.rpc("crm_workspace_role", { _workspace_id: workspaceId }),
       supabase.from("crm_list_options").select("id, category, label, sort_order").eq("workspace_id", workspaceId).order("sort_order", { ascending: true }).limit(500),
       supabase.from("crm_context_items").select("id, field_key, label, value, sort_order, updated_at").eq("workspace_id", workspaceId).order("sort_order", { ascending: true }).limit(100),
       supabase.from("crm_lead_columns").select("id, column_key, label, data_type, sort_order").eq("workspace_id", workspaceId).order("sort_order", { ascending: true }).order("created_at", { ascending: true }).limit(100),
+      supabase.from("crm_properties").select("id,code,title").eq("workspace_id", workspaceId).order("title").limit(1000),
+      supabase.from("crm_brokers").select("id,name").eq("workspace_id", workspaceId).order("name").limit(1000),
+      supabase.from("crm_pipelines").select("id,name,stages,lost_stage,won_stage").eq("workspace_id", workspaceId).order("name").limit(100),
     ]);
 
     if (roleRes.error || !roleRes.data) throw new Error("Você não tem acesso a este empreendimento.");
-    if (listsRes.error || ctxRes.error || colsRes.error) throw new Error("Não foi possível carregar as configurações.");
+    if (listsRes.error || ctxRes.error || colsRes.error || propertiesRes.error || brokersRes.error || pipelinesRes.error) throw new Error("Não foi possível carregar as configurações.");
     const access = getWorkspaceAccess(roleRes.data);
     const listOptions = listsRes.data ?? [];
     const contextItems = ctxRes.data ?? [];
@@ -61,7 +64,7 @@ export const getWorkspaceDataFn = createServerFn({ method: "GET" })
       if (page.length < 1000) break;
     }
 
-    return { access, leads, listOptions, contextItems, leadColumns };
+    return { access, leads, listOptions, contextItems, leadColumns, relations: { properties: propertiesRes.data ?? [], brokers: brokersRes.data ?? [], pipelines: pipelinesRes.data ?? [] } };
   });
 
 export const createLeadFn = createServerFn({ method: "POST" })
@@ -77,6 +80,8 @@ export const createLeadFn = createServerFn({ method: "POST" })
       .select("*")
       .single();
     if (error) throw new Error(error.message);
+    const { startPendingDeliveries } = await import("@/lib/webhooks.server");
+    await startPendingDeliveries(data.workspaceId, created.id);
     return created as CrmLeadRow;
   });
 
@@ -101,6 +106,8 @@ export const updateLeadFn = createServerFn({ method: "POST" })
       .select("*")
       .single();
     if (error) throw new Error(error.message);
+    const { startPendingDeliveries } = await import("@/lib/webhooks.server");
+    await startPendingDeliveries(data.workspaceId, updated.id);
     return updated as CrmLeadRow;
   });
 
@@ -110,6 +117,8 @@ export const deleteLeadFn = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { error } = await context.supabase.from("crm_leads").delete().eq("workspace_id", data.workspaceId).eq("id", data.id);
     if (error) throw new Error(error.message);
+    const { startPendingDeliveries } = await import("@/lib/webhooks.server");
+    await startPendingDeliveries(data.workspaceId, data.id);
     return { deleted: true, id: data.id };
   });
 

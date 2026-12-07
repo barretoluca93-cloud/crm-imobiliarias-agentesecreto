@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { enrichLead, type CrmLeadRow } from "@/lib/crm-constants";
 import { leadInputSchema, toLeadInsert } from "@/lib/crm-schemas";
+import { normalizePhone } from "@/lib/crm-insights";
 
 export const Route = createFileRoute("/api/public/v1/leads")({
   server: {
@@ -21,20 +22,30 @@ export const Route = createFileRoute("/api/public/v1/leads")({
         const temperatura = url.searchParams.get("temperatura")?.trim();
         const alerta = url.searchParams.get("alerta")?.trim();
         const search = url.searchParams.get("search")?.trim().toLowerCase();
+        const phone = url.searchParams.get("telefone") ?? url.searchParams.get("phone");
         const limit = Math.min(Math.max(Number(url.searchParams.get("limit") ?? 500) || 500, 1), 1000);
         const offset = Math.max(Number(url.searchParams.get("offset") ?? 0) || 0, 0);
 
         let query = supabaseAdmin
           .from("crm_leads")
-          .select("*")
+          .select("*", { count: "exact" })
           .eq("workspace_id", auth.workspaceId)
           .order("seq_num", { ascending: false })
           .range(offset, offset + limit - 1);
 
         if (etapa) query = query.eq("etapa_funil", etapa);
         if (temperatura) query = query.eq("temperatura", temperatura);
+        if (phone) query = query.eq("phone_normalized", normalizePhone(phone));
+        const pipelineId = url.searchParams.get("pipeline_id"), brokerId = url.searchParams.get("broker_id"), propertyId = url.searchParams.get("property_id");
+        if (pipelineId) query = query.eq("pipeline_id", pipelineId);
+        if (brokerId) query = query.eq("broker_id", brokerId);
+        if (propertyId) query = query.eq("property_id", propertyId);
+        if (search) {
+          const clean = search.replace(/[,()%"\\]/g, " ").trim();
+          if (clean) query = query.or(`nome.ilike.%${clean}%,code.ilike.%${clean}%,whatsapp.ilike.%${clean}%,email.ilike.%${clean}%`);
+        }
 
-        const { data, error } = await query;
+        const { data, error, count } = await query;
         if (error) return apiJson({ error: error.message }, 500);
 
         let items = ((data ?? []) as CrmLeadRow[]).map((row) => enrichLead(row));
@@ -51,7 +62,7 @@ export const Route = createFileRoute("/api/public/v1/leads")({
           );
         }
 
-        return apiJson({ count: items.length, data: items });
+        return apiJson({ count: items.length, total: count ?? 0, limit, offset, has_more: offset + (data?.length ?? 0) < (count ?? 0), data: items });
       },
       POST: async ({ request }) => {
         const { apiJson, authenticateApiRequest } = await import("@/lib/api-auth.server");
@@ -86,6 +97,8 @@ export const Route = createFileRoute("/api/public/v1/leads")({
             .single();
           if (error) return apiJson({ error: error.message }, 400);
           createdRows.push(created as CrmLeadRow);
+          const { startPendingDeliveries } = await import("@/lib/webhooks.server");
+          await startPendingDeliveries(auth.workspaceId, created.id);
         }
 
         const enriched = createdRows.map((row) => enrichLead(row));

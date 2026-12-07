@@ -1,10 +1,14 @@
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { Columns3, Pencil, Plus, Search, TableProperties, Trash2 } from "lucide-react";
+import { Columns3, History, Mail, Pencil, Plus, Search, TableProperties, Trash2 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { LeadColumnsDialog } from "@/components/LeadColumnsDialog";
+import { AuditDialog } from "@/components/AuditDialog";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Label } from "@/components/ui/label";
+import { duplicateLeadIds } from "@/lib/crm-insights";
 import { useWorkspace } from "@/components/WorkspaceProvider";
 import { LeadFormDialog, type LeadFormValues } from "@/components/LeadFormDialog";
 import { Badge } from "@/components/ui/badge";
@@ -128,6 +132,9 @@ function LeadsPage() {
   const [columnsOpen, setColumnsOpen] = useState(false);
   const [editingLead, setEditingLead] = useState<CrmLeadRow | null>(null);
   const [saving, setSaving] = useState(false);
+  const [duplicatesOnly, setDuplicatesOnly] = useState(false);
+  const [auditId, setAuditId] = useState<string | null>(null);
+  const duplicateIds = useMemo(() => duplicateLeadIds(data.leads), [data.leads]);
 
   const stages = getOptionLabels(data.listOptions, "etapa_funil");
   const temps = getOptionLabels(data.listOptions, "temperatura");
@@ -139,6 +146,7 @@ function LeadsPage() {
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     return enriched.filter((lead) => {
+      if (duplicatesOnly && !duplicateIds.has(lead.id)) return false;
       if (stageFilter !== "ALL" && lead.etapa_funil !== stageFilter) return false;
       if (tempFilter !== "ALL" && lead.temperatura !== tempFilter) return false;
       if (alertFilter !== "ALL" && lead.alerta_followup !== alertFilter) return false;
@@ -155,7 +163,7 @@ function LeadsPage() {
         customMatch
       );
     });
-  }, [enriched, search, stageFilter, tempFilter, alertFilter]);
+  }, [enriched, search, stageFilter, tempFilter, alertFilter, duplicatesOnly, duplicateIds]);
 
   async function handleSave(values: LeadFormValues) {
     setSaving(true);
@@ -199,6 +207,14 @@ function LeadsPage() {
   }
 
   async function handleQuickStage(id: string, etapa: string) {
+    const lead = data.leads.find((item) => item.id === id);
+    const pipeline = data.relations.pipelines.find((p) => p.id === lead?.pipeline_id);
+    if (lead && etapa === (pipeline?.lost_stage ?? "Perdido") && !lead.motivo_perda_pausa.trim()) {
+      setEditingLead({ ...lead, etapa_funil: etapa });
+      setDialogOpen(true);
+      toast.info("Informe o motivo da perda na aba Funil & Ação.");
+      return;
+    }
     try {
       await updateLead({ data: { workspaceId, id, patch: { etapa_funil: etapa } } });
       await queryClient.invalidateQueries({ queryKey: ["crm", "workspace"] });
@@ -335,6 +351,7 @@ function LeadsPage() {
         </Select>
       </div>
 
+      <div className="flex items-center gap-2"><Checkbox id="duplicates-only" checked={duplicatesOnly} onCheckedChange={(v) => setDuplicatesOnly(v === true)} /><Label htmlFor="duplicates-only">Possíveis duplicados ({duplicateIds.size})</Label></div>
       <div className="overflow-x-auto rounded-lg border border-border bg-card">
         <Table>
           <TableHeader>
@@ -413,7 +430,7 @@ function LeadsPage() {
                 <TableRow key={lead.id} className="text-xs">
                   <TableCell className="font-mono font-medium whitespace-nowrap">{lead.code}</TableCell>
                   <TableCell className="whitespace-nowrap text-muted-foreground">{lead.data_entrada}</TableCell>
-                  <TableCell className="font-medium">{lead.nome}</TableCell>
+                  <TableCell className="font-medium">{lead.nome}{duplicateIds.has(lead.id) ? <Badge variant="outline" className="ml-2 text-status-warn">Duplicado</Badge> : null}{lead.email ? <Button asChild variant="ghost" size="icon" className="ml-1 h-6 w-6"><a href={`mailto:${lead.email}`} aria-label={`Enviar e-mail para ${lead.nome}`} title="Enviar e-mail"><Mail className="h-3 w-3" /></a></Button> : null}{data.access.isOwner ? <Button variant="ghost" size="icon" className="ml-1 h-6 w-6" aria-label={`Histórico de ${lead.nome}`} title="Histórico de alterações" onClick={() => setAuditId(lead.id)}><History className="h-3 w-3" /></Button> : null}</TableCell>
                   <TableCell className="whitespace-nowrap font-mono">{lead.whatsapp || "—"}</TableCell>
                   {showAllCols ? <TableCell className="whitespace-nowrap">{lead.email || "—"}</TableCell> : null}
                   <TableCell className="whitespace-nowrap">{lead.origem_lead || "—"}</TableCell>
@@ -435,7 +452,7 @@ function LeadsPage() {
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        {stages.map((s) => (
+                        {(data.relations.pipelines.find((p) => p.id === lead.pipeline_id)?.stages instanceof Array ? (data.relations.pipelines.find((p) => p.id === lead.pipeline_id)?.stages as string[]) : stages).map((s) => (
                           <SelectItem key={s} value={s} className="text-xs">
                             {s}
                           </SelectItem>
@@ -519,6 +536,8 @@ function LeadsPage() {
       {canEdit ? (
         <>
           <LeadFormDialog
+        existingLeads={data.leads}
+        relations={data.relations}
             open={dialogOpen}
             onOpenChange={setDialogOpen}
             lead={editingLead}
@@ -527,6 +546,7 @@ function LeadsPage() {
             saving={saving}
             onSave={handleSave}
           />
+      <AuditDialog workspaceId={workspaceId} recordId={auditId} onClose={() => setAuditId(null)} />
 
           <LeadColumnsDialog
             open={columnsOpen}

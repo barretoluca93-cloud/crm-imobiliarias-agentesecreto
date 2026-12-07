@@ -28,6 +28,11 @@ export interface CrmLeadRow {
   id: string;
   owner_id: string;
   workspace_id: string | null;
+  property_id?: string | null;
+  broker_id?: string | null;
+  pipeline_id?: string | null;
+  first_contact_at?: string | null;
+  closed_at?: string | null;
   seq_num: number;
   code: string | null;
   data_entrada: string;

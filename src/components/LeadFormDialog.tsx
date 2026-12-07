@@ -9,8 +9,12 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { todayIsoDate, type CrmLeadColumn, type CrmLeadRow, type ListCategoryKey } from "@/lib/crm-constants";
 import { getOptionLabels, type ListOptionRow } from "@/lib/crm-queries";
+import { normalizePhone } from "@/lib/crm-insights";
 
 export interface LeadFormValues {
+  property_id: string;
+  broker_id: string;
+  pipeline_id: string;
   data_entrada: string;
   nome: string;
   whatsapp: string;
@@ -43,6 +47,7 @@ export interface LeadFormValues {
 
 function emptyForm(): LeadFormValues {
   return {
+    property_id: "", broker_id: "", pipeline_id: "",
     data_entrada: todayIsoDate(),
     nome: "",
     whatsapp: "",
@@ -82,6 +87,7 @@ function leadToForm(lead: CrmLeadRow): LeadFormValues {
     }
   }
   return {
+    property_id: lead.property_id ?? "", broker_id: lead.broker_id ?? "", pipeline_id: lead.pipeline_id ?? "",
     data_entrada: lead.data_entrada ?? todayIsoDate(),
     nome: lead.nome,
     whatsapp: lead.whatsapp,
@@ -114,6 +120,8 @@ function leadToForm(lead: CrmLeadRow): LeadFormValues {
 }
 
 interface LeadFormDialogProps {
+  existingLeads: readonly CrmLeadRow[];
+  relations: { properties: { id: string; code: string; title: string }[]; brokers: { id: string; name: string }[]; pipelines: { id: string; name: string; stages: unknown; lost_stage: string; won_stage: string }[] };
   open: boolean;
   onOpenChange: (open: boolean) => void;
   lead: CrmLeadRow | null;
@@ -123,9 +131,11 @@ interface LeadFormDialogProps {
   onSave: (values: LeadFormValues) => Promise<void>;
 }
 
-export function LeadFormDialog({ open, onOpenChange, lead, listOptions, leadColumns, saving, onSave }: LeadFormDialogProps) {
+export function LeadFormDialog({ open, onOpenChange, lead, listOptions, leadColumns, saving, onSave, relations, existingLeads }: LeadFormDialogProps) {
   const [form, setForm] = useState<LeadFormValues>(() => (lead ? leadToForm(lead) : emptyForm()));
   const [noteEntry, setNoteEntry] = useState("");
+  const pipeline = relations.pipelines.find((p) => p.id === form.pipeline_id);
+  const duplicateMatches = existingLeads.filter((item) => item.id !== lead?.id && ((normalizePhone(form.whatsapp) && normalizePhone(item.whatsapp) === normalizePhone(form.whatsapp)) || (form.email.trim() && item.email.trim().toLowerCase() === form.email.trim().toLowerCase())));
 
   useEffect(() => {
     if (open) {
@@ -152,7 +162,7 @@ export function LeadFormDialog({ open, onOpenChange, lead, listOptions, leadColu
   }
 
   function renderSelect(label: string, key: keyof LeadFormValues, category: ListCategoryKey) {
-    const options = getOptionLabels(listOptions, category);
+    const options = key === "etapa_funil" && pipeline && Array.isArray(pipeline.stages) ? pipeline.stages.map(String) : getOptionLabels(listOptions, category);
     const current = String(form[key] ?? "");
     const allOptions = current && !options.includes(current) ? [current, ...options] : options;
     return (
@@ -204,6 +214,7 @@ export function LeadFormDialog({ open, onOpenChange, lead, listOptions, leadColu
             </TabsList>
 
             <TabsContent value="contato" className="grid gap-3 pt-3 sm:grid-cols-2">
+              {duplicateMatches.length ? <p role="status" className="rounded-md border border-status-warn bg-status-warn-bg p-3 text-sm text-status-warn sm:col-span-2">Possível duplicidade: {duplicateMatches.map((item) => `${item.code} — ${item.nome}`).join(", ")}</p> : null}
               <div className="space-y-1.5 sm:col-span-2">
                 <Label htmlFor="lead-nome">Nome do lead *</Label>
                 <Input id="lead-nome" value={form.nome} onChange={(e) => setField("nome", e.target.value)} required />
@@ -228,6 +239,8 @@ export function LeadFormDialog({ open, onOpenChange, lead, listOptions, leadColu
             </TabsContent>
 
             <TabsContent value="qualificacao" className="grid gap-3 pt-3 sm:grid-cols-2">
+              <div className="space-y-1.5"><Label>Imóvel de interesse</Label><Select value={form.property_id || "__none"} onValueChange={(v) => setField("property_id", v === "__none" ? "" : v)}><SelectTrigger aria-label="Imóvel de interesse"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="__none">Não definido</SelectItem>{relations.properties.map((p) => <SelectItem key={p.id} value={p.id}>{p.code} — {p.title}</SelectItem>)}</SelectContent></Select></div>
+              <div className="space-y-1.5"><Label>Corretor vinculado</Label><Select value={form.broker_id || "__none"} onValueChange={(v) => { const broker = relations.brokers.find((b) => b.id === v); setField("broker_id", broker?.id ?? ""); if (broker) setField("responsavel", broker.name); }}><SelectTrigger aria-label="Corretor vinculado"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="__none">Não vinculado</SelectItem>{relations.brokers.map((b) => <SelectItem key={b.id} value={b.id}>{b.name}</SelectItem>)}</SelectContent></Select></div>
               {renderSelect("Interesse principal", "interesse_principal", "interesse_principal")}
               {renderSelect("Tipo de unidade", "tipo_unidade", "tipo_unidade")}
               {renderSelect("Finalidade", "finalidade", "finalidade")}
@@ -250,6 +263,7 @@ export function LeadFormDialog({ open, onOpenChange, lead, listOptions, leadColu
             </TabsContent>
 
             <TabsContent value="funil" className="grid gap-3 pt-3 sm:grid-cols-2">
+              <div className="space-y-1.5 sm:col-span-2"><Label>Funil comercial</Label><Select value={form.pipeline_id || "__legacy"} onValueChange={(v) => { const p = relations.pipelines.find((item) => item.id === v); setField("pipeline_id", p?.id ?? ""); const stages = p && Array.isArray(p.stages) ? p.stages.map(String) : getOptionLabels(listOptions, "etapa_funil"); setField("etapa_funil", stages[0] ?? "Novo lead"); }}><SelectTrigger aria-label="Funil comercial"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="__legacy">Funil atual da planilha</SelectItem>{relations.pipelines.map((p) => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}</SelectContent></Select></div>
               {renderSelect("Etapa do funil", "etapa_funil", "etapa_funil")}
               {renderSelect("Temperatura", "temperatura", "temperatura")}
               <div className="space-y-1.5">
@@ -268,7 +282,7 @@ export function LeadFormDialog({ open, onOpenChange, lead, listOptions, leadColu
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="lead-perda">Motivo de perda / pausa</Label>
-                <Input id="lead-perda" value={form.motivo_perda_pausa} onChange={(e) => setField("motivo_perda_pausa", e.target.value)} />
+                <Input id="lead-perda" value={form.motivo_perda_pausa} onChange={(e) => setField("motivo_perda_pausa", e.target.value)} required={form.etapa_funil === (pipeline?.lost_stage ?? "Perdido")} />
               </div>
             </TabsContent>
 

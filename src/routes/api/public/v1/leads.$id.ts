@@ -48,6 +48,8 @@ async function handleUpdate(request: Request, idOrCode: string) {
     .select("*")
     .single();
   if (error) return apiJson({ error: error.message }, 400);
+  const { startPendingDeliveries } = await import("@/lib/webhooks.server");
+  await startPendingDeliveries(auth.workspaceId, updated.id);
   return apiJson({ data: enrichLead(updated as CrmLeadRow) });
 }
 
@@ -86,6 +88,8 @@ export const Route = createFileRoute("/api/public/v1/leads/$id")({
           .eq("id", existing.id)
           .eq("workspace_id", auth.workspaceId);
         if (error) return apiJson({ error: error.message }, 500);
+        const { startPendingDeliveries } = await import("@/lib/webhooks.server");
+        await startPendingDeliveries(auth.workspaceId, existing.id);
         return apiJson({ deleted: true, id: existing.id, code: existing.code });
       },
     },

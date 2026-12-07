@@ -1,7 +1,7 @@
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, Outlet, redirect, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { BookOpen, KeyRound, LayoutDashboard, ListChecks, LogOut, Menu, Plus, Trash2, UserCog, Users } from "lucide-react";
+import { BarChart3, BookOpen, Building2, CalendarDays, FileText, GitBranch, KeyRound, LayoutDashboard, ListChecks, LogOut, Menu, Plus, ShieldCheck, Target, Trash2, UserCog, Users, Workflow } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { WorkspaceProvider, useWorkspace } from "@/components/WorkspaceProvider";
@@ -34,10 +34,19 @@ export const Route = createFileRoute("/_authenticated")({
 const NAV_ITEMS = [
   { to: "/crm" as const, label: "Painel", icon: LayoutDashboard },
   { to: "/leads" as const, label: "Leads", icon: Users },
+  { to: "/imoveis" as const, label: "Imóveis", icon: Building2 },
+  { to: "/funis" as const, label: "Funis", icon: GitBranch },
+  { to: "/agenda" as const, label: "Agenda", icon: CalendarDays },
+  { to: "/propostas" as const, label: "Propostas", icon: FileText },
+  { to: "/corretores" as const, label: "Corretores", icon: UserCog },
+  { to: "/metas" as const, label: "Metas", icon: Target },
+  { to: "/relatorios" as const, label: "Relatórios", icon: BarChart3 },
   { to: "/listas" as const, label: "Listas", icon: ListChecks },
   { to: "/contexto" as const, label: "Contexto & Guia", icon: BookOpen },
   { to: "/usuarios" as const, label: "Usuários", icon: UserCog, ownerOnly: true },
   { to: "/api-area" as const, label: "Área de API", icon: KeyRound, ownerOnly: true },
+  { to: "/integracoes" as const, label: "Integrações", icon: Workflow, ownerOnly: true },
+  { to: "/privacidade" as const, label: "Privacidade & LGPD", icon: ShieldCheck, ownerOnly: true },
 ];
 
 function AuthenticatedLayout() {
@@ -157,7 +166,7 @@ function AuthenticatedLayoutContent() {
         </Select>
       </div>
 
-      <nav className="flex-1 space-y-1 px-2.5 py-4" aria-label="Navegação principal">
+      <nav className="min-h-0 flex-1 space-y-1 overflow-y-auto px-2.5 py-4" aria-label="Navegação principal">
         {visibleNavItems.map(({ to, label, icon: Icon }) => {
           const active = pathname === to;
           return (
@@ -196,7 +205,7 @@ function AuthenticatedLayoutContent() {
 
   return (
     <div className="flex min-h-screen bg-background text-foreground">
-      <aside className="hidden w-60 shrink-0 border-r border-sidebar-border md:block">{navContent}</aside>
+      <aside className="sticky top-0 hidden h-screen w-60 shrink-0 border-r border-sidebar-border md:block">{navContent}</aside>
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex items-center justify-between border-b border-border bg-card px-4 py-3 md:hidden">
           <div className="flex items-center gap-2">
