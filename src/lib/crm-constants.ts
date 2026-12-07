@@ -130,7 +130,6 @@ export const DEFAULT_CONTEXT_ITEMS: ReadonlyArray<{ field_key: string; label: st
   { field_key: "slogan", label: "Slogan", value: "Viva esse horizonte" },
   { field_key: "posicionamento", label: "Posicionamento", value: "Lançamento imobiliário exclusivo no bairro Jacaré" },
   { field_key: "apartamentos_padrao", label: "Apartamentos padrão", value: "64 m²; 2 dormitórios, sendo 1 suíte; 1 vaga de garagem; varanda gourmet" },
-  { field_key: "unidades_garden", label: "Unidades garden", value: "4 unidades no térreo; indicadas no material como interessantes para famílias com pets e para quem valoriza espaço e praticidade" },
   { field_key: "areas_comuns", label: "Áreas comuns / diferenciais", value: "Salão de festas; vista destacada; altura ou recuo diferenciado em relação aos edifícios vizinhos; conceito arquitetônico ligado ao horizonte" },
   { field_key: "exclusividade", label: "Exclusividade", value: "Material posiciona o SkyTower como único empreendimento com esse perfil no bairro Jacaré" },
   { field_key: "condicoes", label: "Condições mencionadas", value: "Condições especiais no lançamento; entrada facilitada; possibilidade de utilizar FGTS" },
@@ -150,7 +149,7 @@ export const HOW_TO_USE_ITEMS: ReadonlyArray<{ title: string; text: string }> = 
   { title: "Privacidade", text: "Solicitar e registrar somente dados necessários ao atendimento. Restringir o acesso à equipe autorizada. Evitar dados pessoais sensíveis e documentos." },
   { title: "Etapas", text: "Mover o lead pelo funil conforme o avanço real. Marcar Venda concluída somente após confirmação comercial; usar Perdido apenas quando houver desistência ou encerramento confirmado." },
   { title: "Automação", text: "As colunas ID (STJ-0001), Dias sem contato e Alerta de follow-up são calculadas automaticamente." },
-  { title: "Limites do contexto", text: "O material fornecido não informa preço, tabela de unidades disponíveis, metragem/preço de garden, previsão de entrega, taxas ou condições detalhadas de financiamento. O agente deve consultar a equipe antes de responder esses pontos." },
+  { title: "Limites do contexto", text: "O material fornecido não informa preço, tabela de unidades disponíveis, previsão de entrega, taxas ou condições detalhadas de financiamento. O agente deve consultar a equipe antes de responder esses pontos." },
 ];
 
 function parseDateUtc(isoDate: string): number {

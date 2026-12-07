@@ -12,3 +12,4 @@
 - [x] Validar permissões do Proprietário e garantir que Editor e Somente leitura continuem restritos.
 - [x] Combinar cores e tipografia do aplicativo com o logo Digikasa fornecido.
 - [x] Colocar o logo Digikasa no app: marca no cabeçalho, logo completo no login e favicon.
+- [x] Remover "Unidades garden" do contexto e do guia, inclusive nos empreendimentos já criados.
