@@ -1,0 +1,34 @@
+import { useSuspenseQuery } from "@tanstack/react-query";
+import { Download } from "lucide-react";
+import { useState } from "react";
+import { useWorkspace } from "@/components/WorkspaceProvider";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Progress } from "@/components/ui/progress";
+import { Table, TableHeader, TableHead, TableRow, TableBody, TableCell } from "@/components/ui/table";
+import { insightsOptions } from "@/lib/operations-queries";
+import { workspaceQueryOptions } from "@/lib/crm-queries";
+import { groupCounts, goalAchievement, isWon } from "@/lib/crm-insights";
+import { downloadData, recordsToCsv } from "@/lib/export-data";
+export function ReportsScreen() {
+  const { workspaceId, workspace } = useWorkspace();
+  const { data: base } = useSuspenseQuery(workspaceQueryOptions(workspaceId));
+  const { data } = useSuspenseQuery(insightsOptions(workspaceId));
+  const [start, setStart] = useState(""), [end, setEnd] = useState("");
+  const inPeriod = (date: string) => (!start || date.slice(0, 10) >= start) && (!end || date.slice(0, 10) <= end);
+  const leads = base.leads.filter((l) => inPeriod(l.data_entrada));
+  const won = leads.filter((l) => isWon(l, data.pipelines));
+  const visits = data.activities.filter((a) => a['activity_type'] === 'Visita' && inPeriod(String(a['starts_at'])));
+  const proposals = data.proposals.filter((p) => p['status'] !== 'Rascunho' && inPeriod(String(p['created_at'])));
+  const delays = leads.flatMap((l) => l.first_contact_at ? [Math.max(0, (Date.parse(l.first_contact_at) - Date.parse(l.created_at)) / 3600000)] : []);
+  const groups = [{ title: 'Leads por origem', rows: groupCounts(leads.map((l) => l.origem_lead)) }, { title: 'Leads por corretor', rows: groupCounts(leads.map((l) => l.responsavel)) }, { title: 'Motivos de perda', rows: groupCounts(leads.filter((l) => l.etapa_funil === 'Perdido' || data.pipelines.some((p) => p.id === l.pipeline_id && p['lost_stage'] === l.etapa_funil)).map((l) => l.motivo_perda_pausa)) }];
+  const metrics = [{ label: 'Leads recebidos', value: leads.length }, { label: 'Taxa de conversão', value: `${leads.length ? (won.length / leads.length * 100).toFixed(1) : '0'}%` }, { label: 'Primeiro atendimento médio', value: delays.length ? `${(delays.reduce((s, v) => s + v, 0) / delays.length).toFixed(1)} h` : 'Sem registros' }, { label: 'Visitas agendadas', value: visits.filter((a) => a['status'] === 'Pendente').length }, { label: 'Visitas realizadas', value: visits.filter((a) => a['status'] === 'Concluída').length }, { label: 'Propostas', value: proposals.length }, { label: 'Fechamentos', value: won.length }, { label: 'Valor concluído', value: won.reduce((sum, l) => sum + (l.valor_proposta ?? 0), 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) }];
+  return <div className="mx-auto max-w-[1500px] space-y-6"><header className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-4"><div><p className="text-xs font-semibold uppercase tracking-[0.14em] text-brand-bronze">{workspace.name}</p><h1 className="mt-1 text-3xl font-semibold">Relatórios Comerciais</h1></div><Button variant="outline" onClick={() => downloadData(`indicadores-${workspace.name}.csv`, recordsToCsv(metrics.map((m) => ({ indicador: m.label, valor: m.value }))), 'text/csv;charset=utf-8')}><Download className="mr-2 h-4 w-4" />Exportar relatório</Button></header>
+    <div className="flex flex-wrap gap-4"><div className="space-y-2"><Label htmlFor="report-start">Entrada desde</Label><Input id="report-start" type="date" value={start} onChange={(e) => setStart(e.target.value)} /></div><div className="space-y-2"><Label htmlFor="report-end">Até</Label><Input id="report-end" type="date" min={start} value={end} onChange={(e) => setEnd(e.target.value)} /></div></div>
+    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{metrics.map((metric) => <article key={metric.label} className="min-w-0 rounded-lg border border-border bg-card p-4"><p className="text-xs text-muted-foreground">{metric.label}</p><p className="mt-3 break-words text-2xl font-semibold">{metric.value}</p></article>)}</div>
+    <div className="grid gap-6 lg:grid-cols-3">{groups.map((group) => <section key={group.title} className="min-w-0"><h2 className="border-b border-border pb-3 text-lg font-semibold">{group.title}</h2>{group.rows.length ? group.rows.map((r) => <div key={r.label} className="border-b border-border py-3"><div className="mb-2 flex justify-between gap-4 text-sm"><span className="break-words">{r.label}</span><strong>{r.count}</strong></div><Progress value={leads.length ? r.count / leads.length * 100 : 0} className="h-1.5" /></div>) : <p className="py-6 text-sm text-muted-foreground">Sem registros no período.</p>}</section>)}</div>
+    <section><h2 className="mb-4 text-lg font-semibold">Desempenho da equipe</h2><div className="overflow-x-auto"><Table><TableHeader><TableRow><TableHead>Corretor</TableHead><TableHead>Leads</TableHead><TableHead>Visitas realizadas</TableHead><TableHead>Propostas</TableHead><TableHead>Fechamentos</TableHead><TableHead>Conversão</TableHead></TableRow></TableHeader><TableBody>{data.brokers.map((b) => { const assigned = leads.filter((l) => l.broker_id === b.id), closed = assigned.filter((l) => isWon(l, data.pipelines)); return <TableRow key={b.id}><TableCell>{String(b['name'])}</TableCell><TableCell>{assigned.length}</TableCell><TableCell>{visits.filter((a) => a['broker_id'] === b.id && a['status'] === 'Concluída').length}</TableCell><TableCell>{proposals.filter((p) => p['broker_id'] === b.id).length}</TableCell><TableCell>{closed.length}</TableCell><TableCell>{assigned.length ? (closed.length / assigned.length * 100).toFixed(1) : 0}%</TableCell></TableRow>; })}</TableBody></Table></div></section>
+    <section><h2 className="mb-3 text-lg font-semibold">Metas individuais e coletivas</h2>{data.goals.length === 0 ? <p className="text-sm text-muted-foreground">Nenhuma meta cadastrada.</p> : <div className="grid gap-4 sm:grid-cols-2">{data.goals.map((goal) => { const value = goalAchievement(goal, base.leads, data.activities, data.proposals, data.pipelines), target = Number(goal['target']); return <article key={goal.id} className="rounded-lg border border-border p-4"><div className="flex flex-wrap justify-between gap-3"><h3 className="font-medium">{String(goal['title'])}</h3><span className="text-sm">{value.toLocaleString('pt-BR')} / {target.toLocaleString('pt-BR')}</span></div><p className="my-2 text-xs text-muted-foreground">{String(goal['starts_on'])} — {String(goal['ends_on'])}</p><Progress value={Math.min(100, value / target * 100)} /></article>; })}</div>}</section>
+  </div>;
+}
