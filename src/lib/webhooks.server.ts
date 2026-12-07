@@ -1,8 +1,7 @@
-import { createHmac, randomBytes } from 'node:crypto';
 import { isPublicWebhookUrl } from '@/lib/operations';
 export async function createEndpointSecret(endpointId: string) {
  const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
- const secret = randomBytes(32).toString('hex');
+ const secret = Array.from(crypto.getRandomValues(new Uint8Array(32)), (byte) => byte.toString(16).padStart(2,'0')).join('');
  const { error } = await supabaseAdmin.from('crm_webhook_secrets').insert({endpoint_id:endpointId,signing_secret:secret});
  if(error) throw new Error('Não foi possível salvar a assinatura do webhook.');
  return secret;
@@ -25,25 +24,33 @@ export async function deliverWebhook(deliveryId: string) {
  const {data:delivery,error}=await supabaseAdmin.from('crm_webhook_deliveries').select('*').eq('id',deliveryId).maybeSingle();
  if(error) throw error;
  if(!delivery || ['Entregue','Cancelado'].includes(delivery.status)) return {skipped:true};
+ // A pending row with a future attempt time is leased by another sender.
+ // The hourly recovery can reclaim it if that sender disappears.
+ if(delivery.status==='Pendente' && new Date(delivery.next_attempt_at).getTime()>Date.now()) return {skipped:true};
+ const leaseUntil=new Date(Date.now()+120000).toISOString();
+ const {data:claimed,error:claimError}=await supabaseAdmin.from('crm_webhook_deliveries').update({status:'Pendente',attempts:delivery.attempts+1,next_attempt_at:leaseUntil}).eq('id',delivery.id).eq('attempts',delivery.attempts).eq('status',delivery.status).eq('next_attempt_at',delivery.next_attempt_at).select('id').maybeSingle();
+ if(claimError) throw claimError;
+ if(!claimed) return {skipped:true};
+ let status: number|null=null;
+ try {
  const [ep,sec]=await Promise.all([supabaseAdmin.from('crm_webhook_endpoints').select('url,active').eq('id',delivery.endpoint_id).eq('workspace_id',delivery.workspace_id).maybeSingle(),supabaseAdmin.from('crm_webhook_secrets').select('signing_secret').eq('endpoint_id',delivery.endpoint_id).maybeSingle()]);
  if(ep.error || sec.error) throw new Error('Não foi possível carregar o destino.');
  if(!ep.data?.active) {
-  const {error:e}=await supabaseAdmin.from('crm_webhook_deliveries').update({status:'Cancelado'}).eq('id',delivery.id); if(e) throw e; return {skipped:true};
+  const {error:e}=await supabaseAdmin.from('crm_webhook_deliveries').update({status:'Cancelado'}).eq('id',delivery.id).eq('next_attempt_at',leaseUntil); if(e) throw e; return {skipped:true};
  }
  if(!isPublicWebhookUrl(ep.data.url) || !sec.data) throw new Error('Destino ou assinatura inválidos.');
  const body=JSON.stringify(delivery.payload);
- const signature=createHmac('sha256',sec.data.signing_secret).update(body).digest('hex');
- let status: number|null=null;
- try {
+ const signingKey=await crypto.subtle.importKey('raw',new TextEncoder().encode(sec.data.signing_secret),{name:'HMAC',hash:'SHA-256'},false,['sign']);
+ const signature=Array.from(new Uint8Array(await crypto.subtle.sign('HMAC',signingKey,new TextEncoder().encode(body))),(byte)=>byte.toString(16).padStart(2,'0')).join('');
   const response=await fetch(ep.data.url,{method:'POST',redirect:'error',signal:AbortSignal.timeout(10000),headers:{'Content-Type':'application/json','X-Digikasa-Delivery':delivery.id,'X-Digikasa-Signature':`sha256=${signature}`},body});
   status=response.status; await response.body?.cancel();
   if(!response.ok) throw new Error(`O destino respondeu HTTP ${status}.`);
-  const {error:e}=await supabaseAdmin.from('crm_webhook_deliveries').update({status:'Entregue',attempts:delivery.attempts+1,response_status:status,delivered_at:new Date().toISOString(),error_message:null}).eq('id',delivery.id);
+  const {error:e}=await supabaseAdmin.from('crm_webhook_deliveries').update({status:'Entregue',response_status:status,delivered_at:new Date().toISOString(),error_message:null}).eq('id',delivery.id).eq('next_attempt_at',leaseUntil);
   if(e) throw e;
   return {delivered:true,status};
  } catch(err) {
   const message=err instanceof Error?err.message:'Falha no envio.';
-  const {error:e}=await supabaseAdmin.from('crm_webhook_deliveries').update({status:'Falhou',attempts:delivery.attempts+1,response_status:status,error_message:message.slice(0,500),next_attempt_at:new Date(Date.now()+3600000).toISOString()}).eq('id',delivery.id);
+  const {error:e}=await supabaseAdmin.from('crm_webhook_deliveries').update({status:'Falhou',response_status:status,error_message:message.slice(0,500),next_attempt_at:new Date(Date.now()+3600000).toISOString()}).eq('id',delivery.id).eq('next_attempt_at',leaseUntil);
   if(e) throw e;
   throw new Error(message);
  }

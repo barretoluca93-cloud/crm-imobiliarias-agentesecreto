@@ -92,6 +92,20 @@
       "when": 1796615961286,
       "tag": "0012_crm_commercial_activity_history",
       "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796616869641,
+      "tag": "0013_crm_workspace_cascade_integrity",
+      "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1796617253076,
+      "tag": "0014_crm_keep_loss_reason_required",
+      "breakpoints": true
     }
   ]
 }

@@ -16,16 +16,19 @@
 - [x] Remover empreendimentos com confirmação, permissão de Proprietário e validação do isolamento e da última conta.
 
 ## Ampliação dos requisitos imobiliários
-- [ ] Auditar requisitos e preservar recursos existentes.
-- [ ] Completar leads: duplicidades, vínculo de imóvel e funil, motivo de perda e histórico de alterações.
-- [ ] Cadastrar imóveis com características, disponibilidade e arquivos privados.
-- [ ] Funis independentes para venda, locação e captação; equipe, distribuição e metas.
-- [ ] Agenda com tarefas, visitas, reuniões e registros de contatos.
-- [ ] Propostas vinculadas a imóvel, cliente e corretor com histórico.
-- [ ] Ampliar API documentada com filtros, paginação e eventos para n8n.
-- [ ] Relatórios comerciais, exportação, consentimentos e solicitações LGPD.
-- [ ] Validar permissões, fluxos reais, testes e salvar alterações.
-- [ ] Google Calendar: conectar agenda única da imobiliária e sincronizar atividades.
-- [ ] WhatsApp/Instagram/e-mail: aguardam conexões e configurações do serviço.
+- [x] Auditar requisitos e preservar recursos existentes.
+- [x] Completar leads: duplicidades, vínculo de imóvel e funil, motivo de perda e histórico de alterações.
+- [x] Cadastrar imóveis com características, disponibilidade, detalhes para leitores e arquivos privados.
+- [x] Funis independentes para venda, locação e captação; equipe, distribuição e metas.
+- [x] Agenda com tarefas, visitas, reuniões e registros de contatos.
+- [x] Propostas vinculadas a imóvel, cliente e corretor com histórico.
+- [x] Ampliar API documentada com filtros, paginação, telefone normalizado, OpenAPI e eventos para n8n.
+- [x] Relatórios comerciais, exportação completa por conta, consentimentos e solicitações LGPD.
+- [x] Validar permissões, fluxos autenticados e API, testes unitários e regras reais do banco.
+- [ ] Google Calendar: agenda única não conectada; autorização recusada, sincronização externa permanece pendente.
+- [ ] WhatsApp/Instagram/e-mail automático: WhatsApp não autorizado; demais canais dependem de conexão/configuração externa. Registros e contato manual disponíveis.
+- [x] Implementar webhooks assinados, tentativas duráveis, reserva atômica contra envios concorrentes e recuperação horária; validar lógica em testes sem enviar mensagens reais.
+- [ ] Validar entrega externa dos webhooks: depende de destino real e próxima gravação; recuperação horária funciona somente após publicação.
+- [x] Documentar backups diários do Lovable Cloud e sua exclusão de arquivos; inventário/restauração não verificados, sem modificar backups existentes.
 - [x] Portais imobiliários excluídos desta ampliação a pedido do usuário.
-- [ ] Retenção LGPD: fila de revisão de leads sem atividade há dois meses, sem exclusão automática sem confirmação.
+- [x] Retenção LGPD: fila de revisão de leads sem atividade há dois meses, sem exclusão automática sem confirmação; exportação e eliminação confirmadas no navegador.

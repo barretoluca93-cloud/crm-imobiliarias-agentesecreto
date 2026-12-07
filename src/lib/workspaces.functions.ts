@@ -29,4 +29,10 @@ export const createWorkspaceFn = createServerFn({ method: "POST" })
 export const deleteWorkspaceFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) => workspaceRemovalSchema.parse(input))
-  .handler(({ data, context }) => removeWorkspace(context.supabase, data));
+  .handler(async ({ data, context }) => {
+    const { collectPropertyPaths, removeDeletedPropertyObjects } = await import('@/lib/property-cleanup.server');
+    const paths = await collectPropertyPaths(context.supabase, data.workspaceId);
+    const result = await removeWorkspace(context.supabase, data);
+    await removeDeletedPropertyObjects(paths);
+    return result;
+  });

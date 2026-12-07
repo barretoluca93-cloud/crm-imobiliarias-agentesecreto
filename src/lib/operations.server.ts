@@ -25,6 +25,7 @@ export async function readRecords(client: SupabaseClient<Database>, workspaceId:
 }
 
 export async function mutateRecord(client: SupabaseClient<Database>, workspaceId: string, resource: Resource, action: "create" | "update" | "delete", id: string | null, raw: unknown) {
+  const paths = resource === 'imoveis' && action === 'delete' && id ? await (await import('@/lib/property-cleanup.server')).collectPropertyPaths(client, workspaceId, id) : [];
   let payload: Record<string, Json> = {};
   if (action !== "delete") {
     if (action === "update") {
@@ -37,6 +38,7 @@ export async function mutateRecord(client: SupabaseClient<Database>, workspaceId
   const { data, error } = await client.rpc("crm_mutate_record", { _workspace_id: workspaceId, _table: TABLES[resource], _action: action, ...(id ? { _id: id } : {}), _payload: payload });
   if (error) throw new Error(error.message);
   const record = data as unknown as RecordRow;
+  if (paths.length) await (await import('@/lib/property-cleanup.server')).removeDeletedPropertyObjects(paths);
   if (resource === "webhooks" && action === "create") {
     const { createEndpointSecret } = await import("@/lib/webhooks.server");
     return { ...record, signing_secret: await createEndpointSecret(record.id) };
