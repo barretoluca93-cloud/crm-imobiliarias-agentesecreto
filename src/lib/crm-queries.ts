@@ -12,12 +12,12 @@ export const workspacesQueryOptions = queryOptions({
 
 export async function resolveSelectedWorkspace(queryClient: QueryClient): Promise<string> {
   const workspaces = await queryClient.ensureQueryData(workspacesQueryOptions);
-  return resolveWorkspaceId(workspaces);
+  return workspaces.length ? resolveWorkspaceId(workspaces) : "";
 }
 
 export async function loadSelectedWorkspace(queryClient: QueryClient): Promise<string> {
   const workspaceId = await resolveSelectedWorkspace(queryClient);
-  await queryClient.ensureQueryData(workspaceQueryOptions(workspaceId));
+  if (workspaceId) await queryClient.ensureQueryData(workspaceQueryOptions(workspaceId));
   return workspaceId;
 }
 

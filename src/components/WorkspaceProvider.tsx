@@ -18,13 +18,13 @@ export function WorkspaceProvider({ workspaces, children }: { workspaces: CrmWor
   const router = useRouter();
   const [selectedId, setSelectedId] = useState<string | null>(() => readStoredWorkspaceId());
   const workspaceId = resolveWorkspaceId(workspaces, selectedId);
-  const workspace = workspaces.find((item) => item.id === workspaceId)!;
+  const workspace = workspaces.find((item) => item.id === workspaceId);
 
   useEffect(() => {
     storeWorkspaceId(workspaceId);
   }, [workspaceId]);
 
-  const value = useMemo<WorkspaceContextValue>(() => ({
+  const value = useMemo<WorkspaceContextValue | null>(() => workspace ? ({
     workspaceId,
     workspace,
     workspaces,
@@ -34,8 +34,9 @@ export function WorkspaceProvider({ workspaces, children }: { workspaces: CrmWor
       void queryClient.invalidateQueries({ queryKey: ["crm"] });
       void router.invalidate();
     },
-  }), [queryClient, router, workspace, workspaceId, workspaces]);
+  }) : null, [queryClient, router, workspace, workspaceId, workspaces]);
 
+  if (!value) return null;
   return <WorkspaceContext.Provider value={value}>{children}</WorkspaceContext.Provider>;
 }
 

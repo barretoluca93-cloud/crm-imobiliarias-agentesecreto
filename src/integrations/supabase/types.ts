@@ -375,6 +375,10 @@ export type Database = {
       crm_workspace_role:
         | { Args: Record<PropertyKey, never>; Returns: string }
         | { Args: { _workspace_id: string }; Returns: string }
+      delete_crm_workspace: {
+        Args: { _confirmation_name: string; _workspace_id: string }
+        Returns: undefined
+      }
       initialize_crm_workspace: { Args: { uid: string }; Returns: undefined }
       initialize_crm_workspace_data: {
         Args: { _name: string; _owner_id: string; _workspace_id: string }

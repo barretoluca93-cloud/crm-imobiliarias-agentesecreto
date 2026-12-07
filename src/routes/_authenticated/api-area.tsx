@@ -29,6 +29,7 @@ export const Route = createFileRoute("/_authenticated/api-area")({
   }),
   loader: async ({ context }) => {
     const workspaceId = await resolveSelectedWorkspace(context.queryClient);
+    if (!workspaceId) return;
     await Promise.all([
       context.queryClient.ensureQueryData(accessQueryOptions(workspaceId)),
       context.queryClient.ensureQueryData(apiKeysQueryOptions(workspaceId)),

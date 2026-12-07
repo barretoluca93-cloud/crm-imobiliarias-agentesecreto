@@ -36,3 +36,4 @@ use the editor.
 - Default spreadsheet lists and context are initialized by the signup database trigger, never by page reads, so deleted settings stay deleted.
 - Browser-safe validation and spreadsheet calculations are shared by UI and REST handlers so partial updates and follow-up alerts follow the same rules.
 - Each development is an independent workspace: leads, configuration, memberships and API keys are scoped by workspace ID, while owner/editor/viewer permissions are enforced by database policies and UI controls.
+- Workspace removal uses an authenticated, owner-authorized transactional database function with exact-name confirmation; delete all workspace-scoped rows together to prevent orphaned data and valid API keys. Empty workspace lists render a creation screen and skip child data loads so deleting the last account remains usable.

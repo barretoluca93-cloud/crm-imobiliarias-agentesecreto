@@ -1,10 +1,11 @@
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, Outlet, redirect, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { BookOpen, KeyRound, LayoutDashboard, ListChecks, LogOut, Menu, Plus, UserCog, Users } from "lucide-react";
+import { BookOpen, KeyRound, LayoutDashboard, ListChecks, LogOut, Menu, Plus, Trash2, UserCog, Users } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { WorkspaceProvider, useWorkspace } from "@/components/WorkspaceProvider";
+import { EmptyWorkspaceScreen } from "@/components/EmptyWorkspaceScreen";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -14,7 +15,8 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { supabase } from "@/integrations/supabase/client";
 import { accessQueryOptions, workspacesQueryOptions } from "@/lib/crm-queries";
 import { workspaceRoleLabel } from "@/lib/workspace-access";
-import { createWorkspaceFn, type CrmWorkspace } from "@/lib/workspaces.functions";
+import { createWorkspaceFn, deleteWorkspaceFn, type CrmWorkspace } from "@/lib/workspaces.functions";
+import { storeWorkspaceId } from "@/lib/workspace-selection";
 import logoMark from "@/assets/digikasa-mark.png.asset.json";
 
 export const Route = createFileRoute("/_authenticated")({
@@ -40,6 +42,7 @@ const NAV_ITEMS = [
 
 function AuthenticatedLayout() {
   const { data: workspaces } = useSuspenseQuery(workspacesQueryOptions);
+  if (!workspaces.length) return <EmptyWorkspaceScreen />;
   return (
     <WorkspaceProvider workspaces={workspaces}>
       <AuthenticatedLayoutContent />
@@ -56,8 +59,12 @@ function AuthenticatedLayoutContent() {
   const [createOpen, setCreateOpen] = useState(false);
   const [newName, setNewName] = useState("");
   const [creating, setCreating] = useState(false);
+  const [removeTarget, setRemoveTarget] = useState<CrmWorkspace | null>(null);
+  const [confirmationName, setConfirmationName] = useState("");
+  const [removing, setRemoving] = useState(false);
   const { data: access } = useQuery(accessQueryOptions(workspaceId));
   const createWorkspace = useServerFn(createWorkspaceFn);
+  const deleteWorkspace = useServerFn(deleteWorkspaceFn);
   const visibleNavItems = NAV_ITEMS.filter((item) => !("ownerOnly" in item) || access?.isOwner);
 
   async function handleSignOut() {
@@ -86,6 +93,27 @@ function AuthenticatedLayoutContent() {
     }
   }
 
+  async function handleRemoveWorkspace(event: FormEvent) {
+    event.preventDefault();
+    if (!removeTarget || confirmationName !== removeTarget.name || removing) return;
+    setRemoving(true);
+    try {
+      await deleteWorkspace({ data: { workspaceId: removeTarget.id, confirmationName } });
+      await queryClient.cancelQueries({ predicate: (query) => query.queryKey.includes(removeTarget.id) });
+      queryClient.removeQueries({ predicate: (query) => query.queryKey.includes(removeTarget.id) });
+      const remaining = workspaces.filter((item) => item.id !== removeTarget.id);
+      storeWorkspaceId(remaining[0]?.id ?? "");
+      setRemoveTarget(null);
+      setMobileOpen(false);
+      queryClient.setQueryData<CrmWorkspace[]>(["crm", "workspaces"], remaining);
+      await navigate({ to: "/crm" });
+      await queryClient.invalidateQueries({ queryKey: ["crm", "workspaces"] });
+      toast.success("Empreendimento removido.");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Não foi possível remover o empreendimento.");
+    } finally { setRemoving(false); }
+  }
+
   const navContent = (
     <div className="flex h-full flex-col bg-sidebar text-sidebar-foreground">
       <div className="flex items-center gap-2.5 border-b border-sidebar-border px-4 py-4">
@@ -99,6 +127,12 @@ function AuthenticatedLayoutContent() {
       <div className="border-b border-sidebar-border px-2.5 py-3">
         <div className="mb-1.5 flex items-center justify-between px-1">
           <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-sidebar-foreground/60">Empreendimento</span>
+          <div className="flex items-center gap-1">
+          {access?.isOwner ? (
+            <Button variant="ghost" size="icon" className="h-6 w-6 text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground" aria-label="Remover empreendimento" title="Remover empreendimento" onClick={() => { setConfirmationName(""); setRemoveTarget(workspace); }}>
+              <Trash2 className="h-3.5 w-3.5" />
+            </Button>
+          ) : null}
           <Button
             variant="ghost"
             size="icon"
@@ -109,6 +143,7 @@ function AuthenticatedLayoutContent() {
           >
             <Plus className="h-3.5 w-3.5" />
           </Button>
+          </div>
         </div>
         <Select value={workspaceId} onValueChange={selectWorkspace}>
           <SelectTrigger aria-label="Selecionar empreendimento" className="h-9 border-sidebar-border bg-sidebar text-xs text-sidebar-foreground">
@@ -177,6 +212,27 @@ function AuthenticatedLayoutContent() {
         </header>
         <main className="min-w-0 flex-1 p-4 sm:p-6"><Outlet /></main>
       </div>
+
+      <Dialog open={removeTarget !== null} onOpenChange={(open) => { if (!open && !removing) setRemoveTarget(null); }}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Remover empreendimento</DialogTitle>
+            <DialogDescription>
+              A exclusão de <strong className="break-words">{removeTarget?.name}</strong> é permanente. Todos os leads, listas, colunas, contexto, vínculos de usuários e chaves de API desta conta serão apagados. Outros empreendimentos e os cadastros de login não serão afetados.
+            </DialogDescription>
+          </DialogHeader>
+          <form onSubmit={(event) => void handleRemoveWorkspace(event)} className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="remove-workspace-name" className="block break-words">Digite exatamente: {removeTarget?.name}</Label>
+              <Input id="remove-workspace-name" value={confirmationName} onChange={(event) => setConfirmationName(event.target.value)} disabled={removing} autoComplete="off" required />
+            </div>
+            <DialogFooter>
+              <Button type="button" variant="outline" disabled={removing} onClick={() => setRemoveTarget(null)}>Cancelar</Button>
+              <Button type="submit" variant="destructive" disabled={removing || confirmationName !== removeTarget?.name}><Trash2 className="mr-2 h-4 w-4" />{removing ? "Removendo..." : "Remover definitivamente"}</Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={createOpen} onOpenChange={setCreateOpen}>
         <DialogContent className="max-w-md">

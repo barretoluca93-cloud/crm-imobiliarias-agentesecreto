@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { Database } from "@/integrations/supabase/types";
+import { removeWorkspace, workspaceRemovalSchema } from "@/lib/workspace-removal";
 
 export type CrmWorkspace = Database["public"]["Tables"]["crm_workspaces"]["Row"];
 
@@ -24,3 +25,8 @@ export const createWorkspaceFn = createServerFn({ method: "POST" })
     if (error || !workspace) throw new Error("Não foi possível criar o empreendimento.");
     return workspace as CrmWorkspace;
   });
+
+export const deleteWorkspaceFn = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input) => workspaceRemovalSchema.parse(input))
+  .handler(({ data, context }) => removeWorkspace(context.supabase, data));

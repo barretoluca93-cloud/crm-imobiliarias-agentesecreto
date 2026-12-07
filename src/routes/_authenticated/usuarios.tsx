@@ -29,7 +29,7 @@ export const Route = createFileRoute("/_authenticated/usuarios")({
   }),
   loader: async ({ context }) => {
     const workspaceId = await resolveSelectedWorkspace(context.queryClient);
-    await context.queryClient.ensureQueryData(usersQueryOptions(workspaceId));
+    if (workspaceId) await context.queryClient.ensureQueryData(usersQueryOptions(workspaceId));
   },
   component: UsersPage,
 });
