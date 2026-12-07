@@ -1,7 +1,7 @@
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, Outlet, redirect, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { BookOpen, Building2, KeyRound, LayoutDashboard, ListChecks, LogOut, Menu, Plus, UserCog, Users } from "lucide-react";
+import { BookOpen, KeyRound, LayoutDashboard, ListChecks, LogOut, Menu, Plus, UserCog, Users } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { WorkspaceProvider, useWorkspace } from "@/components/WorkspaceProvider";
@@ -15,6 +15,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { accessQueryOptions, workspacesQueryOptions } from "@/lib/crm-queries";
 import { workspaceRoleLabel } from "@/lib/workspace-access";
 import { createWorkspaceFn, type CrmWorkspace } from "@/lib/workspaces.functions";
+import logoMark from "@/assets/digikasa-mark.png.asset.json";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
@@ -88,9 +89,7 @@ function AuthenticatedLayoutContent() {
   const navContent = (
     <div className="flex h-full flex-col bg-sidebar text-sidebar-foreground">
       <div className="flex items-center gap-2.5 border-b border-sidebar-border px-4 py-4">
-        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-sidebar-primary text-sidebar-primary-foreground">
-          <Building2 className="h-4 w-4" />
-        </div>
+        <img src={logoMark.url} alt="Digikasa" className="h-9 w-9 shrink-0" />
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold">CRM Digikasa</p>
           <p className="truncate text-[11px] text-sidebar-foreground/70">{workspace.name}</p>
@@ -166,7 +165,7 @@ function AuthenticatedLayoutContent() {
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex items-center justify-between border-b border-border bg-card px-4 py-3 md:hidden">
           <div className="flex items-center gap-2">
-            <Building2 className="h-5 w-5 text-primary" />
+            <img src={logoMark.url} alt="Digikasa" className="h-6 w-6" />
             <span className="text-sm font-semibold">CRM Digikasa</span>
           </div>
           <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>

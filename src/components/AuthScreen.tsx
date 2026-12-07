@@ -1,6 +1,6 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
-import { Building2, Loader2 } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable";
+import logoFull from "@/assets/digikasa-logo.png.asset.json";
 
 export function AuthPage() {
   const navigate = useNavigate();
@@ -82,14 +83,9 @@ export function AuthPage() {
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-background px-4 py-12">
-      <Link to="/" className="mb-8 flex items-center gap-2.5 text-foreground">
-        <div className="flex h-10 w-10 items-center justify-center rounded-md bg-primary text-primary-foreground">
-          <Building2 className="h-5 w-5" />
-        </div>
-        <div>
-          <p className="text-base font-semibold leading-tight">CRM Digikasa</p>
-          <p className="text-xs text-muted-foreground">Gestão de empreendimentos</p>
-        </div>
+      <Link to="/" className="mb-8 flex flex-col items-center gap-3 text-foreground">
+        <img src={logoFull.url} alt="Digikasa" className="h-24 w-auto" />
+        <p className="text-xs text-muted-foreground">CRM de gestão de empreendimentos</p>
       </Link>
 
       <Card className="w-full max-w-md">
@@ -111,7 +107,7 @@ export function AuthPage() {
 
           <div className="relative flex items-center justify-center">
             <span className="w-full border-t border-border" />
-            <span className="bg-card px-3 text-xs text-muted-foreground">ou com e-mail</span>
+            <span className="shrink-0 whitespace-nowrap bg-card px-3 text-xs text-muted-foreground">ou com e-mail</span>
             <span className="w-full border-t border-border" />
           </div>
 

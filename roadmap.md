@@ -11,3 +11,4 @@
 - [x] Adicionar o perfil Proprietário atribuível por empreendimento, com acesso total somente às contas autorizadas.
 - [x] Validar permissões do Proprietário e garantir que Editor e Somente leitura continuem restritos.
 - [x] Combinar cores e tipografia do aplicativo com o logo Digikasa fornecido.
+- [x] Colocar o logo Digikasa no app: marca no cabeçalho, logo completo no login e favicon.
