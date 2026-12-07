@@ -1,0 +1,47 @@
+{
+  "manifestVersion": 1,
+  "sdkVersion": "0.0.0-dev.70",
+  "workflowId": "webhook-delivery",
+  "description": "Envia um aviso assinado de alteração do CRM.",
+  "workflowVersion": "v2",
+  "inputSchema": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+      "deliveryId": {
+        "format": "uuid",
+        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+        "type": "string"
+      }
+    },
+    "required": [
+      "deliveryId"
+    ],
+    "type": "object"
+  },
+  "triggers": [],
+  "graph": {
+    "source": "inferred",
+    "scope": "handler",
+    "complete": true,
+    "nodes": [
+      {
+        "id": "node-0",
+        "label": "Enviar aviso assinado",
+        "step": {
+          "stepId": "send-webhook",
+          "description": "Envia o aviso para o destino autorizado pelo Proprietário.\n- Envia identificadores do evento e do registro, sem dados pessoais do cliente.\n- Ignora avisos já entregues e destinos desativados.\n- Reserva o aviso por dois minutos, evitando que dois envios simultâneos enviem o mesmo aviso.\n- Mantém o mesmo identificador em novas tentativas para permitir deduplicação no destinatário.\n- Registra o resultado da entrega e mantém falhas para recuperação.",
+          "executionPolicy": {
+            "maxAttempts": 3,
+            "retryBackoffStrategy": "WORKFLOW_MANIFEST_RETRY_BACKOFF_STRATEGY_V1_EXPONENTIAL",
+            "retryBaseMs": 5000,
+            "hasCustomShouldRetry": false
+          }
+        }
+      }
+    ],
+    "edges": [],
+    "diagnostics": []
+  },
+  "current": true,
+  "routePath": "/api/workflows"
+}
