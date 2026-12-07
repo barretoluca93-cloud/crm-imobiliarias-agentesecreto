@@ -14,6 +14,90 @@ export type Database = {
   }
   public: {
     Tables: {
+      crm_activities: {
+        Row: {
+          activity_type: string
+          broker_id: string | null
+          completed_at: string | null
+          created_at: string
+          ends_at: string | null
+          google_event_id: string | null
+          id: string
+          lead_id: string | null
+          notes: string
+          property_id: string | null
+          starts_at: string
+          status: string
+          title: string
+          updated_at: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          activity_type?: string
+          broker_id?: string | null
+          completed_at?: string | null
+          created_at?: string
+          ends_at?: string | null
+          google_event_id?: string | null
+          id?: string
+          lead_id?: string | null
+          notes?: string
+          property_id?: string | null
+          starts_at: string
+          status?: string
+          title: string
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          activity_type?: string
+          broker_id?: string | null
+          completed_at?: string | null
+          created_at?: string
+          ends_at?: string | null
+          google_event_id?: string | null
+          id?: string
+          lead_id?: string | null
+          notes?: string
+          property_id?: string | null
+          starts_at?: string
+          status?: string
+          title?: string
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "crm_activities_broker_id_fkey"
+            columns: ["broker_id"]
+            isOneToOne: false
+            referencedRelation: "crm_brokers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crm_activities_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "crm_leads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crm_activities_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "crm_properties"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crm_activities_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "crm_workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       crm_api_keys: {
         Row: {
           created_at: string
@@ -54,6 +138,160 @@ export type Database = {
         }
         Relationships: []
       }
+      crm_audit_events: {
+        Row: {
+          actor_user_id: string | null
+          after_data: Json | null
+          before_data: Json | null
+          created_at: string
+          entity: string
+          id: string
+          operation: string
+          record_id: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          actor_user_id?: string | null
+          after_data?: Json | null
+          before_data?: Json | null
+          created_at?: string
+          entity: string
+          id?: string
+          operation: string
+          record_id: string
+          workspace_id: string
+        }
+        Update: {
+          actor_user_id?: string | null
+          after_data?: Json | null
+          before_data?: Json | null
+          created_at?: string
+          entity?: string
+          id?: string
+          operation?: string
+          record_id?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "crm_audit_events_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "crm_workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      crm_brokers: {
+        Row: {
+          active: boolean
+          auto_assign: boolean
+          created_at: string
+          creci: string
+          email: string
+          id: string
+          job_title: string
+          name: string
+          phone: string
+          updated_at: string
+          user_id: string | null
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          auto_assign?: boolean
+          created_at?: string
+          creci?: string
+          email?: string
+          id?: string
+          job_title?: string
+          name: string
+          phone?: string
+          updated_at?: string
+          user_id?: string | null
+          workspace_id: string
+        }
+        Update: {
+          active?: boolean
+          auto_assign?: boolean
+          created_at?: string
+          creci?: string
+          email?: string
+          id?: string
+          job_title?: string
+          name?: string
+          phone?: string
+          updated_at?: string
+          user_id?: string | null
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "crm_brokers_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "crm_workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      crm_consents: {
+        Row: {
+          created_at: string
+          evidence: string
+          id: string
+          lead_id: string
+          legal_basis: string
+          purpose: string
+          recorded_at: string
+          status: string
+          updated_at: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          evidence: string
+          id?: string
+          lead_id: string
+          legal_basis?: string
+          purpose: string
+          recorded_at?: string
+          status?: string
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          evidence?: string
+          id?: string
+          lead_id?: string
+          legal_basis?: string
+          purpose?: string
+          recorded_at?: string
+          status?: string
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "crm_consents_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "crm_leads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crm_consents_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "crm_workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       crm_context_items: {
         Row: {
           field_key: string
@@ -87,6 +325,61 @@ export type Database = {
           workspace_id?: string | null
         }
         Relationships: []
+      }
+      crm_goals: {
+        Row: {
+          broker_id: string | null
+          created_at: string
+          ends_on: string
+          id: string
+          metric: string
+          starts_on: string
+          target: number
+          title: string
+          updated_at: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          broker_id?: string | null
+          created_at?: string
+          ends_on: string
+          id?: string
+          metric?: string
+          starts_on: string
+          target: number
+          title: string
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          broker_id?: string | null
+          created_at?: string
+          ends_on?: string
+          id?: string
+          metric?: string
+          starts_on?: string
+          target?: number
+          title?: string
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "crm_goals_broker_id_fkey"
+            columns: ["broker_id"]
+            isOneToOne: false
+            referencedRelation: "crm_brokers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crm_goals_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "crm_workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       crm_lead_columns: {
         Row: {
@@ -124,6 +417,7 @@ export type Database = {
       }
       crm_leads: {
         Row: {
+          broker_id: string | null
           campanha_anuncio: string
           code: string | null
           created_at: string
@@ -135,6 +429,7 @@ export type Database = {
           etapa_funil: string
           faixa_renda: string
           finalidade: string
+          first_contact_at: string | null
           forma_pagamento: string
           historico: string
           id: string
@@ -145,8 +440,11 @@ export type Database = {
           objecoes_duvidas: string
           origem_lead: string
           owner_id: string
+          phone_normalized: string | null
+          pipeline_id: string | null
           possui_fgts: string
           prazo_compra: string
+          property_id: string | null
           proposta_enviada: string
           proxima_acao: string
           responsavel: string
@@ -162,6 +460,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          broker_id?: string | null
           campanha_anuncio?: string
           code?: never
           created_at?: string
@@ -173,6 +472,7 @@ export type Database = {
           etapa_funil?: string
           faixa_renda?: string
           finalidade?: string
+          first_contact_at?: string | null
           forma_pagamento?: string
           historico?: string
           id?: string
@@ -183,8 +483,11 @@ export type Database = {
           objecoes_duvidas?: string
           origem_lead?: string
           owner_id: string
+          phone_normalized?: never
+          pipeline_id?: string | null
           possui_fgts?: string
           prazo_compra?: string
+          property_id?: string | null
           proposta_enviada?: string
           proxima_acao?: string
           responsavel?: string
@@ -199,6 +502,7 @@ export type Database = {
           workspace_id?: string | null
         }
         Update: {
+          broker_id?: string | null
           campanha_anuncio?: string
           code?: never
           created_at?: string
@@ -210,6 +514,7 @@ export type Database = {
           etapa_funil?: string
           faixa_renda?: string
           finalidade?: string
+          first_contact_at?: string | null
           forma_pagamento?: string
           historico?: string
           id?: string
@@ -220,8 +525,11 @@ export type Database = {
           objecoes_duvidas?: string
           origem_lead?: string
           owner_id?: string
+          phone_normalized?: never
+          pipeline_id?: string | null
           possui_fgts?: string
           prazo_compra?: string
+          property_id?: string | null
           proposta_enviada?: string
           proxima_acao?: string
           responsavel?: string
@@ -235,7 +543,29 @@ export type Database = {
           whatsapp?: string
           workspace_id?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "crm_leads_broker_id_fkey"
+            columns: ["broker_id"]
+            isOneToOne: false
+            referencedRelation: "crm_brokers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crm_leads_pipeline_id_fkey"
+            columns: ["pipeline_id"]
+            isOneToOne: false
+            referencedRelation: "crm_pipelines"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crm_leads_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "crm_properties"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       crm_list_options: {
         Row: {
@@ -267,6 +597,456 @@ export type Database = {
           workspace_id?: string | null
         }
         Relationships: []
+      }
+      crm_pipelines: {
+        Row: {
+          created_at: string
+          id: string
+          lost_stage: string
+          name: string
+          purpose: string
+          stages: NonNullable<Json>
+          updated_at: string
+          won_stage: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          lost_stage?: string
+          name: string
+          purpose: string
+          stages?: NonNullable<Json>
+          updated_at?: string
+          won_stage?: string
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          lost_stage?: string
+          name?: string
+          purpose?: string
+          stages?: NonNullable<Json>
+          updated_at?: string
+          won_stage?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "crm_pipelines_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "crm_workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      crm_privacy_requests: {
+        Row: {
+          created_at: string
+          details: string
+          due_on: string | null
+          id: string
+          lead_id: string | null
+          received_on: string
+          request_type: string
+          resolution: string
+          status: string
+          updated_at: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          details?: string
+          due_on?: string | null
+          id?: string
+          lead_id?: string | null
+          received_on?: string
+          request_type: string
+          resolution?: string
+          status?: string
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          details?: string
+          due_on?: string | null
+          id?: string
+          lead_id?: string | null
+          received_on?: string
+          request_type?: string
+          resolution?: string
+          status?: string
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "crm_privacy_requests_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "crm_leads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crm_privacy_requests_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "crm_workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      crm_properties: {
+        Row: {
+          address: string
+          area: number
+          bathrooms: number
+          bedrooms: number
+          city: string
+          code: string
+          created_at: string
+          description: string
+          features: string
+          id: string
+          latitude: number | null
+          longitude: number | null
+          neighborhood: string
+          parking_spaces: number
+          postal_code: string
+          property_type: string
+          purpose: string
+          rental_price: number
+          sale_price: number
+          state: string
+          status: string
+          suites: number
+          title: string
+          updated_at: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          address?: string
+          area?: number
+          bathrooms?: number
+          bedrooms?: number
+          city?: string
+          code: string
+          created_at?: string
+          description?: string
+          features?: string
+          id?: string
+          latitude?: number | null
+          longitude?: number | null
+          neighborhood?: string
+          parking_spaces?: number
+          postal_code?: string
+          property_type?: string
+          purpose?: string
+          rental_price?: number
+          sale_price?: number
+          state?: string
+          status?: string
+          suites?: number
+          title: string
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          address?: string
+          area?: number
+          bathrooms?: number
+          bedrooms?: number
+          city?: string
+          code?: string
+          created_at?: string
+          description?: string
+          features?: string
+          id?: string
+          latitude?: number | null
+          longitude?: number | null
+          neighborhood?: string
+          parking_spaces?: number
+          postal_code?: string
+          property_type?: string
+          purpose?: string
+          rental_price?: number
+          sale_price?: number
+          state?: string
+          status?: string
+          suites?: number
+          title?: string
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "crm_properties_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "crm_workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      crm_property_files: {
+        Row: {
+          created_at: string
+          id: string
+          mime_type: string
+          name: string
+          property_id: string
+          size_bytes: number
+          storage_path: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          mime_type: string
+          name: string
+          property_id: string
+          size_bytes: number
+          storage_path: string
+          workspace_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          mime_type?: string
+          name?: string
+          property_id?: string
+          size_bytes?: number
+          storage_path?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "crm_property_files_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "crm_properties"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crm_property_files_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "crm_workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      crm_proposals: {
+        Row: {
+          broker_id: string | null
+          created_at: string
+          decision_notes: string
+          id: string
+          lead_id: string
+          offered_value: number
+          payment_terms: string
+          property_id: string
+          status: string
+          title: string
+          updated_at: string
+          valid_until: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          broker_id?: string | null
+          created_at?: string
+          decision_notes?: string
+          id?: string
+          lead_id: string
+          offered_value: number
+          payment_terms?: string
+          property_id: string
+          status?: string
+          title: string
+          updated_at?: string
+          valid_until: string
+          workspace_id: string
+        }
+        Update: {
+          broker_id?: string | null
+          created_at?: string
+          decision_notes?: string
+          id?: string
+          lead_id?: string
+          offered_value?: number
+          payment_terms?: string
+          property_id?: string
+          status?: string
+          title?: string
+          updated_at?: string
+          valid_until?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "crm_proposals_broker_id_fkey"
+            columns: ["broker_id"]
+            isOneToOne: false
+            referencedRelation: "crm_brokers"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crm_proposals_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "crm_leads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crm_proposals_property_id_fkey"
+            columns: ["property_id"]
+            isOneToOne: false
+            referencedRelation: "crm_properties"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crm_proposals_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "crm_workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      crm_webhook_deliveries: {
+        Row: {
+          attempts: number
+          created_at: string
+          delivered_at: string | null
+          endpoint_id: string
+          error_message: string | null
+          id: string
+          next_attempt_at: string
+          payload: NonNullable<Json>
+          response_status: number | null
+          status: string
+          workflow_run_id: string | null
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          attempts?: number
+          created_at?: string
+          delivered_at?: string | null
+          endpoint_id: string
+          error_message?: string | null
+          id?: string
+          next_attempt_at?: string
+          payload: NonNullable<Json>
+          response_status?: number | null
+          status?: string
+          workflow_run_id?: string | null
+          workspace_id: string
+        }
+        Update: {
+          attempts?: number
+          created_at?: string
+          delivered_at?: string | null
+          endpoint_id?: string
+          error_message?: string | null
+          id?: string
+          next_attempt_at?: string
+          payload?: NonNullable<Json>
+          response_status?: number | null
+          status?: string
+          workflow_run_id?: string | null
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "crm_webhook_deliveries_endpoint_id_fkey"
+            columns: ["endpoint_id"]
+            isOneToOne: false
+            referencedRelation: "crm_webhook_endpoints"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crm_webhook_deliveries_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "crm_workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      crm_webhook_endpoints: {
+        Row: {
+          active: boolean
+          created_at: string
+          events: string[]
+          id: string
+          name: string
+          updated_at: string
+          url: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          created_at?: string
+          events?: string[]
+          id?: string
+          name: string
+          updated_at?: string
+          url: string
+          workspace_id: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          events?: string[]
+          id?: string
+          name?: string
+          updated_at?: string
+          url?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "crm_webhook_endpoints_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "crm_workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      crm_webhook_secrets: {
+        Row: {
+          endpoint_id: string
+          signing_secret: string
+        }
+        ComputedFields: never
+        Insert: {
+          endpoint_id: string
+          signing_secret: string
+        }
+        Update: {
+          endpoint_id?: string
+          signing_secret?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "crm_webhook_secrets_endpoint_id_fkey"
+            columns: ["endpoint_id"]
+            isOneToOne: true
+            referencedRelation: "crm_webhook_endpoints"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       crm_workspace_members: {
         Row: {
@@ -307,23 +1087,32 @@ export type Database = {
       }
       crm_workspaces: {
         Row: {
+          assignment_cursor: number
           created_at: string
+          distribution_enabled: boolean
           id: string
           name: string
           owner_id: string
+          retention_months: number
         }
         ComputedFields: never
         Insert: {
+          assignment_cursor?: number
           created_at?: string
+          distribution_enabled?: boolean
           id?: string
           name: string
           owner_id: string
+          retention_months?: number
         }
         Update: {
+          assignment_cursor?: number
           created_at?: string
+          distribution_enabled?: boolean
           id?: string
           name?: string
           owner_id?: string
+          retention_months?: number
         }
         Relationships: []
       }
@@ -343,10 +1132,13 @@ export type Database = {
       create_crm_workspace: {
         Args: { _name: string }
         Returns: {
+          assignment_cursor: number
           created_at: string
+          distribution_enabled: boolean
           id: string
           name: string
           owner_id: string
+          retention_months: number
         }
         SetofOptions: {
           from: "*"
@@ -357,6 +1149,29 @@ export type Database = {
       }
       crm_can_manage_global_owners: {
         Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      crm_erase_lead: {
+        Args: {
+          _confirmation_name: string
+          _lead_id: string
+          _workspace_id: string
+        }
+        Returns: undefined
+      }
+      crm_mutate_record: {
+        Args: {
+          _action: string
+          _id?: string
+          _payload?: Json
+          _table: string
+          _workspace_id: string
+        }
+        Returns: Json
+      }
+      crm_normalize_phone: { Args: { _value: string }; Returns: string }
+      crm_storage_workspace_access: {
+        Args: { _edit: boolean; _name: string }
         Returns: boolean
       }
       crm_workspace_can_access: {

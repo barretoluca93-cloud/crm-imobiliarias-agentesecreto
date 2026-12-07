@@ -23,6 +23,7 @@ import { Route as ApiPublicV1ContextoRouteImport } from './routes/api/public/v1/
 import { Route as ApiPublicV1LeadsRouteImport } from './routes/api/public/v1/leads'
 import { Route as ApiPublicV1ListasRouteImport } from './routes/api/public/v1/listas'
 import { Route as ApiPublicV1PainelRouteImport } from './routes/api/public/v1/painel'
+import { Route as ApiWorkflowsWorkflowIdStepsRouteImport } from './routes/api/workflows/$workflowId/steps'
 import { Route as ApiPublicV1LeadsIdRouteImport } from './routes/api/public/v1/leads.$id'
 import { Route as ApiPublicV1ListasIdRouteImport } from './routes/api/public/v1/listas.$id'
 
@@ -95,6 +96,12 @@ const ApiPublicV1PainelRoute = ApiPublicV1PainelRouteImport.update({
   path: '/api/public/v1/painel',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiWorkflowsWorkflowIdStepsRoute =
+  ApiWorkflowsWorkflowIdStepsRouteImport.update({
+    id: '/api/workflows/$workflowId/steps',
+    path: '/api/workflows/$workflowId/steps',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiPublicV1LeadsIdRoute = ApiPublicV1LeadsIdRouteImport.update({
   id: '/$id',
   path: '/$id',
@@ -120,6 +127,7 @@ export interface FileRoutesByFullPath {
   '/api/public/v1/leads': typeof ApiPublicV1LeadsRouteWithChildren
   '/api/public/v1/listas': typeof ApiPublicV1ListasRouteWithChildren
   '/api/public/v1/painel': typeof ApiPublicV1PainelRoute
+  '/api/workflows/$workflowId/steps': typeof ApiWorkflowsWorkflowIdStepsRoute
   '/api/public/v1/leads/$id': typeof ApiPublicV1LeadsIdRoute
   '/api/public/v1/listas/$id': typeof ApiPublicV1ListasIdRoute
 }
@@ -137,6 +145,7 @@ export interface FileRoutesByTo {
   '/api/public/v1/leads': typeof ApiPublicV1LeadsRouteWithChildren
   '/api/public/v1/listas': typeof ApiPublicV1ListasRouteWithChildren
   '/api/public/v1/painel': typeof ApiPublicV1PainelRoute
+  '/api/workflows/$workflowId/steps': typeof ApiWorkflowsWorkflowIdStepsRoute
   '/api/public/v1/leads/$id': typeof ApiPublicV1LeadsIdRoute
   '/api/public/v1/listas/$id': typeof ApiPublicV1ListasIdRoute
 }
@@ -156,6 +165,7 @@ export interface FileRoutesById {
   '/api/public/v1/leads': typeof ApiPublicV1LeadsRouteWithChildren
   '/api/public/v1/listas': typeof ApiPublicV1ListasRouteWithChildren
   '/api/public/v1/painel': typeof ApiPublicV1PainelRoute
+  '/api/workflows/$workflowId/steps': typeof ApiWorkflowsWorkflowIdStepsRoute
   '/api/public/v1/leads/$id': typeof ApiPublicV1LeadsIdRoute
   '/api/public/v1/listas/$id': typeof ApiPublicV1ListasIdRoute
 }
@@ -175,6 +185,7 @@ export interface FileRouteTypes {
     | '/api/public/v1/leads'
     | '/api/public/v1/listas'
     | '/api/public/v1/painel'
+    | '/api/workflows/$workflowId/steps'
     | '/api/public/v1/leads/$id'
     | '/api/public/v1/listas/$id'
   fileRoutesByTo: FileRoutesByTo
@@ -192,6 +203,7 @@ export interface FileRouteTypes {
     | '/api/public/v1/leads'
     | '/api/public/v1/listas'
     | '/api/public/v1/painel'
+    | '/api/workflows/$workflowId/steps'
     | '/api/public/v1/leads/$id'
     | '/api/public/v1/listas/$id'
   id:
@@ -210,6 +222,7 @@ export interface FileRouteTypes {
     | '/api/public/v1/leads'
     | '/api/public/v1/listas'
     | '/api/public/v1/painel'
+    | '/api/workflows/$workflowId/steps'
     | '/api/public/v1/leads/$id'
     | '/api/public/v1/listas/$id'
   fileRoutesById: FileRoutesById
@@ -223,6 +236,7 @@ export interface RootRouteChildren {
   ApiPublicV1LeadsRoute: typeof ApiPublicV1LeadsRouteWithChildren
   ApiPublicV1ListasRoute: typeof ApiPublicV1ListasRouteWithChildren
   ApiPublicV1PainelRoute: typeof ApiPublicV1PainelRoute
+  ApiWorkflowsWorkflowIdStepsRoute: typeof ApiWorkflowsWorkflowIdStepsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -325,6 +339,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicV1PainelRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/workflows/$workflowId/steps': {
+      id: '/api/workflows/$workflowId/steps'
+      path: '/api/workflows/$workflowId/steps'
+      fullPath: '/api/workflows/$workflowId/steps'
+      preLoaderRoute: typeof ApiWorkflowsWorkflowIdStepsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/v1/leads/$id': {
       id: '/api/public/v1/leads/$id'
       path: '/$id'
@@ -394,6 +415,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicV1LeadsRoute: ApiPublicV1LeadsRouteWithChildren,
   ApiPublicV1ListasRoute: ApiPublicV1ListasRouteWithChildren,
   ApiPublicV1PainelRoute: ApiPublicV1PainelRoute,
+  ApiWorkflowsWorkflowIdStepsRoute: ApiWorkflowsWorkflowIdStepsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

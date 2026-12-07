@@ -14,3 +14,18 @@
 - [x] Colocar o logo Digikasa no app: marca no cabeçalho, logo completo no login e favicon.
 - [x] Remover "Unidades garden" do contexto e do guia, inclusive nos empreendimentos já criados.
 - [x] Remover empreendimentos com confirmação, permissão de Proprietário e validação do isolamento e da última conta.
+
+## Ampliação dos requisitos imobiliários
+- [ ] Auditar requisitos e preservar recursos existentes.
+- [ ] Completar leads: duplicidades, vínculo de imóvel e funil, motivo de perda e histórico de alterações.
+- [ ] Cadastrar imóveis com características, disponibilidade e arquivos privados.
+- [ ] Funis independentes para venda, locação e captação; equipe, distribuição e metas.
+- [ ] Agenda com tarefas, visitas, reuniões e registros de contatos.
+- [ ] Propostas vinculadas a imóvel, cliente e corretor com histórico.
+- [ ] Ampliar API documentada com filtros, paginação e eventos para n8n.
+- [ ] Relatórios comerciais, exportação, consentimentos e solicitações LGPD.
+- [ ] Validar permissões, fluxos reais, testes e salvar alterações.
+- [ ] Google Calendar: conectar agenda única da imobiliária e sincronizar atividades.
+- [ ] WhatsApp/Instagram/e-mail: aguardam conexões e configurações do serviço.
+- [x] Portais imobiliários excluídos desta ampliação a pedido do usuário.
+- [ ] Retenção LGPD: fila de revisão de leads sem atividade há dois meses, sem exclusão automática sem confirmação.
