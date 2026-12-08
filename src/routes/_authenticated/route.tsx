@@ -38,7 +38,6 @@ const NAV_ITEMS = [
   { to: "/funis" as const, label: "Funis", icon: GitBranch },
   { to: "/agenda" as const, label: "Agenda", icon: CalendarDays },
   { to: "/propostas" as const, label: "Propostas", icon: FileText },
-  { to: "/corretores" as const, label: "Corretores", icon: UserCog },
   { to: "/metas" as const, label: "Metas", icon: Target },
   { to: "/relatorios" as const, label: "Relatórios", icon: BarChart3 },
   { to: "/listas" as const, label: "Listas", icon: ListChecks },
