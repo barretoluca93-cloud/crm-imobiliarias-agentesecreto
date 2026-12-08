@@ -1,6 +1,6 @@
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { ArrowUpRight, CalendarDays, Code2, Mail, MessageCircle, Workflow } from "lucide-react";
+import { ArrowUpRight, CalendarDays, Code2, Mail, Workflow } from "lucide-react";
 import { useWorkspace } from "@/components/WorkspaceProvider";
 import { OperationsScreen } from "@/components/OperationsScreen";
 import { Badge } from "@/components/ui/badge";
@@ -14,7 +14,7 @@ export function IntegrationsScreen() {
   const { data: base } = useSuspenseQuery(workspaceQueryOptions(workspaceId));
   const { data: deliveries, error } = useQuery({ queryKey: ['crm','deliveries',workspaceId], queryFn: () => getWebhookDeliveriesFn({ data: { workspaceId } }), enabled: base.access.isOwner });
   if (!base.access.isOwner) return <p>Área exclusiva dos Proprietários deste empreendimento.</p>;
-  const channels = [{ name: 'API REST / Site / n8n', status: 'Disponível', icon: Code2 }, { name: 'Webhooks assinados', status: 'Configurar destinos', icon: Workflow }, { name: 'Google Calendar compartilhado', status: 'Não conectado', icon: CalendarDays }, { name: 'WhatsApp Business', status: 'Não conectado', icon: MessageCircle }, { name: 'Instagram', status: 'Conexão direta pendente', icon: MessageCircle }, { name: 'E-mail', status: 'Registro e contato manual', icon: Mail }];
+  const channels = [{ name: 'API REST / Site / n8n', status: 'Disponível', icon: Code2 }, { name: 'Webhooks assinados', status: 'Configurar destinos', icon: Workflow }, { name: 'Google Calendar compartilhado', status: 'Não conectado', icon: CalendarDays }, { name: 'E-mail', status: 'Registro e contato manual', icon: Mail }];
   return <div className="mx-auto max-w-[1500px] space-y-5"><header className="flex flex-wrap items-center justify-between gap-4 border-b border-border pb-4"><h1 className="text-3xl font-semibold">Integrações & Automações</h1><Button asChild variant="outline"><Link to="/api-area">Documentação da API<ArrowUpRight className="ml-2 h-4 w-4" /></Link></Button></header>
     <Tabs defaultValue="canais"><TabsList className="flex h-auto flex-wrap justify-start"><TabsTrigger value="canais">Conexões</TabsTrigger><TabsTrigger value="webhooks">Webhooks</TabsTrigger><TabsTrigger value="entregas">Entregas</TabsTrigger><TabsTrigger value="n8n">n8n</TabsTrigger></TabsList>
       <TabsContent value="canais" className="grid gap-4 pt-4 sm:grid-cols-2 xl:grid-cols-3">{channels.map(({ name, status, icon: Icon }) => <article key={name} className="rounded-lg border border-border bg-card p-5"><Icon className="mb-4 h-6 w-6 text-primary" /><h2 className="font-semibold">{name}</h2><Badge variant="outline" className="mt-3 whitespace-normal">{status}</Badge></article>)}</TabsContent>

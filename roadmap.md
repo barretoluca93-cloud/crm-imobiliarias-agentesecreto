@@ -26,7 +26,7 @@
 - [x] Relatórios comerciais, exportação completa por conta, consentimentos e solicitações LGPD.
 - [x] Validar permissões, fluxos autenticados e API, testes unitários e regras reais do banco.
 - [ ] Google Calendar: agenda única não conectada; autorização recusada, sincronização externa permanece pendente.
-- [ ] WhatsApp/Instagram/e-mail automático: WhatsApp não autorizado; demais canais dependem de conexão/configuração externa. Registros e contato manual disponíveis.
+- [x] WhatsApp e Instagram removidos a pedido do usuário; e-mail segue como registro e contato manual.
 - [x] Implementar webhooks assinados, tentativas duráveis, reserva atômica contra envios concorrentes e recuperação horária; validar lógica em testes sem enviar mensagens reais.
 - [ ] Validar entrega externa dos webhooks: depende de destino real e próxima gravação; recuperação horária funciona somente após publicação.
 - [x] Documentar backups diários do Lovable Cloud e sua exclusão de arquivos; inventário/restauração não verificados, sem modificar backups existentes.
