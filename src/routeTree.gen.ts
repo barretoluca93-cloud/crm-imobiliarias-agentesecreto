@@ -17,7 +17,6 @@ import { Route as AuthenticatedApiAreaRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedContextoRouteImport } from './routes/_authenticated/contexto'
 import { Route as AuthenticatedCrmRouteImport } from './routes/_authenticated/crm'
 import { Route as AuthenticatedFunisRouteImport } from './routes/_authenticated/funis'
-import { Route as AuthenticatedImoveisRouteImport } from './routes/_authenticated/imoveis'
 import { Route as AuthenticatedIntegracoesRouteImport } from './routes/_authenticated/integracoes'
 import { Route as AuthenticatedLeadsRouteImport } from './routes/_authenticated/leads'
 import { Route as AuthenticatedListasRouteImport } from './routes/_authenticated/listas'
@@ -77,11 +76,6 @@ const AuthenticatedCrmRoute = AuthenticatedCrmRouteImport.update({
 const AuthenticatedFunisRoute = AuthenticatedFunisRouteImport.update({
   id: '/funis',
   path: '/funis',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
-const AuthenticatedImoveisRoute = AuthenticatedImoveisRouteImport.update({
-  id: '/imoveis',
-  path: '/imoveis',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedIntegracoesRoute =
@@ -201,7 +195,6 @@ export interface FileRoutesByFullPath {
   '/contexto': typeof AuthenticatedContextoRoute
   '/crm': typeof AuthenticatedCrmRoute
   '/funis': typeof AuthenticatedFunisRoute
-  '/imoveis': typeof AuthenticatedImoveisRoute
   '/integracoes': typeof AuthenticatedIntegracoesRoute
   '/leads': typeof AuthenticatedLeadsRoute
   '/listas': typeof AuthenticatedListasRoute
@@ -232,7 +225,6 @@ export interface FileRoutesByTo {
   '/contexto': typeof AuthenticatedContextoRoute
   '/crm': typeof AuthenticatedCrmRoute
   '/funis': typeof AuthenticatedFunisRoute
-  '/imoveis': typeof AuthenticatedImoveisRoute
   '/integracoes': typeof AuthenticatedIntegracoesRoute
   '/leads': typeof AuthenticatedLeadsRoute
   '/listas': typeof AuthenticatedListasRoute
@@ -265,7 +257,6 @@ export interface FileRoutesById {
   '/_authenticated/contexto': typeof AuthenticatedContextoRoute
   '/_authenticated/crm': typeof AuthenticatedCrmRoute
   '/_authenticated/funis': typeof AuthenticatedFunisRoute
-  '/_authenticated/imoveis': typeof AuthenticatedImoveisRoute
   '/_authenticated/integracoes': typeof AuthenticatedIntegracoesRoute
   '/_authenticated/leads': typeof AuthenticatedLeadsRoute
   '/_authenticated/listas': typeof AuthenticatedListasRoute
@@ -298,7 +289,6 @@ export interface FileRouteTypes {
     | '/contexto'
     | '/crm'
     | '/funis'
-    | '/imoveis'
     | '/integracoes'
     | '/leads'
     | '/listas'
@@ -329,7 +319,6 @@ export interface FileRouteTypes {
     | '/contexto'
     | '/crm'
     | '/funis'
-    | '/imoveis'
     | '/integracoes'
     | '/leads'
     | '/listas'
@@ -361,7 +350,6 @@ export interface FileRouteTypes {
     | '/_authenticated/contexto'
     | '/_authenticated/crm'
     | '/_authenticated/funis'
-    | '/_authenticated/imoveis'
     | '/_authenticated/integracoes'
     | '/_authenticated/leads'
     | '/_authenticated/listas'
@@ -457,13 +445,6 @@ declare module '@tanstack/react-router' {
       path: '/funis'
       fullPath: '/funis'
       preLoaderRoute: typeof AuthenticatedFunisRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/_authenticated/imoveis': {
-      id: '/_authenticated/imoveis'
-      path: '/imoveis'
-      fullPath: '/imoveis'
-      preLoaderRoute: typeof AuthenticatedImoveisRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/integracoes': {
@@ -622,7 +603,6 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedContextoRoute: typeof AuthenticatedContextoRoute
   AuthenticatedCrmRoute: typeof AuthenticatedCrmRoute
   AuthenticatedFunisRoute: typeof AuthenticatedFunisRoute
-  AuthenticatedImoveisRoute: typeof AuthenticatedImoveisRoute
   AuthenticatedIntegracoesRoute: typeof AuthenticatedIntegracoesRoute
   AuthenticatedLeadsRoute: typeof AuthenticatedLeadsRoute
   AuthenticatedListasRoute: typeof AuthenticatedListasRoute
@@ -639,7 +619,6 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedContextoRoute: AuthenticatedContextoRoute,
   AuthenticatedCrmRoute: AuthenticatedCrmRoute,
   AuthenticatedFunisRoute: AuthenticatedFunisRoute,
-  AuthenticatedImoveisRoute: AuthenticatedImoveisRoute,
   AuthenticatedIntegracoesRoute: AuthenticatedIntegracoesRoute,
   AuthenticatedLeadsRoute: AuthenticatedLeadsRoute,
   AuthenticatedListasRoute: AuthenticatedListasRoute,

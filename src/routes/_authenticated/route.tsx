@@ -1,7 +1,7 @@
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, Outlet, redirect, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { BarChart3, BookOpen, Building2, CalendarDays, FileText, GitBranch, KeyRound, LayoutDashboard, ListChecks, LogOut, Menu, Plus, ShieldCheck, Target, Trash2, UserCog, Users, Workflow } from "lucide-react";
+import { BarChart3, BookOpen, CalendarDays, FileText, GitBranch, KeyRound, LayoutDashboard, ListChecks, LogOut, Menu, Plus, ShieldCheck, Target, Trash2, UserCog, Users, Workflow } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { WorkspaceProvider, useWorkspace } from "@/components/WorkspaceProvider";
@@ -34,7 +34,6 @@ export const Route = createFileRoute("/_authenticated")({
 const NAV_ITEMS = [
   { to: "/crm" as const, label: "Painel", icon: LayoutDashboard },
   { to: "/leads" as const, label: "Leads", icon: Users },
-  { to: "/imoveis" as const, label: "Imóveis", icon: Building2 },
   { to: "/funis" as const, label: "Funis", icon: GitBranch },
   { to: "/agenda" as const, label: "Agenda", icon: CalendarDays },
   { to: "/propostas" as const, label: "Propostas", icon: FileText },
