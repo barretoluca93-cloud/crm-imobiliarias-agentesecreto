@@ -1,11 +1,12 @@
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, Outlet, redirect, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { BarChart3, BookOpen, CalendarDays, FileText, GitBranch, KeyRound, LayoutDashboard, ListChecks, LogOut, Menu, Plus, ShieldCheck, Target, Trash2, UserCog, Users, Workflow } from "lucide-react";
+import { BarChart3, BookOpen, Building2, CalendarDays, FileText, GitBranch, KeyRound, LayoutDashboard, ListChecks, LogOut, Menu, Plus, ShieldCheck, Target, Trash2, UserCog, Users, Workflow } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { WorkspaceProvider, useWorkspace } from "@/components/WorkspaceProvider";
 import { EmptyWorkspaceScreen } from "@/components/EmptyWorkspaceScreen";
+import { WorkspacePropertiesDialog } from "@/components/WorkspacePropertiesDialog";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
@@ -64,6 +65,7 @@ function AuthenticatedLayoutContent() {
   const { workspaceId, workspace, workspaces, selectWorkspace } = useWorkspace();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
+  const [propertiesOpen, setPropertiesOpen] = useState(false);
   const [newName, setNewName] = useState("");
   const [creating, setCreating] = useState(false);
   const [removeTarget, setRemoveTarget] = useState<CrmWorkspace | null>(null);
@@ -162,6 +164,15 @@ function AuthenticatedLayoutContent() {
             ))}
           </SelectContent>
         </Select>
+        <Button
+          variant="outline"
+          size="sm"
+          className="mt-2 w-full justify-start border-sidebar-border bg-sidebar text-xs text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+          onClick={() => { setMobileOpen(false); setPropertiesOpen(true); }}
+        >
+          <Building2 className="mr-2 h-4 w-4" />
+          Gerenciar imóveis
+        </Button>
       </div>
 
       <nav className="min-h-0 flex-1 space-y-1 overflow-y-auto px-2.5 py-4" aria-label="Navegação principal">
@@ -240,6 +251,8 @@ function AuthenticatedLayoutContent() {
           </form>
         </DialogContent>
       </Dialog>
+
+      <WorkspacePropertiesDialog open={propertiesOpen} onOpenChange={setPropertiesOpen} workspaceName={workspace.name} />
 
       <Dialog open={createOpen} onOpenChange={setCreateOpen}>
         <DialogContent className="max-w-md">

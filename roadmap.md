@@ -32,3 +32,6 @@
 - [x] Documentar backups diários do Lovable Cloud e sua exclusão de arquivos; inventário/restauração não verificados, sem modificar backups existentes.
 - [x] Portais imobiliários excluídos desta ampliação a pedido do usuário.
 - [x] Retenção LGPD: fila de revisão de leads sem atividade há dois meses, sem exclusão automática sem confirmação; exportação e eliminação confirmadas no navegador.
+
+## Revisão após as remoções
+- [ ] Reabrir o cadastro de imóveis por empreendimento pelo seletor, sem restaurar o item de menu, e validar o fluxo completo.
