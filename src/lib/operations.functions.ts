@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { resourceSchema, type Lookups, type RecordRow } from "@/lib/operations";
+import { readAllPages } from "@/lib/paginated-reads.server";
 
 const workspaceInput = z.object({ workspaceId: z.string().uuid() });
 export const listOperationInput = workspaceInput.extend({ resource: resourceSchema, page: z.number().int().min(1).max(100000).default(1), limit: z.number().int().min(1).max(1000).default(50), search: z.string().max(200).default(""), status: z.string().max(60).optional(), type: z.string().max(60).optional(), purpose: z.string().max(60).optional(), city: z.string().max(200).optional(), minPrice: z.number().nonnegative().optional(), maxPrice: z.number().nonnegative().optional(), bedrooms: z.number().int().nonnegative().optional() });
@@ -22,17 +23,20 @@ export const getLookupsFn = createServerFn({ method: "GET" })
   .inputValidator((input) => workspaceInput.parse(input))
   .handler(async ({ data, context }): Promise<Lookups> => {
     const { supabase } = context;
-    const results = await Promise.all([
-      supabase.from("crm_leads").select("id,nome,code").eq("workspace_id", data.workspaceId).order("seq_num", { ascending: false }).limit(1000),
-      supabase.from("crm_properties").select("id,title,code").eq("workspace_id", data.workspaceId).order("title").limit(1000),
-      supabase.from("crm_brokers").select("id,name").eq("workspace_id", data.workspaceId).order("name").limit(1000),
-    ]);
-    if (results.some((r) => r.error)) throw new Error("Não foi possível carregar os vínculos.");
-    return {
-      leads: (results[0]?.data ?? []).map((r) => ({ id: r.id, label: `${r.code} — ${r.nome}` })),
-      properties: (results[1]?.data ?? []).map((r) => ({ id: r.id, label: `${r.code} — ${r.title}` })),
-      brokers: (results[2]?.data ?? []).map((r) => ({ id: r.id, label: r.name })),
-    };
+    try {
+      const [leads, properties, brokers] = await Promise.all([
+        readAllPages((from, to) => supabase.from("crm_leads").select("id,nome,code").eq("workspace_id", data.workspaceId).order("seq_num", { ascending: false }).order("id").range(from, to)),
+        readAllPages((from, to) => supabase.from("crm_properties").select("id,title,code").eq("workspace_id", data.workspaceId).order("title").order("id").range(from, to)),
+        readAllPages((from, to) => supabase.from("crm_brokers").select("id,name,active").eq("workspace_id", data.workspaceId).order("name").order("id").range(from, to)),
+      ]);
+      return {
+        leads: leads.map((row) => ({ id: row.id, label: `${row.code} — ${row.nome}` })),
+        properties: properties.map((row) => ({ id: row.id, label: `${row.code} — ${row.title}` })),
+        brokers: brokers.map((row) => ({ id: row.id, label: row.active ? row.name : `${row.name} (inativo)`, inactive: !row.active })),
+      };
+    } catch {
+      throw new Error("Não foi possível carregar os vínculos.");
+    }
   });
 
 export const mutateOperationFn = createServerFn({ method: "POST" })

@@ -241,7 +241,7 @@ function ApiAreaPage() {
             <Input
               value={newKeyName}
               onChange={(e) => setNewKeyName(e.target.value)}
-              placeholder="Nome da integração (ex: Agente WhatsApp, n8n, Zapier)"
+              placeholder="Nome da integração (ex: Site, n8n, Zapier)"
               className="max-w-md flex-1"
               required
             />
@@ -307,7 +307,7 @@ function ApiAreaPage() {
           <CardHeader>
             <CardTitle className="text-base">Endpoints disponíveis</CardTitle>
             <CardDescription>
-              URL base: <code className="font-mono text-xs">{origin}/api/public/v1</code>
+              URL base: <code className="font-mono text-xs">{origin}/api/public/v1</code>. Respostas 400 indicam dados inválidos, 409 conflitos e 500 falhas internas para nova tentativa.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">

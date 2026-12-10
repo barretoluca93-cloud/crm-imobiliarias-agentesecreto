@@ -35,3 +35,7 @@
 
 ## Revisão após as remoções
 - [ ] Reabrir o cadastro de imóveis por empreendimento pelo seletor, sem restaurar o item de menu, e validar o fluxo completo.
+- [ ] Identificar corretores opcionalmente em Usuários, com dados comerciais e vínculo aos fluxos de leads, agenda, propostas e metas.
+- [ ] Recolocar o controle de distribuição automática em Usuários e desativar o rodízio ao remover ou desvincular um corretor.
+- [ ] Corrigir seletores limitados a 1.000 registros, carregamento de Integrações, documentação e classificação de erros da API.
+- [ ] Ampliar testes, validar os fluxos no navegador e remover todos os dados temporários.

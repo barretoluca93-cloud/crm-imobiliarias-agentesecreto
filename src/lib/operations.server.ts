@@ -36,7 +36,7 @@ export async function mutateRecord(client: SupabaseClient<Database>, workspaceId
     } else payload = parsePayload(resource, raw);
   }
   const { data, error } = await client.rpc("crm_mutate_record", { _workspace_id: workspaceId, _table: TABLES[resource], _action: action, ...(id ? { _id: id } : {}), _payload: payload });
-  if (error) throw new Error(error.message);
+  if (error) throw Object.assign(new Error(error.message), { code: error.code });
   const record = data as unknown as RecordRow;
   if (paths.length) await (await import('@/lib/property-cleanup.server')).removeDeletedPropertyObjects(paths);
   if (resource === "webhooks" && action === "create") {

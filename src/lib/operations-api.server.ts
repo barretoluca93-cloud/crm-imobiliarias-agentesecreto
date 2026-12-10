@@ -2,6 +2,7 @@ import { z } from "zod";
 import { resourceSchema } from "@/lib/operations";
 import { readRecords, mutateRecord } from "@/lib/operations.server";
 import { apiJson, authenticateApiRequest } from "@/lib/api-auth.server";
+import { classifyOperationApiError } from "@/lib/api-errors";
 export const paginationSchema = z.object({ limit: z.coerce.number().int().min(1).max(1000).default(50), offset: z.coerce.number().int().min(0).max(1e8).default(0) });
 export async function operationApi(request: Request, resourceName: string, id?: string) {
   const auth = await authenticateApiRequest(request); if (!auth.ok) return auth.response;
@@ -33,5 +34,8 @@ export async function operationApi(request: Request, resourceName: string, id?: 
     const { startPendingDeliveries } = await import('@/lib/webhooks.server');
     await startPendingDeliveries(auth.workspaceId, record.id);
     return apiJson(action === 'delete' ? { deleted: true, id: record.id } : { data: record }, action === 'create' ? 201 : 200);
-  } catch (error) { return apiJson({ error: error instanceof Error ? error.message : 'Dados inválidos' }, 400); }
+  } catch (error) {
+    const result = classifyOperationApiError(error);
+    return apiJson({ error: result.message }, result.status);
+  }
 }

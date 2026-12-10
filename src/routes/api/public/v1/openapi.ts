@@ -6,7 +6,7 @@ export const Route = createFileRoute('/api/public/v1/openapi')({ server: { handl
     const { apiJson } = await import('@/lib/api-auth.server');
     const paths: Record<string, unknown> = {};
     const security = [{ bearerAuth: [] }, { apiKey: [] }];
-    const response = { '200': { description: 'Resultado: data, count, total, limit, offset e has_more para coleções.' }, '400': { description: 'Dados inválidos' }, '401': { description: 'Chave ausente ou inválida' }, '403': { description: 'Chave desativada' }, '404': { description: 'Registro não encontrado' } };
+    const response = { '200': { description: 'Resultado: data, count, total, limit, offset e has_more para coleções.' }, '400': { description: 'Dados inválidos' }, '401': { description: 'Chave ausente ou inválida' }, '403': { description: 'Chave desativada' }, '404': { description: 'Registro não encontrado' }, '409': { description: 'Conflito com um registro existente' }, '500': { description: 'Falha interna; tente novamente' } };
     for (const resource of Object.keys(DEFINITIONS) as Resource[]) {
       const definition = DEFINITIONS[resource];
       const properties = Object.fromEntries(definition.fields.map((f) => [f.key, f.type === 'checkbox' ? { type: 'boolean' } : f.type === 'number' ? { type: 'number', minimum: 0 } : f.type === 'events' || f.type === 'stages' ? { type: 'array', items: { type: 'string' } } : { type: 'string', ...(f.type === 'date' ? { format: 'date' } : f.type === 'datetime-local' ? { format: 'date-time' } : {}), ...(f.options ? { enum: f.options } : {}), ...(f.lookup ? { format: 'uuid', nullable: !f.required } : {}) }]));

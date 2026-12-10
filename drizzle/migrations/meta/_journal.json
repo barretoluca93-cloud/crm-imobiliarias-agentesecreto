@@ -106,6 +106,13 @@
       "when": 1796617253076,
       "tag": "0014_crm_keep_loss_reason_required",
       "breakpoints": true
+    },
+    {
+      "idx": 15,
+      "version": "7",
+      "when": 1796867940649,
+      "tag": "0015_crm_deactivate_removed_member_broker",
+      "breakpoints": true
     }
   ]
 }

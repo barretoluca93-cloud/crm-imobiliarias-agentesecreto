@@ -3,6 +3,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { type CrmLeadColumn, type CrmLeadRow } from "@/lib/crm-constants";
 import { getWorkspaceAccess } from "@/lib/workspace-access";
+import { readAllPages } from "@/lib/paginated-reads.server";
 import {
   apiKeyCreateSchema,
   contextItemUpsertSchema,
@@ -38,18 +39,18 @@ export const getWorkspaceDataFn = createServerFn({ method: "GET" })
     const { error: claimError } = await supabase.rpc("claim_crm_invitations");
     if (claimError) throw new Error("Não foi possível ativar seu convite.");
 
-    const [roleRes, listsRes, ctxRes, colsRes, propertiesRes, brokersRes, pipelinesRes] = await Promise.all([
+    const [roleRes, listsRes, ctxRes, colsRes, properties, brokers, pipelinesRes] = await Promise.all([
       supabase.rpc("crm_workspace_role", { _workspace_id: workspaceId }),
       supabase.from("crm_list_options").select("id, category, label, sort_order").eq("workspace_id", workspaceId).order("sort_order", { ascending: true }).limit(500),
       supabase.from("crm_context_items").select("id, field_key, label, value, sort_order, updated_at").eq("workspace_id", workspaceId).order("sort_order", { ascending: true }).limit(100),
       supabase.from("crm_lead_columns").select("id, column_key, label, data_type, sort_order").eq("workspace_id", workspaceId).order("sort_order", { ascending: true }).order("created_at", { ascending: true }).limit(100),
-      supabase.from("crm_properties").select("id,code,title").eq("workspace_id", workspaceId).order("title").limit(1000),
-      supabase.from("crm_brokers").select("id,name").eq("workspace_id", workspaceId).order("name").limit(1000),
+      readAllPages((from, to) => supabase.from("crm_properties").select("id,code,title").eq("workspace_id", workspaceId).order("title").order("id").range(from, to)),
+      readAllPages((from, to) => supabase.from("crm_brokers").select("id,name").eq("workspace_id", workspaceId).order("name").order("id").range(from, to)),
       supabase.from("crm_pipelines").select("id,name,stages,lost_stage,won_stage").eq("workspace_id", workspaceId).order("name").limit(100),
     ]);
 
     if (roleRes.error || !roleRes.data) throw new Error("Você não tem acesso a este empreendimento.");
-    if (listsRes.error || ctxRes.error || colsRes.error || propertiesRes.error || brokersRes.error || pipelinesRes.error) throw new Error("Não foi possível carregar as configurações.");
+    if (listsRes.error || ctxRes.error || colsRes.error || pipelinesRes.error) throw new Error("Não foi possível carregar as configurações.");
     const access = getWorkspaceAccess(roleRes.data);
     const listOptions = listsRes.data ?? [];
     const contextItems = ctxRes.data ?? [];
@@ -57,14 +58,14 @@ export const getWorkspaceDataFn = createServerFn({ method: "GET" })
 
     const leads: CrmLeadRow[] = [];
     for (let offset = 0; ; offset += 1000) {
-      const res = await supabase.from("crm_leads").select("*").eq("workspace_id", workspaceId).order("seq_num", { ascending: false }).range(offset, offset + 999);
+      const res = await supabase.from("crm_leads").select("*").eq("workspace_id", workspaceId).order("seq_num", { ascending: false }).order("id").range(offset, offset + 999);
       if (res.error) throw new Error("Não foi possível carregar os leads.");
       const page = res.data ?? [];
       leads.push(...page as CrmLeadRow[]);
       if (page.length < 1000) break;
     }
 
-    return { access, leads, listOptions, contextItems, leadColumns, relations: { properties: propertiesRes.data ?? [], brokers: brokersRes.data ?? [], pipelines: pipelinesRes.data ?? [] } };
+    return { access, leads, listOptions, contextItems, leadColumns, relations: { properties, brokers, pipelines: pipelinesRes.data ?? [] } };
   });
 
 export const createLeadFn = createServerFn({ method: "POST" })
