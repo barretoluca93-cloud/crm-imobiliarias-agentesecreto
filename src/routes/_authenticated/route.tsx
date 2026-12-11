@@ -42,7 +42,7 @@ const NAV_ITEMS = [
   { to: "/relatorios" as const, label: "Relatórios", icon: BarChart3 },
   { to: "/listas" as const, label: "Listas", icon: ListChecks },
   { to: "/contexto" as const, label: "Contexto & Guia", icon: BookOpen },
-  { to: "/usuarios" as const, label: "Usuários", icon: UserCog, ownerOnly: true },
+  { to: "/usuarios" as const, label: "Corretores\n", icon: UserCog, ownerOnly: true },
   { to: "/api-area" as const, label: "Área de API", icon: KeyRound, ownerOnly: true },
   { to: "/integracoes" as const, label: "Integrações", icon: Workflow, ownerOnly: true },
   { to: "/privacidade" as const, label: "Privacidade & LGPD", icon: ShieldCheck, ownerOnly: true },
