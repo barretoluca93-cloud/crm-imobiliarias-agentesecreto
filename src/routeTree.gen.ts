@@ -22,7 +22,6 @@ import { Route as AuthenticatedLeadsRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedListasRouteImport } from './routes/_authenticated/listas'
 import { Route as AuthenticatedMetasRouteImport } from './routes/_authenticated/metas'
 import { Route as AuthenticatedPrivacidadeRouteImport } from './routes/_authenticated/privacidade'
-import { Route as AuthenticatedPropostasRouteImport } from './routes/_authenticated/propostas'
 import { Route as AuthenticatedRelatoriosRouteImport } from './routes/_authenticated/relatorios'
 import { Route as AuthenticatedUsuariosRouteImport } from './routes/_authenticated/usuarios'
 import { Route as ApiPublicV1ResourceRouteImport } from './routes/api/public/v1/$resource'
@@ -105,11 +104,6 @@ const AuthenticatedPrivacidadeRoute =
     path: '/privacidade',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
-const AuthenticatedPropostasRoute = AuthenticatedPropostasRouteImport.update({
-  id: '/propostas',
-  path: '/propostas',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
 const AuthenticatedRelatoriosRoute = AuthenticatedRelatoriosRouteImport.update({
   id: '/relatorios',
   path: '/relatorios',
@@ -200,7 +194,6 @@ export interface FileRoutesByFullPath {
   '/listas': typeof AuthenticatedListasRoute
   '/metas': typeof AuthenticatedMetasRoute
   '/privacidade': typeof AuthenticatedPrivacidadeRoute
-  '/propostas': typeof AuthenticatedPropostasRoute
   '/relatorios': typeof AuthenticatedRelatoriosRoute
   '/usuarios': typeof AuthenticatedUsuariosRoute
   '/api/public/v1/$resource': typeof ApiPublicV1ResourceRouteWithChildren
@@ -230,7 +223,6 @@ export interface FileRoutesByTo {
   '/listas': typeof AuthenticatedListasRoute
   '/metas': typeof AuthenticatedMetasRoute
   '/privacidade': typeof AuthenticatedPrivacidadeRoute
-  '/propostas': typeof AuthenticatedPropostasRoute
   '/relatorios': typeof AuthenticatedRelatoriosRoute
   '/usuarios': typeof AuthenticatedUsuariosRoute
   '/api/public/v1/$resource': typeof ApiPublicV1ResourceRouteWithChildren
@@ -262,7 +254,6 @@ export interface FileRoutesById {
   '/_authenticated/listas': typeof AuthenticatedListasRoute
   '/_authenticated/metas': typeof AuthenticatedMetasRoute
   '/_authenticated/privacidade': typeof AuthenticatedPrivacidadeRoute
-  '/_authenticated/propostas': typeof AuthenticatedPropostasRoute
   '/_authenticated/relatorios': typeof AuthenticatedRelatoriosRoute
   '/_authenticated/usuarios': typeof AuthenticatedUsuariosRoute
   '/api/public/v1/$resource': typeof ApiPublicV1ResourceRouteWithChildren
@@ -294,7 +285,6 @@ export interface FileRouteTypes {
     | '/listas'
     | '/metas'
     | '/privacidade'
-    | '/propostas'
     | '/relatorios'
     | '/usuarios'
     | '/api/public/v1/$resource'
@@ -324,7 +314,6 @@ export interface FileRouteTypes {
     | '/listas'
     | '/metas'
     | '/privacidade'
-    | '/propostas'
     | '/relatorios'
     | '/usuarios'
     | '/api/public/v1/$resource'
@@ -355,7 +344,6 @@ export interface FileRouteTypes {
     | '/_authenticated/listas'
     | '/_authenticated/metas'
     | '/_authenticated/privacidade'
-    | '/_authenticated/propostas'
     | '/_authenticated/relatorios'
     | '/_authenticated/usuarios'
     | '/api/public/v1/$resource'
@@ -482,13 +470,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPrivacidadeRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/propostas': {
-      id: '/_authenticated/propostas'
-      path: '/propostas'
-      fullPath: '/propostas'
-      preLoaderRoute: typeof AuthenticatedPropostasRouteImport
-      parentRoute: typeof AuthenticatedRouteRoute
-    }
     '/_authenticated/relatorios': {
       id: '/_authenticated/relatorios'
       path: '/relatorios'
@@ -608,7 +589,6 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedListasRoute: typeof AuthenticatedListasRoute
   AuthenticatedMetasRoute: typeof AuthenticatedMetasRoute
   AuthenticatedPrivacidadeRoute: typeof AuthenticatedPrivacidadeRoute
-  AuthenticatedPropostasRoute: typeof AuthenticatedPropostasRoute
   AuthenticatedRelatoriosRoute: typeof AuthenticatedRelatoriosRoute
   AuthenticatedUsuariosRoute: typeof AuthenticatedUsuariosRoute
 }
@@ -624,7 +604,6 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedListasRoute: AuthenticatedListasRoute,
   AuthenticatedMetasRoute: AuthenticatedMetasRoute,
   AuthenticatedPrivacidadeRoute: AuthenticatedPrivacidadeRoute,
-  AuthenticatedPropostasRoute: AuthenticatedPropostasRoute,
   AuthenticatedRelatoriosRoute: AuthenticatedRelatoriosRoute,
   AuthenticatedUsuariosRoute: AuthenticatedUsuariosRoute,
 }
