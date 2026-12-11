@@ -113,6 +113,13 @@
       "when": 1796867940649,
       "tag": "0015_crm_deactivate_removed_member_broker",
       "breakpoints": true
+    },
+    {
+      "idx": 16,
+      "version": "7",
+      "when": 1796954216009,
+      "tag": "0016_require_verified_email_for_crm_invitations",
+      "breakpoints": true
     }
   ]
 }

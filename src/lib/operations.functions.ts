@@ -3,6 +3,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { resourceSchema, type Lookups, type RecordRow } from "@/lib/operations";
 import { readAllPages } from "@/lib/paginated-reads.server";
+import { classifyOperationApiError } from "@/lib/api-errors";
 
 const workspaceInput = z.object({ workspaceId: z.string().uuid() });
 export const listOperationInput = workspaceInput.extend({ resource: resourceSchema, page: z.number().int().min(1).max(100000).default(1), limit: z.number().int().min(1).max(1000).default(50), search: z.string().max(200).default(""), status: z.string().max(60).optional(), type: z.string().max(60).optional(), purpose: z.string().max(60).optional(), city: z.string().max(200).optional(), minPrice: z.number().nonnegative().optional(), maxPrice: z.number().nonnegative().optional(), bedrooms: z.number().int().nonnegative().optional() });
@@ -45,7 +46,12 @@ export const mutateOperationFn = createServerFn({ method: "POST" })
   .handler(async ({ data, context }) => {
     const { mutateRecord, requireOperationAccess } = await import("@/lib/operations.server");
     await requireOperationAccess(context.supabase, data.workspaceId, data.resource, true);
-    const record = await mutateRecord(context.supabase, data.workspaceId, data.resource, data.action, data.id, data.payload);
+    let record: RecordRow;
+    try {
+      record = await mutateRecord(context.supabase, data.workspaceId, data.resource, data.action, data.id, data.payload);
+    } catch (error) {
+      throw new Error(classifyOperationApiError(error).message);
+    }
     const { startPendingDeliveries } = await import("@/lib/webhooks.server");
     await startPendingDeliveries(data.workspaceId, record.id);
     return record;

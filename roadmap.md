@@ -1,4 +1,11 @@
 # Entrega CRM
+## Correções de segurança selecionadas
+- [x] Exigir e-mail confirmado no cadastro oficial para ativação de convites.
+- [x] Substituir links temporários de arquivos por downloads autenticados.
+- [x] Ocultar detalhes internos nas mensagens comerciais e respostas da API.
+- [x] Validar as correções: 47 testes aprovados, convites e revogação de download conferidos no banco, foto/download/erro duplicado conferidos pela interface; contas temporárias removidas.
+- [ ] Restringir fechamento/valores de vendas, conclusão de visitas e definição de ganho: aguarda confirmação sobre permissões dos Editores.
+
 - [x] Campos e alertas da planilha, painel e gestão de leads.
 - [x] Listas e contexto do empreendimento.
 - [x] API completa e segura, sem limite de requisições imposto pelo CRM.
