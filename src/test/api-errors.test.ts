@@ -25,4 +25,8 @@ import { classifyOperationApiError } from "@/lib/api-errors";
   it("não confia em mensagens arbitrárias de exceções do banco", () => {
     expect(classifyOperationApiError(Object.assign(new Error('internal relation public.crm_leads'), { code: "P0001" }))).toEqual({ status: 400, message: "Dados inválidos" });
   });
+  it("explica a aprovação exclusiva de Proprietários para visitas", () => {
+    const message = "Somente Proprietários podem registrar ou alterar visitas concluídas.";
+    expect(classifyOperationApiError(Object.assign(new Error(message), { code: "42501" }))).toEqual({ status: 403, message });
+  });
 });

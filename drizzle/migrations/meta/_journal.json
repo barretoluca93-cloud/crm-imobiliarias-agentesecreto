@@ -120,6 +120,20 @@
       "when": 1796954216009,
       "tag": "0016_require_verified_email_for_crm_invitations",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1796954574016,
+      "tag": "0017_protect_owner_commercial_results",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1796954682232,
+      "tag": "0018_preserve_auth_signup_commercial_initialization",
+      "breakpoints": true
     }
   ]
 }

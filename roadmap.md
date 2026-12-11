@@ -4,7 +4,8 @@
 - [x] Substituir links temporários de arquivos por downloads autenticados.
 - [x] Ocultar detalhes internos nas mensagens comerciais e respostas da API.
 - [x] Validar as correções: 47 testes aprovados, convites e revogação de download conferidos no banco, foto/download/erro duplicado conferidos pela interface; contas temporárias removidas.
-- [ ] Restringir fechamento/valores de vendas, conclusão de visitas e definição de ganho: aguarda confirmação sobre permissões dos Editores.
+- [x] Restringir fechamento/valores de vendas, conclusão de visitas e definição de ganho aos Proprietários, incluindo gravações diretas, função compartilhada e alterações indiretas por propostas.
+- [x] Validar as três permissões comerciais: bloqueios diretos, compartilhados e indiretos no banco; Editor bloqueado e Proprietário autorizado na interface, com resultados persistidos nos relatórios; 48 testes aprovados e contas temporárias removidas.
 
 - [x] Campos e alertas da planilha, painel e gestão de leads.
 - [x] Listas e contexto do empreendimento.

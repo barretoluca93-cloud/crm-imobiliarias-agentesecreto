@@ -12,6 +12,11 @@ const BUSINESS_MESSAGES = new Set([
   "Cadastro inválido",
   "Operação inválida",
 ]);
+const COMMERCIAL_PERMISSION_MESSAGES = new Set([
+  "Somente Proprietários podem alterar valores de propostas ou vendas concluídas.",
+  "Somente Proprietários podem registrar ou alterar visitas concluídas.",
+  "Somente Proprietários podem criar ou excluir funis ou alterar a etapa de ganho.",
+]);
 
 export function classifyOperationApiError(error: unknown): { status: number; message: string } {
   if (error instanceof z.ZodError || error instanceof SyntaxError) return { status: 400, message: "Dados inválidos" };
@@ -22,6 +27,6 @@ export function classifyOperationApiError(error: unknown): { status: number; mes
   if (["23503", "23514", "P0001"].includes(code) || BUSINESS_MESSAGES.has(message)) {
     return { status: 400, message: BUSINESS_MESSAGES.has(message) ? message : "Dados inválidos" };
   }
-  if (code === "42501") return { status: 403, message: "Sem permissão para alterar este cadastro." };
+  if (code === "42501") return { status: 403, message: COMMERCIAL_PERMISSION_MESSAGES.has(message) ? message : "Sem permissão para alterar este cadastro." };
   return { status: 500, message: "Não foi possível processar a requisição. Tente novamente." };
 }
