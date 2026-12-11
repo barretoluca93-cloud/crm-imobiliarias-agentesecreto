@@ -58,7 +58,7 @@ const ENDPOINTS = [
   { method: "GET", path: "/api/public/v1/imoveis", desc: "Consultar imóveis: search, status, type, purpose, city, minPrice, maxPrice, bedrooms, limit e offset" },
   { method: "POST", path: "/api/public/v1/imoveis", desc: "Cadastrar imóvel com code, title, property_type, purpose, preços, endereço, quartos, área e status" },
   { method: "PATCH", path: "/api/public/v1/imoveis/{uuid}", desc: "Editar imóvel sem alterar os campos omitidos; GET e DELETE também disponíveis" },
-  { method: "GET", path: "/api/public/v1/corretores", desc: "Corretores e gestores: GET/POST na coleção, GET/PATCH/PUT/DELETE por UUID" },
+  { method: "GET", path: "/api/public/v1/corretores", desc: "Cadastros comerciais gerenciados visualmente em Usuários; GET/POST na coleção e GET/PATCH/PUT/DELETE por UUID" },
   { method: "GET", path: "/api/public/v1/funis", desc: "Funis: name, purpose, stages (array em ordem), won_stage, lost_stage; CRUD completo" },
   { method: "GET", path: "/api/public/v1/atividades", desc: "Agenda: title, activity_type, starts_at/ends_at (ISO 8601 com fuso), lead_id, property_id, broker_id, status e notes; CRUD completo" },
   { method: "GET", path: "/api/public/v1/propostas", desc: "Propostas: title, lead_id, property_id, broker_id, offered_value, payment_terms, valid_until, status e decision_notes; CRUD completo" },

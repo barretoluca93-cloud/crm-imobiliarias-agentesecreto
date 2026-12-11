@@ -281,7 +281,7 @@ function UsersPage() {
                     <TableCell><Badge variant={user.status === "active" ? "default" : "secondary"}>{user.status === "active" ? "Ativo" : "Convite pendente"}</Badge></TableCell>
                     <TableCell className="whitespace-nowrap text-muted-foreground">{new Date(user.invited_at).toLocaleDateString("pt-BR")}</TableCell>
                     <TableCell className="whitespace-nowrap text-right">
-                      <Button variant="ghost" size="icon" disabled={busyId === user.id} aria-label={`Editar corretor ${user.email}`} title="Editar dados de corretor" onClick={() => { setEditingUserId(user.id); setEditingBroker(user.broker ? { name: user.broker.name, phone: user.broker.phone, creci: user.broker.creci, job_title: user.broker.job_title, active: user.broker.active, auto_assign: user.broker.auto_assign } : null); }}><Pencil className="h-4 w-4" /></Button>
+                      <Button variant="ghost" size="icon" disabled={busyId === user.id} aria-label={`Editar corretor ${user.email}`} title="Editar dados de corretor" onClick={() => { setEditingUserId(user.id); setEditingBroker(user.broker ? { name: user.broker.name, phone: user.broker.phone, creci: user.broker.creci, job_title: user.broker.job_title === "Gestor" ? "Gestor" : "Corretor", active: user.broker.active, auto_assign: user.broker.auto_assign } : null); }}><Pencil className="h-4 w-4" /></Button>
                       <Button variant="ghost" size="icon" disabled={busyId === user.id} aria-label={`Remover ${user.email}`} onClick={() => void handleRemove(user.id, user.email, user.status)}><Trash2 className="h-4 w-4 text-destructive" /></Button>
                     </TableCell>
                   </TableRow>
