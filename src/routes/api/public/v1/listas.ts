@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { classifyOperationApiError } from "@/lib/api-errors";
 import { listOptionCreateSchema } from "@/lib/crm-schemas";
 
 export const Route = createFileRoute("/api/public/v1/listas")({
@@ -26,7 +27,7 @@ export const Route = createFileRoute("/api/public/v1/listas")({
         if (category) query = query.eq("category", category);
 
         const { data, error } = await query;
-        if (error) return apiJson({ error: error.message }, 500);
+        if (error) return apiJson({ error: "Não foi possível processar a requisição. Tente novamente." }, 500);
 
         const grouped: Record<string, Array<{ id: string; label: string; sort_order: number }>> = {};
         for (const row of data ?? []) {
@@ -64,7 +65,10 @@ export const Route = createFileRoute("/api/public/v1/listas")({
           })
           .select("id, category, label, sort_order")
           .single();
-        if (error) return apiJson({ error: error.message }, 400);
+        if (error) {
+          const failure = classifyOperationApiError(error);
+          return apiJson({ error: failure.message }, failure.status);
+        }
         return apiJson({ data: created }, 201);
       },
     },

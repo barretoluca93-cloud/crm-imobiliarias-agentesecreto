@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { type CrmLeadColumn, type CrmLeadRow } from "@/lib/crm-constants";
+import { classifyOperationApiError } from "@/lib/api-errors";
 import { getWorkspaceAccess } from "@/lib/workspace-access";
 import { readAllPages } from "@/lib/paginated-reads.server";
 import {
@@ -116,8 +117,9 @@ export const deleteLeadFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) => z.object({ workspaceId, id: z.string().uuid() }).parse(input))
   .handler(async ({ data, context }) => {
-    const { error } = await context.supabase.from("crm_leads").delete().eq("workspace_id", data.workspaceId).eq("id", data.id);
-    if (error) throw new Error(error.message);
+    const { data: deleted, error } = await context.supabase.from("crm_leads").delete().eq("workspace_id", data.workspaceId).eq("id", data.id).select("id");
+    if (error) throw new Error(classifyOperationApiError(error).message);
+    if (!deleted?.length) throw new Error("Registro não encontrado.");
     const { startPendingDeliveries } = await import("@/lib/webhooks.server");
     await startPendingDeliveries(data.workspaceId, data.id);
     return { deleted: true, id: data.id };
@@ -183,7 +185,7 @@ export const addListOptionFn = createServerFn({ method: "POST" })
       .insert({ workspace_id: data.workspaceId, owner_id: ownerId, category: data.category, label: data.label, sort_order: nextOrder })
       .select("id, category, label, sort_order")
       .single();
-    if (error) throw new Error(error.message);
+    if (error) throw new Error(classifyOperationApiError(error).message);
     return created;
   });
 

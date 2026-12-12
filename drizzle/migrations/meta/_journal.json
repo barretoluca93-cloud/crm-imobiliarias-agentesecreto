@@ -134,6 +134,13 @@
       "when": 1796954682232,
       "tag": "0018_preserve_auth_signup_commercial_initialization",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1797118265933,
+      "tag": "0019_owner_only_lead_broker_reassignment",
+      "breakpoints": true
     }
   ]
 }

@@ -43,3 +43,4 @@ use the editor.
 - Invitation activation derives the confirmed email from the authentication account record, never caller-supplied email claims, to prevent claiming someone else's workspace invitation.
 - Invoker database triggers reserve proposal values, settled sales, completed visits and winning-stage changes for workspace owners, including direct, shared and nested writes, so reports cannot be inflated by editors; ordinary lead, task and non-winning pipeline edits remain available.
 - Privacy review uses calendar-month inactivity thresholds without automatic erasure; confirmed owner-only erasure removes linked records and their personal audit snapshots, while exports paginate authorized workspace rows and never include credentials.
+- Changing a lead's assigned broker after creation is owner-only (DB trigger) so editors cannot inflate broker reports.
