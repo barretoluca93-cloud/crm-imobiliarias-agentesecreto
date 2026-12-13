@@ -1,7 +1,9 @@
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { Columns3, History, Mail, Pencil, Plus, Search, TableProperties, Trash2 } from "lucide-react";
+import { z } from "zod";
+import { LeadListsPanel } from "@/components/LeadListsPanel";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { LeadColumnsDialog } from "@/components/LeadColumnsDialog";
@@ -21,6 +23,7 @@ import { createLeadColumnFn, createLeadFn, deleteLeadColumnFn, deleteLeadFn, upd
 import { getOptionLabels, loadSelectedWorkspace, workspaceQueryOptions } from "@/lib/crm-queries";
 
 export const Route = createFileRoute("/_authenticated/leads")({
+  validateSearch: z.object({ aba: z.string().optional() }),
   head: () => ({
     meta: [
       { title: "Leads por Empreendimento — CRM Digikasa" },
@@ -114,6 +117,24 @@ function InlineCustomCell({
 }
 
 function LeadsPage() {
+  const { aba } = Route.useSearch();
+  const listsActive = aba === "listas";
+  return (
+    <div className="space-y-6">
+      <nav aria-label="Seções de Leads" className="mx-auto flex max-w-7xl gap-2 border-b border-border pb-3">
+        <Button asChild variant={listsActive ? "ghost" : "secondary"}>
+          <Link to="/leads" search={{}} aria-current={!listsActive ? "page" : undefined}>Leads</Link>
+        </Button>
+        <Button asChild variant={listsActive ? "secondary" : "ghost"}>
+          <Link to="/leads" search={{ aba: "listas" }} aria-current={listsActive ? "page" : undefined}>Listas</Link>
+        </Button>
+      </nav>
+      {listsActive ? <LeadListsPanel /> : <LeadsTablePage />}
+    </div>
+  );
+}
+
+function LeadsTablePage() {
   const queryClient = useQueryClient();
   const { workspaceId } = useWorkspace();
   const { data } = useSuspenseQuery(workspaceQueryOptions(workspaceId));
