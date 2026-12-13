@@ -141,6 +141,13 @@
       "when": 1797118265933,
       "tag": "0019_owner_only_lead_broker_reassignment",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1797122307317,
+      "tag": "0020_lead_columns_selection_options",
+      "breakpoints": true
     }
   ]
 }

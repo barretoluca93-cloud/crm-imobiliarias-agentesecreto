@@ -1,9 +1,8 @@
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { Columns3, History, Mail, Pencil, Plus, Search, TableProperties, Trash2 } from "lucide-react";
 import { z } from "zod";
-import { LeadListsPanel } from "@/components/LeadListsPanel";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
 import { LeadColumnsDialog } from "@/components/LeadColumnsDialog";
@@ -19,7 +18,7 @@ import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { enrichLead, type CrmLeadColumn, type CrmLeadRow, type FollowUpAlert, type LeadColumnType } from "@/lib/crm-constants";
-import { createLeadColumnFn, createLeadFn, deleteLeadColumnFn, deleteLeadFn, updateLeadFn } from "@/lib/crm.functions";
+import { updateLeadColumnOptionsFn, createLeadColumnFn, createLeadFn, deleteLeadColumnFn, deleteLeadFn, updateLeadFn } from "@/lib/crm.functions";
 import { getOptionLabels, loadSelectedWorkspace, workspaceQueryOptions } from "@/lib/crm-queries";
 
 export const Route = createFileRoute("/_authenticated/leads")({
@@ -93,6 +92,15 @@ function InlineCustomCell({
     }
   }
 
+  if (column.data_type === "select") return (
+    <select aria-label={column.label} value={initial} disabled={busy || readOnly}
+      className="h-8 min-w-36 rounded-md border border-input bg-background px-2 text-xs focus-visible:outline-ring"
+      onChange={async (e) => { setBusy(true); try { await onCommit(e.target.value || null); } finally { setBusy(false); } }}>
+      <option value="">Selecione...</option>
+      {(column.selection_options ?? []).map((option) => <option key={option} value={option}>{option}</option>)}
+    </select>
+  );
+
   return (
     <Input
       aria-label={column.label}
@@ -118,23 +126,6 @@ function InlineCustomCell({
 
 function LeadsPage() {
   const { aba } = Route.useSearch();
-  const listsActive = aba === "listas";
-  return (
-    <div className="space-y-6">
-      <nav aria-label="Seções de Leads" className="mx-auto flex max-w-7xl gap-2 border-b border-border pb-3">
-        <Button asChild variant={listsActive ? "ghost" : "secondary"}>
-          <Link to="/leads" search={{}} aria-current={!listsActive ? "page" : undefined}>Leads</Link>
-        </Button>
-        <Button asChild variant={listsActive ? "secondary" : "ghost"}>
-          <Link to="/leads" search={{ aba: "listas" }} aria-current={listsActive ? "page" : undefined}>Listas</Link>
-        </Button>
-      </nav>
-      {listsActive ? <LeadListsPanel /> : <LeadsTablePage />}
-    </div>
-  );
-}
-
-function LeadsTablePage() {
   const queryClient = useQueryClient();
   const { workspaceId } = useWorkspace();
   const { data } = useSuspenseQuery(workspaceQueryOptions(workspaceId));
@@ -142,6 +133,7 @@ function LeadsTablePage() {
   const updateLead = useServerFn(updateLeadFn);
   const deleteLead = useServerFn(deleteLeadFn);
   const createLeadColumn = useServerFn(createLeadColumnFn);
+  const updateColumnOptions = useServerFn(updateLeadColumnOptionsFn);
   const deleteLeadColumn = useServerFn(deleteLeadColumnFn);
 
   const [search, setSearch] = useState("");
@@ -150,7 +142,7 @@ function LeadsTablePage() {
   const [alertFilter, setAlertFilter] = useState("ALL");
   const [showAllCols, setShowAllCols] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [columnsOpen, setColumnsOpen] = useState(false);
+  const [columnsOpen, setColumnsOpen] = useState(aba === "listas");
   const [editingLead, setEditingLead] = useState<CrmLeadRow | null>(null);
   const [saving, setSaving] = useState(false);
   const [duplicatesOnly, setDuplicatesOnly] = useState(false);
@@ -255,14 +247,23 @@ function LeadsTablePage() {
     }
   }
 
-  async function handleCreateColumn(input: { label: string; data_type: LeadColumnType }) {
+  async function handleCreateColumn(input: { label: string; data_type: LeadColumnType; selection_options?: string[] }) {
     try {
       await createLeadColumn({ data: { workspaceId, column: input } });
       await queryClient.invalidateQueries({ queryKey: ["crm", "workspace"] });
       toast.success(`Coluna "${input.label}" adicionada.`);
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Erro ao criar coluna.");
+      throw err;
     }
+  }
+
+  async function handleUpdateColumnOptions(col: CrmLeadColumn, options: string[]) {
+    try {
+      await updateColumnOptions({ data: { workspaceId, id: col.id, selection_options: options } });
+      await queryClient.invalidateQueries({ queryKey: ["crm", "workspace"] });
+      toast.success("Opções atualizadas.");
+    } catch (err) { toast.error(err instanceof Error ? err.message : "Erro ao salvar opções."); throw err; }
   }
 
   async function handleDeleteColumn(col: CrmLeadColumn) {
@@ -574,6 +575,7 @@ function LeadsTablePage() {
             onOpenChange={setColumnsOpen}
             columns={leadColumns}
             onCreate={handleCreateColumn}
+        onUpdateOptions={handleUpdateColumnOptions}
             onDelete={handleDeleteColumn}
           />
         </>

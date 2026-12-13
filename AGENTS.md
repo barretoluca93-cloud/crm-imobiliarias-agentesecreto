@@ -45,4 +45,6 @@ use the editor.
 - Privacy review uses calendar-month inactivity thresholds without automatic erasure; confirmed owner-only erasure removes linked records and their personal audit snapshots, while exports paginate authorized workspace rows and never include credentials.
 - Changing a lead's assigned broker after creation is owner-only (DB trigger) so editors cannot inflate broker reports.
 
-- Lead list configuration lives in LeadListsPanel under the Leads URL tab; keep /listas as a permanent redirect for old links.
+- Lead option configuration lives in the columns manager: custom selection options belong to crm_lead_columns; legacy fields use embedded LeadListsPanel. Keep /listas redirecting into Leads for old links.
+
+- Single-choice column values and options are validated by database triggers so API and direct writes obey the same rules; do not remove an option still used by a lead.

@@ -133,6 +133,9 @@ export const apiKeyCreateSchema = z.object({
   name: z.string().trim().min(1, "Informe um nome para a chave").max(120),
 });
 
+export const selectionOptionsSchema = z.array(z.string().trim().min(1).max(140)).max(100)
+  .refine((options) => new Set(options).size === options.length, "Não repita opções.");
+
 export const leadColumnCreateSchema = z
   .object({
     label: z.string().trim().min(1, "Informe o nome da coluna").max(80),
@@ -143,12 +146,15 @@ export const leadColumnCreateSchema = z
       .max(60)
       .regex(/^[a-z0-9_]+$/i, "Use apenas letras, números e _")
       .optional(),
-    data_type: z.enum(["text", "number", "date"]).optional().default("text"),
+    data_type: z.enum(["text", "number", "date", "select"]).optional().default("text"),
+    selection_options: selectionOptionsSchema.optional().default([]),
   })
+  .refine((val) => val.data_type !== "select" || val.selection_options.length > 0, { message: "Adicione pelo menos uma opção.", path: ["selection_options"] })
   .transform((val) => ({
     label: val.label,
     column_key: (val.column_key ? val.column_key.toLowerCase() : slugifyColumnKey(val.label)),
     data_type: val.data_type,
+    selection_options: val.selection_options,
   }));
 
 export type LeadInput = z.infer<typeof leadInputSchema>;

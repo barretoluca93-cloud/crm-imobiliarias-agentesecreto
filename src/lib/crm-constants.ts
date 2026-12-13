@@ -1,6 +1,6 @@
 export type FollowUpAlert = "AÇÃO ATRASADA" | "RETOMAR CONTATO" | "Em dia";
 
-export type LeadColumnType = "text" | "number" | "date";
+export type LeadColumnType = "text" | "number" | "date" | "select";
 
 export type CustomFieldValue = string | number | null;
 export type CustomFieldsMap = Record<string, CustomFieldValue>;
@@ -10,6 +10,7 @@ export interface CrmLeadColumn {
   column_key: string;
   label: string;
   data_type: LeadColumnType;
+  selection_options?: string[];
   sort_order: number;
 }
 

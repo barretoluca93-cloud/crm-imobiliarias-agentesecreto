@@ -47,3 +47,8 @@
 - [x] Recolocar o controle de distribuição automática em Usuários e desativar o rodízio ao remover ou desvincular um corretor.
 - [x] Corrigir seletores limitados a 1.000 registros, carregamento de Integrações, documentação e classificação de erros da API.
 - [x] Ampliar testes, validar os fluxos no navegador e remover todos os dados temporários: 44 testes, fluxos autenticados no computador e no celular, sem erros de execução; verificação básica de segurança sem achados.
+
+## Colunas de seleção em Leads
+- [ ] Criar e editar opções próprias por coluna, com escolha única na tabela e no formulário.
+- [ ] Validar seleções em gravações do app e API, preservando dados anteriores.
+- [ ] Conferir criação, preenchimento, persistência e edição de opções no navegador.

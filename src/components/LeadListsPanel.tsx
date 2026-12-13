@@ -12,7 +12,7 @@ import { LIST_CATEGORIES, type ListCategoryKey } from "@/lib/crm-constants";
 import { addListOptionFn, deleteListOptionFn } from "@/lib/crm.functions";
 import { groupListOptions, workspaceQueryOptions } from "@/lib/crm-queries";
 
-export function LeadListsPanel() {
+export function LeadListsPanel({ embedded = false }: { embedded?: boolean }) {
   const queryClient = useQueryClient();
   const { workspaceId } = useWorkspace();
   const { data } = useSuspenseQuery(workspaceQueryOptions(workspaceId));
@@ -53,14 +53,14 @@ export function LeadListsPanel() {
 
   return (
     <div className="mx-auto max-w-7xl space-y-6">
-      <div className="border-b border-border pb-4">
+      {!embedded ? <div className="border-b border-border pb-4">
         <h1 className="font-serif text-3xl tracking-tight text-foreground">Listas de Leads</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           Personalize as opções dos campos de qualificação, origem e acompanhamento dos leads deste empreendimento.
         </p>
-      </div>
+      </div> : null}
 
-      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+      <div className={embedded ? "grid gap-4" : "grid gap-4 md:grid-cols-2 xl:grid-cols-3"}>
         {LIST_CATEGORIES.map(({ key, label }) => {
           const items = grouped[key] ?? [];
           return (

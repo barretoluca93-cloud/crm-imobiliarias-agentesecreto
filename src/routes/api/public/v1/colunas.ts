@@ -16,7 +16,7 @@ export const Route = createFileRoute("/api/public/v1/colunas")({
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
         const { data, error } = await supabaseAdmin
           .from("crm_lead_columns")
-          .select("id, column_key, label, data_type, sort_order, created_at")
+          .select("id, column_key, label, data_type, selection_options, sort_order, created_at")
           .eq("workspace_id", auth.workspaceId)
           .order("sort_order", { ascending: true })
           .order("created_at", { ascending: true })
@@ -57,9 +57,10 @@ export const Route = createFileRoute("/api/public/v1/colunas")({
             column_key: parsed.data.column_key,
             label: parsed.data.label,
             data_type: parsed.data.data_type,
+            selection_options: parsed.data.selection_options,
             sort_order: nextOrder,
           })
-          .select("id, column_key, label, data_type, sort_order, created_at")
+          .select("id, column_key, label, data_type, selection_options, sort_order, created_at")
           .single();
         if (error) {
           if (error.code === "23505") return apiJson({ error: "Já existe uma coluna com essa chave" }, 409);

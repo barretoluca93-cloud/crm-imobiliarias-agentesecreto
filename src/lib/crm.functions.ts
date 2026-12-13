@@ -6,6 +6,7 @@ import { classifyOperationApiError } from "@/lib/api-errors";
 import { getWorkspaceAccess } from "@/lib/workspace-access";
 import { readAllPages } from "@/lib/paginated-reads.server";
 import {
+  selectionOptionsSchema,
   apiKeyCreateSchema,
   contextItemUpsertSchema,
   leadColumnCreateSchema,
@@ -44,7 +45,7 @@ export const getWorkspaceDataFn = createServerFn({ method: "GET" })
       supabase.rpc("crm_workspace_role", { _workspace_id: workspaceId }),
       supabase.from("crm_list_options").select("id, category, label, sort_order").eq("workspace_id", workspaceId).order("sort_order", { ascending: true }).limit(500),
       supabase.from("crm_context_items").select("id, field_key, label, value, sort_order, updated_at").eq("workspace_id", workspaceId).order("sort_order", { ascending: true }).limit(100),
-      supabase.from("crm_lead_columns").select("id, column_key, label, data_type, sort_order").eq("workspace_id", workspaceId).order("sort_order", { ascending: true }).order("created_at", { ascending: true }).limit(100),
+      supabase.from("crm_lead_columns").select("id, column_key, label, data_type, selection_options, sort_order").eq("workspace_id", workspaceId).order("sort_order", { ascending: true }).order("created_at", { ascending: true }).limit(100),
       readAllPages((from, to) => supabase.from("crm_properties").select("id,code,title").eq("workspace_id", workspaceId).order("title").order("id").range(from, to)),
       readAllPages((from, to) => supabase.from("crm_brokers").select("id,name").eq("workspace_id", workspaceId).order("name").order("id").range(from, to)),
       supabase.from("crm_pipelines").select("id,name,stages,lost_stage,won_stage").eq("workspace_id", workspaceId).order("name").limit(100),
@@ -125,6 +126,16 @@ export const deleteLeadFn = createServerFn({ method: "POST" })
     return { deleted: true, id: data.id };
   });
 
+export const updateLeadColumnOptionsFn = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input) => z.object({ workspaceId, id: z.string().uuid(), selection_options: selectionOptionsSchema }).parse(input))
+  .handler(async ({ data, context }) => {
+    const { data: updated, error } = await context.supabase.from("crm_lead_columns")
+      .update({ selection_options: data.selection_options }).eq("workspace_id", data.workspaceId).eq("id", data.id).eq("data_type", "select").select("id").single();
+    if (error) throw new Error(classifyOperationApiError(error).message);
+    return updated;
+  });
+
 export const createLeadColumnFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) => z.object({ workspaceId, column: leadColumnCreateSchema }).parse(input))
@@ -146,9 +157,10 @@ export const createLeadColumnFn = createServerFn({ method: "POST" })
         column_key: data.column.column_key,
         label: data.column.label,
         data_type: data.column.data_type,
+        selection_options: data.column.selection_options,
         sort_order: nextOrder,
       })
-      .select("id, column_key, label, data_type, sort_order")
+      .select("id, column_key, label, data_type, selection_options, sort_order")
       .single();
     if (error) {
       if (error.code === "23505") throw new Error("Já existe uma coluna com esse nome.");

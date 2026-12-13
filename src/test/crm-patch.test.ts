@@ -23,6 +23,7 @@ describe("API changes preserve other CRM data", () => {
       label: "Profissão",
       column_key: "profissao",
       data_type: "text",
+      selection_options: [],
     });
   });
   it("merges custom column edits without erasing other custom columns", () => {

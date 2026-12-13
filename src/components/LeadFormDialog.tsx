@@ -330,13 +330,19 @@ export function LeadFormDialog({ open, onOpenChange, lead, listOptions, leadColu
                 {leadColumns.map((col) => (
                   <div key={col.id} className="space-y-1.5">
                     <Label htmlFor={`custom-${col.column_key}`}>{col.label}</Label>
-                    <Input
+                    {col.data_type === "select" ? <select
+                      id={`custom-${col.column_key}`} value={form.custom_fields[col.column_key] ?? ""}
+                      onChange={(e) => setCustomField(col.column_key, e.target.value)}
+                      className="h-9 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-ring">
+                      <option value="">Selecione...</option>
+                      {(col.selection_options ?? []).map((option) => <option key={option} value={option}>{option}</option>)}
+                    </select> : <Input
                       id={`custom-${col.column_key}`}
                       type={col.data_type === "number" ? "number" : col.data_type === "date" ? "date" : "text"}
                       step={col.data_type === "number" ? "any" : undefined}
                       value={form.custom_fields[col.column_key] ?? ""}
                       onChange={(e) => setCustomField(col.column_key, e.target.value)}
-                    />
+                    />}
                   </div>
                 ))}
               </TabsContent>

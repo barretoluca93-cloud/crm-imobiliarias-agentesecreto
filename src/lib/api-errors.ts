@@ -1,6 +1,10 @@
 import { z } from "zod";
 
 const BUSINESS_MESSAGES = new Set([
+  "Opções da coluna inválidas.",
+  "Adicione pelo menos uma opção.",
+  "Uma opção em uso não pode ser removida.",
+  "Selecione uma opção cadastrada na coluna.",
   "Identificador obrigatório.",
   "As etapas devem ser únicas e incluir as etapas distintas de ganho e perda.",
   "O término deve ser após o início.",

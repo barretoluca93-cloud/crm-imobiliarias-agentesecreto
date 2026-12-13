@@ -389,6 +389,7 @@ export type Database = {
           id: string
           label: string
           owner_id: string
+          selection_options: NonNullable<Json>
           sort_order: number
           workspace_id: string | null
         }
@@ -400,6 +401,7 @@ export type Database = {
           id?: string
           label: string
           owner_id: string
+          selection_options?: NonNullable<Json>
           sort_order?: number
           workspace_id?: string | null
         }
@@ -410,6 +412,7 @@ export type Database = {
           id?: string
           label?: string
           owner_id?: string
+          selection_options?: NonNullable<Json>
           sort_order?: number
           workspace_id?: string | null
         }
