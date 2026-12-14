@@ -39,7 +39,7 @@ const NAV_ITEMS = [
   { to: "/agenda" as const, label: "Atividades", icon: CalendarDays },
   { to: "/relatorios" as const, label: "Relatórios", icon: BarChart3 },
   { to: "/agente" as const, label: "Agente (IA)", icon: Bot },
-  { to: "/plano" as const, label: "Plano", icon: Crown },
+  { to: "/plano" as const, label: "Planos", icon: Crown },
   { to: "/contexto" as const, label: "Contexto & Guia", icon: BookOpen },
   { to: "/usuarios" as const, label: "Corretores\n", icon: UserCog, ownerOnly: true },
   { to: "/api-area" as const, label: "Área de API", icon: KeyRound, ownerOnly: true },
