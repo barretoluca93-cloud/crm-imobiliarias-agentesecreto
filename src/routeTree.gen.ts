@@ -21,6 +21,7 @@ import { Route as AuthenticatedFunisRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedIntegracoesRouteImport } from './routes/_authenticated/integracoes'
 import { Route as AuthenticatedLeadsRouteImport } from './routes/_authenticated/leads'
 import { Route as AuthenticatedListasRouteImport } from './routes/_authenticated/listas'
+import { Route as AuthenticatedPlanoRouteImport } from './routes/_authenticated/plano'
 import { Route as AuthenticatedPrivacidadeRouteImport } from './routes/_authenticated/privacidade'
 import { Route as AuthenticatedRelatoriosRouteImport } from './routes/_authenticated/relatorios'
 import { Route as AuthenticatedUsuariosRouteImport } from './routes/_authenticated/usuarios'
@@ -96,6 +97,11 @@ const AuthenticatedLeadsRoute = AuthenticatedLeadsRouteImport.update({
 const AuthenticatedListasRoute = AuthenticatedListasRouteImport.update({
   id: '/listas',
   path: '/listas',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedPlanoRoute = AuthenticatedPlanoRouteImport.update({
+  id: '/plano',
+  path: '/plano',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedPrivacidadeRoute =
@@ -193,6 +199,7 @@ export interface FileRoutesByFullPath {
   '/integracoes': typeof AuthenticatedIntegracoesRoute
   '/leads': typeof AuthenticatedLeadsRoute
   '/listas': typeof AuthenticatedListasRoute
+  '/plano': typeof AuthenticatedPlanoRoute
   '/privacidade': typeof AuthenticatedPrivacidadeRoute
   '/relatorios': typeof AuthenticatedRelatoriosRoute
   '/usuarios': typeof AuthenticatedUsuariosRoute
@@ -222,6 +229,7 @@ export interface FileRoutesByTo {
   '/integracoes': typeof AuthenticatedIntegracoesRoute
   '/leads': typeof AuthenticatedLeadsRoute
   '/listas': typeof AuthenticatedListasRoute
+  '/plano': typeof AuthenticatedPlanoRoute
   '/privacidade': typeof AuthenticatedPrivacidadeRoute
   '/relatorios': typeof AuthenticatedRelatoriosRoute
   '/usuarios': typeof AuthenticatedUsuariosRoute
@@ -253,6 +261,7 @@ export interface FileRoutesById {
   '/_authenticated/integracoes': typeof AuthenticatedIntegracoesRoute
   '/_authenticated/leads': typeof AuthenticatedLeadsRoute
   '/_authenticated/listas': typeof AuthenticatedListasRoute
+  '/_authenticated/plano': typeof AuthenticatedPlanoRoute
   '/_authenticated/privacidade': typeof AuthenticatedPrivacidadeRoute
   '/_authenticated/relatorios': typeof AuthenticatedRelatoriosRoute
   '/_authenticated/usuarios': typeof AuthenticatedUsuariosRoute
@@ -284,6 +293,7 @@ export interface FileRouteTypes {
     | '/integracoes'
     | '/leads'
     | '/listas'
+    | '/plano'
     | '/privacidade'
     | '/relatorios'
     | '/usuarios'
@@ -313,6 +323,7 @@ export interface FileRouteTypes {
     | '/integracoes'
     | '/leads'
     | '/listas'
+    | '/plano'
     | '/privacidade'
     | '/relatorios'
     | '/usuarios'
@@ -343,6 +354,7 @@ export interface FileRouteTypes {
     | '/_authenticated/integracoes'
     | '/_authenticated/leads'
     | '/_authenticated/listas'
+    | '/_authenticated/plano'
     | '/_authenticated/privacidade'
     | '/_authenticated/relatorios'
     | '/_authenticated/usuarios'
@@ -461,6 +473,13 @@ declare module '@tanstack/react-router' {
       path: '/listas'
       fullPath: '/listas'
       preLoaderRoute: typeof AuthenticatedListasRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/plano': {
+      id: '/_authenticated/plano'
+      path: '/plano'
+      fullPath: '/plano'
+      preLoaderRoute: typeof AuthenticatedPlanoRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/privacidade': {
@@ -588,6 +607,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedIntegracoesRoute: typeof AuthenticatedIntegracoesRoute
   AuthenticatedLeadsRoute: typeof AuthenticatedLeadsRoute
   AuthenticatedListasRoute: typeof AuthenticatedListasRoute
+  AuthenticatedPlanoRoute: typeof AuthenticatedPlanoRoute
   AuthenticatedPrivacidadeRoute: typeof AuthenticatedPrivacidadeRoute
   AuthenticatedRelatoriosRoute: typeof AuthenticatedRelatoriosRoute
   AuthenticatedUsuariosRoute: typeof AuthenticatedUsuariosRoute
@@ -603,6 +623,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedIntegracoesRoute: AuthenticatedIntegracoesRoute,
   AuthenticatedLeadsRoute: AuthenticatedLeadsRoute,
   AuthenticatedListasRoute: AuthenticatedListasRoute,
+  AuthenticatedPlanoRoute: AuthenticatedPlanoRoute,
   AuthenticatedPrivacidadeRoute: AuthenticatedPrivacidadeRoute,
   AuthenticatedRelatoriosRoute: AuthenticatedRelatoriosRoute,
   AuthenticatedUsuariosRoute: AuthenticatedUsuariosRoute,

@@ -1,7 +1,7 @@
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, Outlet, redirect, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { BarChart3, BookOpen, Bot, Building2, CalendarDays, GitBranch, KeyRound, LayoutDashboard, LogOut, Menu, Plus, ShieldCheck, Trash2, UserCog, Users, Workflow } from "lucide-react";
+import { BarChart3, BookOpen, Bot, Crown, Building2, CalendarDays, GitBranch, KeyRound, LayoutDashboard, LogOut, Menu, Plus, ShieldCheck, Trash2, UserCog, Users, Workflow } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { WorkspaceProvider, useWorkspace } from "@/components/WorkspaceProvider";
@@ -39,6 +39,7 @@ const NAV_ITEMS = [
   { to: "/agenda" as const, label: "Atividades", icon: CalendarDays },
   { to: "/relatorios" as const, label: "Relatórios", icon: BarChart3 },
   { to: "/agente" as const, label: "Agente (IA)", icon: Bot },
+  { to: "/plano" as const, label: "Plano", icon: Crown },
   { to: "/contexto" as const, label: "Contexto & Guia", icon: BookOpen },
   { to: "/usuarios" as const, label: "Corretores\n", icon: UserCog, ownerOnly: true },
   { to: "/api-area" as const, label: "Área de API", icon: KeyRound, ownerOnly: true },

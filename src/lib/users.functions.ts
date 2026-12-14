@@ -1,3 +1,4 @@
+import { planLimitMessage } from "@/lib/plans";
 import { createServerFn } from "@tanstack/react-start";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
@@ -101,7 +102,7 @@ export const inviteCrmUserFn = createServerFn({ method: "POST" })
       .single();
     if (error) {
       if (error.code === "23505") throw new Error("Este e-mail já foi cadastrado neste empreendimento.");
-      throw new Error(error.message);
+      throw new Error(planLimitMessage(error.message) ?? error.message);
     }
     if (data.broker) {
       try {

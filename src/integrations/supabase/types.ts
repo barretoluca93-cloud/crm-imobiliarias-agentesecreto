@@ -14,6 +14,25 @@ export type Database = {
   }
   public: {
     Tables: {
+      crm_account_plans: {
+        Row: {
+          plan: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          plan?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          plan?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       crm_activities: {
         Row: {
           activity_type: string
@@ -1153,6 +1172,8 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      crm_account_plan: { Args: { _owner: string }; Returns: string }
+      crm_account_usage: { Args: { _owner: string }; Returns: Json }
       crm_can_manage_global_owners: {
         Args: Record<PropertyKey, never>
         Returns: boolean
@@ -1176,6 +1197,10 @@ export type Database = {
         Returns: Json
       }
       crm_normalize_phone: { Args: { _value: string }; Returns: string }
+      crm_plan_limit: {
+        Args: { _plan: string; _resource: string }
+        Returns: number
+      }
       crm_storage_workspace_access: {
         Args: { _edit: boolean; _name: string }
         Returns: boolean
@@ -1200,6 +1225,7 @@ export type Database = {
         Args: { _confirmation_name: string; _workspace_id: string }
         Returns: undefined
       }
+      get_my_crm_plan: { Args: { _workspace_id?: string }; Returns: Json }
       initialize_crm_workspace: { Args: { uid: string }; Returns: undefined }
       initialize_crm_workspace_data: {
         Args: { _name: string; _owner_id: string; _workspace_id: string }

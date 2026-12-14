@@ -1,3 +1,4 @@
+import { planLimitMessage } from "@/lib/plans";
 import { z } from "zod";
 
 const BUSINESS_MESSAGES = new Set([
@@ -27,6 +28,8 @@ const COMMERCIAL_PERMISSION_MESSAGES = new Set([
 export function classifyOperationApiError(error: unknown): { status: number; message: string } {
   if (error instanceof z.ZodError || error instanceof SyntaxError) return { status: 400, message: "Dados inválidos" };
   const message = error instanceof Error ? error.message : "";
+  const planMessage = planLimitMessage(message);
+  if (planMessage) return { status: 403, message: planMessage };
   if (message === "Registro não encontrado.") return { status: 404, message };
   const code = typeof error === "object" && error !== null && "code" in error ? String(error.code) : "";
   if (code === "23505") return { status: 409, message: "Este registro já existe." };

@@ -1,3 +1,4 @@
+import { planLimitMessage } from "@/lib/plans";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
@@ -82,7 +83,7 @@ export const createLeadFn = createServerFn({ method: "POST" })
       .insert({ ...toLeadInsert(ownerId, data), workspace_id: data.workspaceId })
       .select("*")
       .single();
-    if (error) throw new Error(error.message);
+    if (error) throw new Error(planLimitMessage(error.message) ?? error.message);
     const { startPendingDeliveries } = await import("@/lib/webhooks.server");
     await startPendingDeliveries(data.workspaceId, created.id);
     return created as CrmLeadRow;

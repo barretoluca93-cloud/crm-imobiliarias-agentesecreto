@@ -20,9 +20,9 @@ export const Route = createFileRoute("/_authenticated/api-area")({
   head: () => ({
     meta: [
       { title: "API por Empreendimento — CRM Digikasa" },
-      { name: "description", content: "Chaves de API, documentação REST e testador ao vivo com requisições ilimitadas." },
+      { name: "description", content: "Chaves de API, documentação REST e testador ao vivo." },
       { property: "og:title", content: "API por Empreendimento — CRM Digikasa" },
-      { property: "og:description", content: "Chaves de API, documentação REST e testador ao vivo com requisições ilimitadas." },
+      { property: "og:description", content: "Chaves de API, documentação REST e testador ao vivo." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -217,11 +217,11 @@ function ApiAreaPage() {
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brand-bronze">Integrações & Automação</p>
           <h1 className="font-serif text-3xl tracking-tight text-foreground">Área de API REST</h1>
           <p className="mt-1 text-sm text-muted-foreground">
-            Requisições ilimitadas para ler, adicionar, alterar e excluir dados somente de {workspace.name}.
+            Requisições para ler, adicionar, alterar e excluir dados somente de {workspace.name}.
           </p>
         </div>
         <Badge variant="outline" className="crm-badge-ok border-0 px-3 py-1 font-mono text-xs">
-          Requisições ilimitadas · CORS liberado
+          CORS liberado
         </Badge>
       </div>
 

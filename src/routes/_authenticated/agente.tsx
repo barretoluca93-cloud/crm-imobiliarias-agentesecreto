@@ -21,7 +21,7 @@ function AgentPage() {
           <h1 className="text-3xl font-semibold">Agente (IA)</h1>
           <p className="mt-2 break-words text-sm text-muted-foreground">Assistente de vendas para {workspace.name}.</p>
         </div>
-        <Badge variant="outline" className="shrink-0">Protótipo · IA não conectada</Badge>
+        <Badge variant="outline" className="shrink-0">Protótipo · IA não conectada · Planos Agente e Comando</Badge>
       </header>
 
       <section aria-labelledby="agent-status" className="rounded-lg bg-accent p-6 sm:p-8">

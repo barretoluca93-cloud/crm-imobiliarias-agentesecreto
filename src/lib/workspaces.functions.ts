@@ -1,3 +1,4 @@
+import { planLimitMessage } from "@/lib/plans";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
@@ -22,7 +23,7 @@ export const createWorkspaceFn = createServerFn({ method: "POST" })
   .inputValidator((input) => z.object({ name: z.string().trim().min(2, "Informe ao menos 2 caracteres.").max(100) }).parse(input))
   .handler(async ({ data, context }) => {
     const { data: workspace, error } = await context.supabase.rpc("create_crm_workspace", { _name: data.name });
-    if (error || !workspace) throw new Error("Não foi possível criar o empreendimento.");
+    if (error || !workspace) throw new Error(planLimitMessage(error?.message) ?? "Não foi possível criar o empreendimento.");
     return workspace as CrmWorkspace;
   });
 

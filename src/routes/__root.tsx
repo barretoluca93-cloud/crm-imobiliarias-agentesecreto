@@ -84,13 +84,13 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       {
         name: "description",
         content:
-          "CRM Digikasa com contas independentes por empreendimento, gestão de leads, equipes e API REST ilimitada.",
+          "CRM Digikasa com contas independentes por empreendimento, gestão de leads, equipes e API REST.",
       },
       { property: "og:title", content: "CRM Digikasa — Gestão de Empreendimentos" },
       {
         property: "og:description",
         content:
-          "CRM Digikasa com contas independentes por empreendimento, gestão de leads, equipes e API REST ilimitada.",
+          "CRM Digikasa com contas independentes por empreendimento, gestão de leads, equipes e API REST.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
