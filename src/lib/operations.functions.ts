@@ -83,7 +83,7 @@ export const getInsightsDataFn = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) => workspaceInput.parse(input))
   .handler(async ({ data, context }) => {
-    async function all(table: "crm_activities" | "crm_proposals" | "crm_goals" | "crm_pipelines" | "crm_brokers") {
+    async function all(table: "crm_activities" | "crm_pipelines" | "crm_brokers") {
       const rows: RecordRow[] = [];
       for (let offset = 0; ; offset += 1000) {
         const result = await context.supabase.from(table).select("*").eq("workspace_id", data.workspaceId).order("id").range(offset, offset + 999);
@@ -93,8 +93,8 @@ export const getInsightsDataFn = createServerFn({ method: "GET" })
         if (page.length < 1000) return rows;
       }
     }
-    const [activities, proposals, goals, pipelines, brokers] = await Promise.all([all("crm_activities"), all("crm_proposals"), all("crm_goals"), all("crm_pipelines"), all("crm_brokers")]);
-    return { activities, proposals, goals, pipelines, brokers };
+    const [activities, pipelines, brokers] = await Promise.all([all("crm_activities"), all("crm_pipelines"), all("crm_brokers")]);
+    return { activities, pipelines, brokers };
   });
 
 export const eraseLeadDataFn = createServerFn({ method: "POST" })

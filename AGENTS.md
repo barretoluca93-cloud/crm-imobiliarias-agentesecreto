@@ -49,3 +49,5 @@ use the editor.
 
 - Single-choice column values and options are validated by database triggers so API and direct writes obey the same rules; do not remove an option still used by a lead.
 - Public API keys act only while their creator is still a workspace owner, because API writes use elevated access that skips owner-only database guards.
+
+- Commercial reports and their CSV export cover leads, response time, visits and closings only; keep legacy proposals/goals available through the API and privacy export without loading them in insights, since their standalone screens were removed.

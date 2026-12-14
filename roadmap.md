@@ -52,3 +52,8 @@
 - [ ] Criar e editar opções próprias por coluna, com escolha única na tabela e no formulário.
 - [ ] Validar seleções em gravações do app e API, preservando dados anteriores.
 - [ ] Conferir criação, preenchimento, persistência e edição de opções no navegador.
+
+## Correção de Relatórios após remoções
+- [x] Confirmar as referências a Metas e Propostas no relatório atual.
+- [x] Retirar cartões, coluna, seção e descrição dessas áreas; deixar de carregá-las nos indicadores sem alterar dados ou API.
+- [x] Verificar relatório, filtro de período, exportação CSV, recarregamento e Privacidade no navegador; 53 testes aprovados e compilação sem erros.
