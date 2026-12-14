@@ -6,6 +6,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import type { Database } from "@/integrations/supabase/types";
 import { brokerInputSchema, type BrokerInput } from "@/lib/broker";
 import { getWorkspaceAccess, WORKSPACE_MEMBER_ROLES } from "@/lib/workspace-access";
+import { readAllPages } from "@/lib/paginated-reads.server";
 
 const workspaceId = z.string().uuid();
 const memberRoleSchema = z.enum(WORKSPACE_MEMBER_ROLES);
@@ -72,13 +73,11 @@ export const getWorkspaceUsersFn = createServerFn({ method: "GET" })
     const access = getWorkspaceAccess(role);
     if (!access.isOwner) return { access, users: [] };
 
-    const [membersResult, brokersResult] = await Promise.all([
-      supabase.from("crm_workspace_members").select("*").eq("workspace_id", data.workspaceId).order("invited_at", { ascending: false }).limit(200),
-      supabase.from("crm_brokers").select("*").eq("workspace_id", data.workspaceId).order("created_at").limit(1000),
-    ]);
-    if (membersResult.error || brokersResult.error) throw new Error("Não foi possível carregar os usuários.");
-    const brokers = brokersResult.data ?? [];
-    const users = (membersResult.data ?? []).map((user) => ({ ...user, broker: brokers.find((broker) => broker.email.toLowerCase() === user.email.toLowerCase()) ?? null }));
+    const [members, brokers] = await Promise.all([
+      readAllPages((from, to) => supabase.from("crm_workspace_members").select("*").eq("workspace_id", data.workspaceId).order("invited_at", { ascending: false }).order("id").range(from, to)),
+      readAllPages((from, to) => supabase.from("crm_brokers").select("*").eq("workspace_id", data.workspaceId).order("created_at").order("id").range(from, to)),
+    ]).catch(() => { throw new Error("Não foi possível carregar os usuários."); });
+    const users = members.map((user) => ({ ...user, broker: brokers.find((broker) => broker.email.toLowerCase() === user.email.toLowerCase()) ?? null }));
     return { access, users };
   });
 

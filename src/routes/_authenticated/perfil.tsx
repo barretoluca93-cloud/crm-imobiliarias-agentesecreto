@@ -1,3 +1,4 @@
+import { resizeImageFile } from "@/lib/image-upload";
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -41,22 +42,7 @@ function ProfilePage() {
     const file = event.target.files?.[0];
     event.target.value = "";
     if (!file) return;
-    if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) { toast.error("Use uma imagem PNG, JPG ou WEBP."); return; }
-    const reader = new FileReader();
-    reader.onload = () => {
-      const img = new Image();
-      img.onload = () => {
-        const size = 256;
-        const side = Math.min(img.width, img.height);
-        const canvas = document.createElement("canvas");
-        canvas.width = size; canvas.height = size;
-        canvas.getContext("2d")?.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, size, size);
-        setAvatar(canvas.toDataURL("image/jpeg", 0.85));
-      };
-      img.onerror = () => toast.error("Não foi possível ler a imagem.");
-      img.src = String(reader.result);
-    };
-    reader.readAsDataURL(file);
+    resizeImageFile(file, { mode: "square", size: 256, type: "image/jpeg", quality: 0.85 }).then(setAvatar, (error: Error) => toast.error(error.message));
   }
 
   async function handleSubmit(event: FormEvent) {

@@ -44,20 +44,19 @@ export const getWorkspaceDataFn = createServerFn({ method: "GET" })
 
     const [roleRes, listsRes, ctxRes, colsRes, properties, brokers, pipelinesRes] = await Promise.all([
       supabase.rpc("crm_workspace_role", { _workspace_id: workspaceId }),
-      supabase.from("crm_list_options").select("id, category, label, sort_order").eq("workspace_id", workspaceId).order("sort_order", { ascending: true }).limit(500),
-      supabase.from("crm_context_items").select("id, field_key, label, value, sort_order, updated_at").eq("workspace_id", workspaceId).order("sort_order", { ascending: true }).limit(100),
-      supabase.from("crm_lead_columns").select("id, column_key, label, data_type, selection_options, sort_order").eq("workspace_id", workspaceId).order("sort_order", { ascending: true }).order("created_at", { ascending: true }).limit(100),
+      readAllPages((from, to) => supabase.from("crm_list_options").select("id, category, label, sort_order").eq("workspace_id", workspaceId).order("sort_order", { ascending: true }).order("id").range(from, to)),
+      readAllPages((from, to) => supabase.from("crm_context_items").select("id, field_key, label, value, sort_order, updated_at").eq("workspace_id", workspaceId).order("sort_order", { ascending: true }).order("id").range(from, to)),
+      readAllPages((from, to) => supabase.from("crm_lead_columns").select("id, column_key, label, data_type, selection_options, sort_order").eq("workspace_id", workspaceId).order("sort_order", { ascending: true }).order("created_at", { ascending: true }).order("id").range(from, to)),
       readAllPages((from, to) => supabase.from("crm_properties").select("id,code,title").eq("workspace_id", workspaceId).order("title").order("id").range(from, to)),
       readAllPages((from, to) => supabase.from("crm_brokers").select("id,name").eq("workspace_id", workspaceId).order("name").order("id").range(from, to)),
-      supabase.from("crm_pipelines").select("id,name,stages,lost_stage,won_stage").eq("workspace_id", workspaceId).order("name").limit(100),
+      readAllPages((from, to) => supabase.from("crm_pipelines").select("id,name,stages,lost_stage,won_stage").eq("workspace_id", workspaceId).order("name").order("id").range(from, to)),
     ]);
 
     if (roleRes.error || !roleRes.data) throw new Error("Você não tem acesso a este empreendimento.");
-    if (listsRes.error || ctxRes.error || colsRes.error || pipelinesRes.error) throw new Error("Não foi possível carregar as configurações.");
-    const access = getWorkspaceAccess(roleRes.data);
-    const listOptions = listsRes.data ?? [];
-    const contextItems = ctxRes.data ?? [];
-    const leadColumns = (colsRes.data ?? []) as CrmLeadColumn[];
+        const access = getWorkspaceAccess(roleRes.data);
+    const listOptions = listsRes;
+    const contextItems = ctxRes;
+    const leadColumns = colsRes as CrmLeadColumn[];
 
     const leads: CrmLeadRow[] = [];
     for (let offset = 0; ; offset += 1000) {
@@ -68,7 +67,7 @@ export const getWorkspaceDataFn = createServerFn({ method: "GET" })
       if (page.length < 1000) break;
     }
 
-    return { access, leads, listOptions, contextItems, leadColumns, relations: { properties, brokers, pipelines: pipelinesRes.data ?? [] } };
+    return { access, leads, listOptions, contextItems, leadColumns, relations: { properties, brokers, pipelines: pipelinesRes } };
   });
 
 export const createLeadFn = createServerFn({ method: "POST" })
@@ -240,14 +239,14 @@ export const listApiKeysFn = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) => workspaceInputSchema.parse(input))
   .handler(async ({ data, context }) => {
-    const { data: keys, error } = await context.supabase
+    const keys = await readAllPages((from, to) => context.supabase
       .from("crm_api_keys")
       .select("id, name, key_prefix, is_active, request_count, last_used_at, created_at")
       .eq("workspace_id", data.workspaceId)
       .order("created_at", { ascending: false })
-      .limit(100);
-    if (error) throw new Error(error.message);
-    return keys ?? [];
+      .order("id")
+      .range(from, to));
+    return keys;
   });
 
 export const createApiKeyFn = createServerFn({ method: "POST" })

@@ -1,3 +1,4 @@
+import { resizeImageFile } from "@/lib/image-upload";
 import { useEffect, useState, type ChangeEvent, type CSSProperties, type FormEvent } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useQueryClient } from "@tanstack/react-query";
@@ -32,24 +33,10 @@ export function BrandingOnboarding({ workspace, embedded = false, readOnly = fal
     const file = event.target.files?.[0];
     event.target.value = "";
     if (!file) return;
-    if (!["image/png", "image/jpeg", "image/webp"].includes(file.type)) { toast.error("Use uma imagem PNG, JPG ou WEBP."); return; }
-    const reader = new FileReader();
-    reader.onload = () => {
-      const img = new Image();
-      img.onload = () => {
-        const scale = Math.min(1, 256 / Math.max(img.width, img.height));
-        const canvas = document.createElement("canvas");
-        canvas.width = Math.round(img.width * scale);
-        canvas.height = Math.round(img.height * scale);
-        canvas.getContext("2d")?.drawImage(img, 0, 0, canvas.width, canvas.height);
-        const url = canvas.toDataURL("image/png");
-        if (url.length > LOGO_MAX_LENGTH) { toast.error("Logo muito grande. Tente uma imagem menor."); return; }
-        setLogo(url);
-      };
-      img.onerror = () => toast.error("Não foi possível ler a imagem.");
-      img.src = String(reader.result);
-    };
-    reader.readAsDataURL(file);
+    resizeImageFile(file, { mode: "contain", max: 256, type: "image/png" }).then((url) => {
+      if (url.length > LOGO_MAX_LENGTH) { toast.error("Logo muito grande. Tente uma imagem menor."); return; }
+      setLogo(url);
+    }, (error: Error) => toast.error(error.message));
   }
 
   async function handleSubmit(event: FormEvent) {

@@ -2,9 +2,9 @@ import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, Outlet, redirect, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { BarChart3, BookOpen, Bot, Crown, Building2, CalendarDays, GitBranch, KeyRound, LayoutDashboard, LogOut, Menu, UserCircle, History, Plus, ShieldCheck, Trash2, UserCog, Users, Workflow } from "lucide-react";
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
+import { useWorkspaceBranding } from "@/hooks/use-workspace-branding";
 import { BrandingOnboarding } from "@/components/BrandingOnboarding";
-import { brandCssVars, fontStack, loadBrandFont } from "@/lib/branding";
 import { toast } from "sonner";
 import { WorkspaceProvider, useWorkspace } from "@/components/WorkspaceProvider";
 import { EmptyWorkspaceScreen } from "@/components/EmptyWorkspaceScreen";
@@ -126,44 +126,7 @@ function AuthenticatedLayoutContent() {
     } finally { setRemoving(false); }
   }
 
-  useEffect(() => {
-    const vars = brandCssVars(workspace.brand_primary, workspace.brand_accent);
-    const root = document.documentElement;
-    for (const [key, value] of Object.entries(vars)) root.style.setProperty(key, value);
-    return () => { for (const key of Object.keys(vars)) root.style.removeProperty(key); };
-  }, [workspace.brand_primary, workspace.brand_accent]);
-
-  useEffect(() => {
-    const stack = fontStack(workspace.brand_font);
-    if (!stack) return;
-    loadBrandFont(workspace.brand_font);
-    const root = document.documentElement;
-    root.style.setProperty("--font-sans", stack);
-    root.style.setProperty("--font-serif", stack);
-    document.body.style.fontFamily = stack;
-    return () => { root.style.removeProperty("--font-sans"); root.style.removeProperty("--font-serif"); document.body.style.fontFamily = ""; };
-  }, [workspace.brand_font]);
-
-  useEffect(() => {
-    const name = workspace.company_name?.trim();
-    if (!name) return;
-    const apply = () => {
-      if (document.title.includes("CRM Digikasa")) document.title = document.title.replaceAll("CRM Digikasa", name);
-    };
-    apply();
-    const observer = new MutationObserver(apply);
-    observer.observe(document.head, { subtree: true, childList: true, characterData: true });
-    return () => { observer.disconnect(); document.title = document.title.replaceAll(name, "CRM Digikasa"); };
-  }, [workspace.company_name]);
-
-  useEffect(() => {
-    if (!workspace.brand_logo) return;
-    const links = Array.from(document.querySelectorAll<HTMLLinkElement>('link[rel~="icon"]'));
-    const previous = links.map((link) => link.href);
-    const added = links.length ? null : document.head.appendChild(Object.assign(document.createElement("link"), { rel: "icon" }));
-    for (const link of added ? [added] : links) link.href = workspace.brand_logo;
-    return () => { if (added) added.remove(); links.forEach((link, i) => { link.href = previous[i] ?? link.href; }); };
-  }, [workspace.brand_logo]);
+  useWorkspaceBranding(workspace);
 
   const navContent = (
     <div className="flex h-full flex-col bg-sidebar text-sidebar-foreground">

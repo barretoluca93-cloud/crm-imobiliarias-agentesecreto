@@ -4,9 +4,9 @@ import { classifyOperationApiError } from "@/lib/api-errors";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 const scope = z.object({ workspaceId: z.string().uuid(), propertyId: z.string().uuid() });
 export const getPropertyFilesFn = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]).inputValidator((input) => scope.parse(input)).handler(async ({ data, context }) => {
-  const { data: rows, error } = await context.supabase.from("crm_property_files").select("*").eq("workspace_id", data.workspaceId).eq("property_id", data.propertyId).order("created_at").limit(100);
-  if (error) throw new Error(error.message);
-  if (!rows?.length) return [];
+  const { readAllPages } = await import("@/lib/paginated-reads.server");
+  const rows = await readAllPages((from, to) => context.supabase.from("crm_property_files").select("*").eq("workspace_id", data.workspaceId).eq("property_id", data.propertyId).order("created_at").order("id").range(from, to));
+  if (!rows.length) return [];
   return rows;
 });
 export const registerPropertyFileFn = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((input) => scope.extend({ name: z.string().min(1).max(200), path: z.string().max(500), mime: z.enum(["image/jpeg", "image/png", "image/webp", "video/mp4", "application/pdf"]), size: z.number().int().positive().max(50 * 1024 * 1024) }).parse(input)).handler(async ({ data, context }) => {
