@@ -30,6 +30,8 @@ export const Route = createFileRoute("/api/public/mercadopago-webhook")({
         try {
           if (type === "subscription_preapproval" || type === "preapproval") {
             if (!/^[A-Za-z0-9]{1,64}$/.test(id)) return new Response("ok");
+            // Without a configured signing secret, notices are ignored and the hourly recovery picks up changes.
+            if (!process.env["MERCADOPAGO_WEBHOOK_SECRET"]) return new Response("ok");
             if (!(await validSignature(request, id))) return new Response("unauthorized", { status: 401 });
             // Only look up subscriptions this app created, so callers cannot make it query arbitrary records.
             const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
