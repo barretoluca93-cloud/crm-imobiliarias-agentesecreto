@@ -14,7 +14,7 @@ export const Route = createFileRoute("/api/public/v1/listas")({
         const auth = await authenticateApiRequest(request);
         if (!auth.ok) return auth.response;
 
-        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+        const supabaseAdmin = auth.db;
         const url = new URL(request.url);
         const category = url.searchParams.get("category")?.trim();
 
@@ -53,7 +53,7 @@ export const Route = createFileRoute("/api/public/v1/listas")({
           return apiJson({ error: "Dados inválidos", details: parsed.error.flatten() }, 400);
         }
 
-        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+        const supabaseAdmin = auth.db;
         const { data: created, error } = await supabaseAdmin
           .from("crm_list_options")
           .insert({

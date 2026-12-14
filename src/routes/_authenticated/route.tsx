@@ -1,7 +1,7 @@
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, Outlet, redirect, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { BarChart3, BookOpen, Bot, Crown, Building2, CalendarDays, GitBranch, KeyRound, LayoutDashboard, LogOut, Menu, UserCircle, Plus, ShieldCheck, Trash2, UserCog, Users, Workflow } from "lucide-react";
+import { BarChart3, BookOpen, Bot, Crown, Building2, CalendarDays, GitBranch, KeyRound, LayoutDashboard, LogOut, Menu, UserCircle, History, Plus, ShieldCheck, Trash2, UserCog, Users, Workflow } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { BrandingOnboarding } from "@/components/BrandingOnboarding";
 import { brandCssVars, fontStack, loadBrandFont } from "@/lib/branding";
@@ -46,6 +46,7 @@ const NAV_ITEMS = [
   { to: "/usuarios" as const, label: "Corretores\n", icon: UserCog, ownerOnly: true },
   { to: "/api-area" as const, label: "Área de API", icon: KeyRound, ownerOnly: true },
   { to: "/integracoes" as const, label: "Integrações", icon: Workflow, ownerOnly: true },
+  { to: "/historico" as const, label: "Histórico", icon: History, ownerOnly: true },
   { to: "/privacidade" as const, label: "Privacidade & LGPD", icon: ShieldCheck, ownerOnly: true },
 ];
 

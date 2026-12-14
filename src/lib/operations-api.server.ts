@@ -9,7 +9,7 @@ export async function operationApi(request: Request, resourceName: string, id?: 
   const resourceResult = resourceSchema.safeParse(resourceName); if (!resourceResult.success) return apiJson({ error: "Recurso não encontrado" }, 404);
   const resource = resourceResult.data;
   if (id && !z.string().uuid().safeParse(id).success) return apiJson({ error: "Use o UUID do registro" }, 400);
-  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const supabaseAdmin = auth.db;
   try {
     if (request.method === 'GET') {
       if (id) {

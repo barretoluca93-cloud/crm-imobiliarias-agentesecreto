@@ -1,0 +1,1 @@
+- Use the key-tagged `auth.db` client for writes so the audit trigger records the API key as the source.

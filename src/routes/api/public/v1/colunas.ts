@@ -13,7 +13,7 @@ export const Route = createFileRoute("/api/public/v1/colunas")({
         const auth = await authenticateApiRequest(request);
         if (!auth.ok) return auth.response;
 
-        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+        const supabaseAdmin = auth.db;
         const { data, error } = await supabaseAdmin
           .from("crm_lead_columns")
           .select("id, column_key, label, data_type, selection_options, sort_order, created_at")
@@ -40,7 +40,7 @@ export const Route = createFileRoute("/api/public/v1/colunas")({
           return apiJson({ error: "Dados inválidos", details: parsed.error.flatten() }, 400);
         }
 
-        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+        const supabaseAdmin = auth.db;
         const { data: existing } = await supabaseAdmin
           .from("crm_lead_columns")
           .select("sort_order")
@@ -80,7 +80,7 @@ export const Route = createFileRoute("/api/public/v1/colunas")({
           return apiJson({ error: "Informe ?id=... ou ?column_key=..." }, 400);
         }
 
-        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+        const supabaseAdmin = auth.db;
         let query = supabaseAdmin.from("crm_lead_columns").delete().eq("workspace_id", auth.workspaceId);
         if (id) {
           if (!isUuid(id)) return apiJson({ error: "ID inválido" }, 400);

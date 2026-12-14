@@ -18,6 +18,7 @@ import { Route as AuthenticatedApiAreaRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedContextoRouteImport } from './routes/_authenticated/contexto'
 import { Route as AuthenticatedCrmRouteImport } from './routes/_authenticated/crm'
 import { Route as AuthenticatedFunisRouteImport } from './routes/_authenticated/funis'
+import { Route as AuthenticatedHistoricoRouteImport } from './routes/_authenticated/historico'
 import { Route as AuthenticatedIntegracoesRouteImport } from './routes/_authenticated/integracoes'
 import { Route as AuthenticatedLeadsRouteImport } from './routes/_authenticated/leads'
 import { Route as AuthenticatedListasRouteImport } from './routes/_authenticated/listas'
@@ -83,6 +84,11 @@ const AuthenticatedCrmRoute = AuthenticatedCrmRouteImport.update({
 const AuthenticatedFunisRoute = AuthenticatedFunisRouteImport.update({
   id: '/funis',
   path: '/funis',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedHistoricoRoute = AuthenticatedHistoricoRouteImport.update({
+  id: '/historico',
+  path: '/historico',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedIntegracoesRoute =
@@ -209,6 +215,7 @@ export interface FileRoutesByFullPath {
   '/contexto': typeof AuthenticatedContextoRoute
   '/crm': typeof AuthenticatedCrmRoute
   '/funis': typeof AuthenticatedFunisRoute
+  '/historico': typeof AuthenticatedHistoricoRoute
   '/integracoes': typeof AuthenticatedIntegracoesRoute
   '/leads': typeof AuthenticatedLeadsRoute
   '/listas': typeof AuthenticatedListasRoute
@@ -241,6 +248,7 @@ export interface FileRoutesByTo {
   '/contexto': typeof AuthenticatedContextoRoute
   '/crm': typeof AuthenticatedCrmRoute
   '/funis': typeof AuthenticatedFunisRoute
+  '/historico': typeof AuthenticatedHistoricoRoute
   '/integracoes': typeof AuthenticatedIntegracoesRoute
   '/leads': typeof AuthenticatedLeadsRoute
   '/listas': typeof AuthenticatedListasRoute
@@ -275,6 +283,7 @@ export interface FileRoutesById {
   '/_authenticated/contexto': typeof AuthenticatedContextoRoute
   '/_authenticated/crm': typeof AuthenticatedCrmRoute
   '/_authenticated/funis': typeof AuthenticatedFunisRoute
+  '/_authenticated/historico': typeof AuthenticatedHistoricoRoute
   '/_authenticated/integracoes': typeof AuthenticatedIntegracoesRoute
   '/_authenticated/leads': typeof AuthenticatedLeadsRoute
   '/_authenticated/listas': typeof AuthenticatedListasRoute
@@ -309,6 +318,7 @@ export interface FileRouteTypes {
     | '/contexto'
     | '/crm'
     | '/funis'
+    | '/historico'
     | '/integracoes'
     | '/leads'
     | '/listas'
@@ -341,6 +351,7 @@ export interface FileRouteTypes {
     | '/contexto'
     | '/crm'
     | '/funis'
+    | '/historico'
     | '/integracoes'
     | '/leads'
     | '/listas'
@@ -374,6 +385,7 @@ export interface FileRouteTypes {
     | '/_authenticated/contexto'
     | '/_authenticated/crm'
     | '/_authenticated/funis'
+    | '/_authenticated/historico'
     | '/_authenticated/integracoes'
     | '/_authenticated/leads'
     | '/_authenticated/listas'
@@ -478,6 +490,13 @@ declare module '@tanstack/react-router' {
       path: '/funis'
       fullPath: '/funis'
       preLoaderRoute: typeof AuthenticatedFunisRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/historico': {
+      id: '/_authenticated/historico'
+      path: '/historico'
+      fullPath: '/historico'
+      preLoaderRoute: typeof AuthenticatedHistoricoRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/integracoes': {
@@ -644,6 +663,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedContextoRoute: typeof AuthenticatedContextoRoute
   AuthenticatedCrmRoute: typeof AuthenticatedCrmRoute
   AuthenticatedFunisRoute: typeof AuthenticatedFunisRoute
+  AuthenticatedHistoricoRoute: typeof AuthenticatedHistoricoRoute
   AuthenticatedIntegracoesRoute: typeof AuthenticatedIntegracoesRoute
   AuthenticatedLeadsRoute: typeof AuthenticatedLeadsRoute
   AuthenticatedListasRoute: typeof AuthenticatedListasRoute
@@ -661,6 +681,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedContextoRoute: AuthenticatedContextoRoute,
   AuthenticatedCrmRoute: AuthenticatedCrmRoute,
   AuthenticatedFunisRoute: AuthenticatedFunisRoute,
+  AuthenticatedHistoricoRoute: AuthenticatedHistoricoRoute,
   AuthenticatedIntegracoesRoute: AuthenticatedIntegracoesRoute,
   AuthenticatedLeadsRoute: AuthenticatedLeadsRoute,
   AuthenticatedListasRoute: AuthenticatedListasRoute,

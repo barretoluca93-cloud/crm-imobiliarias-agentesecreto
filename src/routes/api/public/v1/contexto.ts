@@ -10,7 +10,7 @@ export const Route = createFileRoute("/api/public/v1/contexto")({
         if (!auth.ok) return auth.response;
         const key = new URL(request.url).searchParams.get("field_key");
         if (!key || !/^[a-z0-9_]{1,80}$/i.test(key)) return apiJson({ error: "Informe ?field_key=chave_do_campo" }, 400);
-        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+        const supabaseAdmin = auth.db;
         const { data, error } = await supabaseAdmin.from("crm_context_items").delete()
           .eq("workspace_id", auth.workspaceId).eq("field_key", key).select("id").maybeSingle();
         if (error) return apiJson({ error: "Não foi possível excluir o campo" }, 400);
@@ -26,7 +26,7 @@ export const Route = createFileRoute("/api/public/v1/contexto")({
         const auth = await authenticateApiRequest(request);
         if (!auth.ok) return auth.response;
 
-        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+        const supabaseAdmin = auth.db;
         const { data, error } = await supabaseAdmin
           .from("crm_context_items")
           .select("id, field_key, label, value, sort_order, updated_at")
@@ -52,7 +52,7 @@ export const Route = createFileRoute("/api/public/v1/contexto")({
           return apiJson({ error: "Dados inválidos", details: parsed.error.flatten() }, 400);
         }
 
-        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+        const supabaseAdmin = auth.db;
         const { data: saved, error } = await supabaseAdmin
           .from("crm_context_items")
           .upsert(

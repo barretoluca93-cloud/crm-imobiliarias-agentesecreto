@@ -13,7 +13,7 @@ export const Route = createFileRoute("/api/public/v1/painel")({
         const auth = await authenticateApiRequest(request);
         if (!auth.ok) return auth.response;
 
-        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+        const supabaseAdmin = auth.db;
 
         const { data: stages } = await supabaseAdmin
             .from("crm_list_options")

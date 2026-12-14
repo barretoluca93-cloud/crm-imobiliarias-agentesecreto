@@ -39,7 +39,7 @@ async function handleUpdate(request: Request, idOrCode: string) {
     return apiJson({ data: enrichLead(existing as CrmLeadRow) });
   }
 
-  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const supabaseAdmin = auth.db;
   const { data: updated, error } = await supabaseAdmin
     .from("crm_leads")
     .update(updatePayload)
@@ -81,7 +81,7 @@ export const Route = createFileRoute("/api/public/v1/leads/$id")({
         if (findErr) return apiJson({ error: findErr.message }, 500);
         if (!existing) return apiJson({ error: "Lead não encontrado" }, 404);
 
-        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+        const supabaseAdmin = auth.db;
         const { error } = await supabaseAdmin
           .from("crm_leads")
           .delete()

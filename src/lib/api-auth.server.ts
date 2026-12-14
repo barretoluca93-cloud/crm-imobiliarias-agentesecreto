@@ -1,4 +1,24 @@
+import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
+import type { Database } from "@/integrations/supabase/types";
+
+/** Service client tagged with the API key so the audit trigger records API changes and which key made them. */
+function apiDbClient(keyId: string): SupabaseClient<Database> {
+  const key = process.env["SUPABASE_SERVICE_ROLE_KEY"]!;
+  const opaque = key.startsWith("sb_secret_") || key.startsWith("sb_publishable_");
+  return createClient<Database>(process.env["SUPABASE_URL"]!, key, {
+    auth: { persistSession: false, autoRefreshToken: false },
+    global: {
+      headers: { "x-crm-api-key": keyId },
+      fetch: (input, init) => {
+        const headers = new Headers(init?.headers);
+        if (opaque && headers.get("Authorization") === `Bearer ${key}`) headers.delete("Authorization");
+        headers.set("apikey", key);
+        return fetch(input, { ...init, headers });
+      },
+    },
+  });
+}
 
 export const API_CORS_HEADERS: Record<string, string> = {
   "Access-Control-Allow-Origin": "*",
@@ -51,7 +71,7 @@ export function extractApiKey(request: Request): string | null {
 
 export async function authenticateApiRequest(
   request: Request,
-): Promise<{ ok: true; ownerId: string; workspaceId: string; keyId: string } | { ok: false; response: Response }> {
+): Promise<{ ok: true; ownerId: string; workspaceId: string; keyId: string; db: SupabaseClient<Database> } | { ok: false; response: Response }> {
   const rawKey = extractApiKey(request);
   if (!rawKey) {
     return {
@@ -90,7 +110,7 @@ export async function authenticateApiRequest(
 
   await supabaseAdmin.rpc("record_crm_api_request", { key_id: keyRow.id });
 
-  return { ok: true, ownerId: keyRow.owner_id, workspaceId: keyRow.workspace_id, keyId: keyRow.id };
+  return { ok: true, ownerId: keyRow.owner_id, workspaceId: keyRow.workspace_id, keyId: keyRow.id, db: apiDbClient(keyRow.id) };
 }
 
 export function isUuid(value: string): boolean {

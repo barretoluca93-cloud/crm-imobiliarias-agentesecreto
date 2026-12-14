@@ -16,7 +16,7 @@ export const Route = createFileRoute("/api/public/v1/leads")({
         const auth = await authenticateApiRequest(request);
         if (!auth.ok) return auth.response;
 
-        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+        const supabaseAdmin = auth.db;
         const url = new URL(request.url);
         const etapa = url.searchParams.get("etapa")?.trim();
         const temperatura = url.searchParams.get("temperatura")?.trim();
@@ -85,7 +85,7 @@ export const Route = createFileRoute("/api/public/v1/leads")({
           return apiJson({ error: "Dados inválidos", details: parsed.error.flatten() }, 400);
         }
 
-        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+        const supabaseAdmin = auth.db;
         const list = isBatch ? (parsed.data as Array<z.infer<typeof leadInputSchema>>) : [parsed.data as z.infer<typeof leadInputSchema>];
 
         const createdRows: CrmLeadRow[] = [];

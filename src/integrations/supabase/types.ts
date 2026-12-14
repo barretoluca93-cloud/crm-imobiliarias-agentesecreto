@@ -162,37 +162,49 @@ export type Database = {
       }
       crm_audit_events: {
         Row: {
+          actor_label: string | null
           actor_user_id: string | null
           after_data: Json | null
+          api_key_id: string | null
+          api_key_name: string | null
           before_data: Json | null
           created_at: string
           entity: string
           id: string
           operation: string
           record_id: string
+          source: string
           workspace_id: string
         }
         ComputedFields: never
         Insert: {
+          actor_label?: string | null
           actor_user_id?: string | null
           after_data?: Json | null
+          api_key_id?: string | null
+          api_key_name?: string | null
           before_data?: Json | null
           created_at?: string
           entity: string
           id?: string
           operation: string
           record_id: string
+          source?: string
           workspace_id: string
         }
         Update: {
+          actor_label?: string | null
           actor_user_id?: string | null
           after_data?: Json | null
+          api_key_id?: string | null
+          api_key_name?: string | null
           before_data?: Json | null
           created_at?: string
           entity?: string
           id?: string
           operation?: string
           record_id?: string
+          source?: string
           workspace_id?: string
         }
         Relationships: [
