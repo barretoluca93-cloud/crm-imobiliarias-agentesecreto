@@ -21,7 +21,7 @@ describe("planos", () => {
     expect(canUseAiAssistant("comando")).toBe(true);
   });
   it("traduz o erro de limite", () => {
-    expect(planLimitMessage("PLAN_LIMIT:leads:50")).toContain("até 50 leads ativos");
+    expect(planLimitMessage("PLAN_LIMIT:leads:50")).toContain("até 50 leads");
     expect(planLimitMessage("outro erro")).toBeNull();
   });
 });

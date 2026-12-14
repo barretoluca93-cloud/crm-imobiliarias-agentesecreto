@@ -23,7 +23,7 @@ export const Route = createFileRoute("/_authenticated/plano")({
 
 const USAGE: { key: PlanResource; label: string }[] = [
   { key: "workspaces", label: "Empreendimentos" },
-  { key: "leads", label: "Leads ativos" },
+  { key: "leads", label: "Leads" },
   { key: "users", label: "Usuários" },
 ];
 

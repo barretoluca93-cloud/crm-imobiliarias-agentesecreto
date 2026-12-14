@@ -21,7 +21,7 @@ export const PLANS: PlanDefinition[] = [
   {
     id: "recruta", name: "Recruta", tag: "Grátis", price: "R$ 0", summary: "Para testar e sentir o valor do CRM.",
     limits: { workspaces: 1, leads: 50, users: 2 }, reports: "none", aiAssistant: "none",
-    features: ["1 empreendimento", "Até 50 leads ativos", "2 usuários", "Funil básico de leads", "API REST limitada"],
+    features: ["1 empreendimento", "Até 50 leads", "2 usuários", "Funil básico de leads", "API REST limitada"],
   },
   {
     id: "agente", name: "Agente", tag: "Mais escolhido", price: "R$ 97/mês", summary: "Para quem já vende e precisa de equipe.",
@@ -49,7 +49,7 @@ export function canUseAiAssistant(id: string | null | undefined) {
 
 const RESOURCE_TEXT: Record<PlanResource, string> = {
   workspaces: "empreendimentos",
-  leads: "leads ativos",
+  leads: "leads",
   users: "usuários",
 };
 
