@@ -136,10 +136,33 @@ function AuthenticatedLayoutContent() {
     const stack = fontStack(workspace.brand_font);
     if (!stack) return;
     loadBrandFont(workspace.brand_font);
-    document.documentElement.style.setProperty("--font-sans", stack);
+    const root = document.documentElement;
+    root.style.setProperty("--font-sans", stack);
+    root.style.setProperty("--font-serif", stack);
     document.body.style.fontFamily = stack;
-    return () => { document.documentElement.style.removeProperty("--font-sans"); document.body.style.fontFamily = ""; };
+    return () => { root.style.removeProperty("--font-sans"); root.style.removeProperty("--font-serif"); document.body.style.fontFamily = ""; };
   }, [workspace.brand_font]);
+
+  useEffect(() => {
+    const name = workspace.company_name?.trim();
+    if (!name) return;
+    const apply = () => {
+      if (document.title.includes("CRM Digikasa")) document.title = document.title.replaceAll("CRM Digikasa", name);
+    };
+    apply();
+    const observer = new MutationObserver(apply);
+    observer.observe(document.head, { subtree: true, childList: true, characterData: true });
+    return () => { observer.disconnect(); document.title = document.title.replaceAll(name, "CRM Digikasa"); };
+  }, [workspace.company_name]);
+
+  useEffect(() => {
+    if (!workspace.brand_logo) return;
+    const links = Array.from(document.querySelectorAll<HTMLLinkElement>('link[rel~="icon"]'));
+    const previous = links.map((link) => link.href);
+    const added = links.length ? null : document.head.appendChild(Object.assign(document.createElement("link"), { rel: "icon" }));
+    for (const link of added ? [added] : links) link.href = workspace.brand_logo;
+    return () => { if (added) added.remove(); links.forEach((link, i) => { link.href = previous[i] ?? link.href; }); };
+  }, [workspace.brand_logo]);
 
   const navContent = (
     <div className="flex h-full flex-col bg-sidebar text-sidebar-foreground">
@@ -293,7 +316,7 @@ function AuthenticatedLayoutContent() {
           <DialogHeader>
             <DialogTitle>Adicionar empreendimento</DialogTitle>
             <DialogDescription>
-              Crie uma nova conta do CRM Digikasa. Leads, listas, contexto, usuários e chaves de API serão independentes dos outros empreendimentos.
+              Crie uma nova conta do {workspace.company_name || "CRM Digikasa"}. Leads, listas, contexto, usuários e chaves de API serão independentes dos outros empreendimentos.
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={(event) => void handleCreateWorkspace(event)} className="space-y-4">
