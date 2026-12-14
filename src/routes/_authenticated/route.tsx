@@ -4,7 +4,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { BarChart3, BookOpen, Bot, Crown, Building2, CalendarDays, GitBranch, KeyRound, LayoutDashboard, LogOut, Menu, Plus, ShieldCheck, Trash2, UserCog, Users, Workflow } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { BrandingOnboarding } from "@/components/BrandingOnboarding";
-import { brandCssVars } from "@/lib/branding";
+import { brandCssVars, fontStack, loadBrandFont } from "@/lib/branding";
 import { toast } from "sonner";
 import { WorkspaceProvider, useWorkspace } from "@/components/WorkspaceProvider";
 import { EmptyWorkspaceScreen } from "@/components/EmptyWorkspaceScreen";
@@ -131,10 +131,19 @@ function AuthenticatedLayoutContent() {
     return () => { for (const key of Object.keys(vars)) root.style.removeProperty(key); };
   }, [workspace.brand_primary, workspace.brand_accent]);
 
+  useEffect(() => {
+    const stack = fontStack(workspace.brand_font);
+    if (!stack) return;
+    loadBrandFont(workspace.brand_font);
+    document.documentElement.style.setProperty("--font-sans", stack);
+    document.body.style.fontFamily = stack;
+    return () => { document.documentElement.style.removeProperty("--font-sans"); document.body.style.fontFamily = ""; };
+  }, [workspace.brand_font]);
+
   const navContent = (
     <div className="flex h-full flex-col bg-sidebar text-sidebar-foreground">
       <div className="flex items-center gap-2.5 border-b border-sidebar-border px-4 py-4">
-        <img src={logoMark.url} alt="Digikasa" className="h-9 w-9 shrink-0" />
+        <img src={workspace.brand_logo || logoMark.url} alt={workspace.company_name || "Digikasa"} className="h-9 w-9 shrink-0 object-contain" />
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold">{workspace.company_name || "CRM Digikasa"}</p>
           <p className="truncate text-[11px] text-sidebar-foreground/70">{workspace.name}</p>
@@ -228,8 +237,8 @@ function AuthenticatedLayoutContent() {
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex items-center justify-between border-b border-border bg-card px-4 py-3 md:hidden">
           <div className="flex items-center gap-2">
-            <img src={logoMark.url} alt="Digikasa" className="h-6 w-6" />
-            <span className="text-sm font-semibold">CRM Digikasa</span>
+            <img src={workspace.brand_logo || logoMark.url} alt={workspace.company_name || "Digikasa"} className="h-6 w-6 object-contain" />
+            <span className="text-sm font-semibold">{workspace.company_name || "CRM Digikasa"}</span>
           </div>
           <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
             <SheetTrigger asChild>

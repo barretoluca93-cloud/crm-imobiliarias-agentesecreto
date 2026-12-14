@@ -1160,6 +1160,8 @@ export type Database = {
         Row: {
           assignment_cursor: number
           brand_accent: string | null
+          brand_font: string | null
+          brand_logo: string | null
           brand_primary: string | null
           branding_completed: boolean
           company_name: string | null
@@ -1174,6 +1176,8 @@ export type Database = {
         Insert: {
           assignment_cursor?: number
           brand_accent?: string | null
+          brand_font?: string | null
+          brand_logo?: string | null
           brand_primary?: string | null
           branding_completed?: boolean
           company_name?: string | null
@@ -1187,6 +1191,8 @@ export type Database = {
         Update: {
           assignment_cursor?: number
           brand_accent?: string | null
+          brand_font?: string | null
+          brand_logo?: string | null
           brand_primary?: string | null
           branding_completed?: boolean
           company_name?: string | null
@@ -1217,6 +1223,8 @@ export type Database = {
         Returns: {
           assignment_cursor: number
           brand_accent: string | null
+          brand_font: string | null
+          brand_logo: string | null
           brand_primary: string | null
           branding_completed: boolean
           company_name: string | null

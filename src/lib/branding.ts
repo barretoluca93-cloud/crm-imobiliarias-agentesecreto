@@ -27,3 +27,25 @@ export function brandCssVars(primary: string | null, accent: string | null): Rec
     "--chart-2": second,
   };
 }
+
+export const BRAND_FONTS = ["Montserrat", "Inter", "Poppins", "Roboto", "Lato", "Open Sans", "Nunito", "Playfair Display", "Merriweather", "Raleway"] as const;
+export type BrandFont = (typeof BRAND_FONTS)[number];
+export const LOGO_DATA_URL = /^data:image\/(png|jpeg|webp);base64,/;
+export const LOGO_MAX_LENGTH = 400_000;
+
+export function fontStack(font: string | null | undefined): string | null {
+  if (!font || !(BRAND_FONTS as readonly string[]).includes(font)) return null;
+  return `"${font}", ui-sans-serif, system-ui, sans-serif`;
+}
+
+/** Loads a whitelisted Google font once in the browser. */
+export function loadBrandFont(font: string | null | undefined) {
+  if (typeof document === "undefined" || !fontStack(font)) return;
+  const id = `brand-font-${font!.replace(/\s/g, "-")}`;
+  if (document.getElementById(id)) return;
+  const link = document.createElement("link");
+  link.id = id;
+  link.rel = "stylesheet";
+  link.href = `https://fonts.googleapis.com/css2?family=${encodeURIComponent(font!)}:wght@400;500;600;700&display=swap`;
+  document.head.appendChild(link);
+}

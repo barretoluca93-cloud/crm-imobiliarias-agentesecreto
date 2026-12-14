@@ -1,0 +1,3 @@
+ALTER TABLE public.crm_workspaces ADD COLUMN brand_logo text, ADD COLUMN brand_font text;
+ALTER TABLE public.crm_workspaces ADD CONSTRAINT crm_workspaces_brand_logo_check CHECK (brand_logo IS NULL OR (brand_logo ~ '^data:image/(png|jpeg|webp);base64,' AND length(brand_logo) <= 400000));
+ALTER TABLE public.crm_workspaces ADD CONSTRAINT crm_workspaces_brand_font_check CHECK (brand_font IS NULL OR brand_font IN ('Montserrat','Inter','Poppins','Roboto','Lato','Open Sans','Nunito','Playfair Display','Merriweather','Raleway'));
