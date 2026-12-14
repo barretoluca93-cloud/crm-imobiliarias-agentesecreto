@@ -63,3 +63,4 @@ use the editor.
 - Billing recovery runs as an hourly App Workflow, not a cron route or browser timer; webhook and return confirmation share the same verification helper, with guarded writes so repeat notifications cannot reauthorize a cancelled subscription.
 - Branding (company name, hex colors, small data-URL logo, whitelisted Google font) lives on crm_workspaces with DB checks; owners see onboarding until branding_completed, colors go on the document root via brandCssVars so portals match.
 - Plan usage counts all stored leads and members by email; owner-only. Webhook needs valid x-signature and syncs only stored preapprovals.
+- Profiles live in own-row-only crm_profiles; /perfil embeds BrandingOnboarding read-only for non-owners.

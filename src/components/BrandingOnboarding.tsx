@@ -16,7 +16,7 @@ const SUGGESTIONS = [
   { primary: "#111827", accent: "#d4af37" },
 ];
 
-export function BrandingOnboarding({ workspace }: { workspace: CrmWorkspace }) {
+export function BrandingOnboarding({ workspace, embedded = false, readOnly = false }: { workspace: CrmWorkspace; embedded?: boolean; readOnly?: boolean }) {
   const queryClient = useQueryClient();
   const save = useServerFn(saveWorkspaceBrandingFn);
   const [companyName, setCompanyName] = useState(workspace.company_name ?? "");
@@ -60,21 +60,22 @@ export function BrandingOnboarding({ workspace }: { workspace: CrmWorkspace }) {
       const updated = await save({ data: { workspaceId: workspace.id, companyName: companyName.trim(), primary, accent, logo, font } });
       queryClient.setQueryData<CrmWorkspace[]>(["crm", "workspaces"], (current) => (current ?? []).map((item) => (item.id === updated.id ? updated : item)));
       await queryClient.invalidateQueries({ queryKey: ["crm", "workspaces"] });
-      toast.success("CRM personalizado com a identidade da sua empresa.");
+      toast.success(embedded ? "Personalização salva." : "CRM personalizado com a identidade da sua empresa.");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Não foi possível salvar.");
     } finally { setBusy(false); }
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-muted/40 px-4 py-10">
-      <div className="grid w-full max-w-4xl gap-8 rounded-2xl border bg-card p-6 sm:p-10 lg:grid-cols-2">
+    <main className={embedded ? "" : "flex min-h-screen items-center justify-center bg-muted/40 px-4 py-10"}>
+      <div className={embedded ? "grid w-full gap-8 lg:grid-cols-2" : "grid w-full max-w-4xl gap-8 rounded-2xl border bg-card p-6 sm:p-10 lg:grid-cols-2"}>
         <form onSubmit={(e) => void handleSubmit(e)} className="min-w-0 space-y-6">
-          <div>
+          <fieldset disabled={readOnly || busy} className="min-w-0 space-y-6 disabled:opacity-90">
+          {embedded ? null : <div>
             <Palette aria-hidden="true" className="mb-4 h-7 w-7" style={{ color: primary }} />
             <h1 className="text-2xl font-semibold">Personalize seu CRM</h1>
             <p className="mt-2 text-sm text-muted-foreground">Informe o nome, o logo, a fonte e as cores da sua marca. O CRM será ajustado automaticamente.</p>
-          </div>
+          </div>}
           <div className="space-y-2">
             <Label htmlFor="company-name">Nome da empresa</Label>
             <Input id="company-name" value={companyName} onChange={(e) => setCompanyName(e.target.value)} placeholder="Ex.: Imobiliária Horizonte" maxLength={100} required />
@@ -111,9 +112,10 @@ export function BrandingOnboarding({ workspace }: { workspace: CrmWorkspace }) {
               ))}
             </div>
           </div>
-          <Button type="submit" className="w-full" disabled={busy} style={brandCssVars(primary, accent) as CSSProperties}>
-            {busy ? <Loader2 aria-hidden="true" className="mr-2 h-4 w-4 animate-spin" /> : null}Concluir e entrar no CRM
-          </Button>
+          </fieldset>
+          {readOnly ? <p className="text-sm text-muted-foreground">Somente o proprietário pode alterar a personalização do CRM.</p> : <Button type="submit" className="w-full" disabled={busy} style={brandCssVars(primary, accent) as CSSProperties}>
+            {busy ? <Loader2 aria-hidden="true" className="mr-2 h-4 w-4 animate-spin" /> : null}{embedded ? "Salvar personalização" : "Concluir e entrar no CRM"}
+          </Button>}
         </form>
         <div aria-hidden="true" className="min-w-0 overflow-hidden rounded-xl border" style={{ ...(brandCssVars(primary, accent) as CSSProperties), fontFamily: fontStack(font) ?? undefined }}>
           <div className="flex h-full min-h-72">

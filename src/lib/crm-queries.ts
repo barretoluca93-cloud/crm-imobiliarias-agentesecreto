@@ -1,3 +1,4 @@
+import { getMyProfileFn } from "@/lib/profile.functions";
 import { getBillingStatusFn } from "@/lib/billing.functions";
 import { queryOptions, type QueryClient } from "@tanstack/react-query";
 import { getAccountPlanFn } from "@/lib/plans.functions";
@@ -77,4 +78,9 @@ export const billingStatusQueryOptions = (workspaceId: string) => queryOptions({
 export const accountPlanQueryOptions = (workspaceId: string) => queryOptions({
   queryKey: ["crm", "plan", workspaceId],
   queryFn: () => getAccountPlanFn({ data: { workspaceId } }),
+});
+
+export const myProfileQueryOptions = queryOptions({
+  queryKey: ["crm", "profile"],
+  queryFn: () => getMyProfileFn(),
 });

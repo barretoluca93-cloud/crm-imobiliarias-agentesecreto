@@ -1,7 +1,7 @@
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, Outlet, redirect, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { BarChart3, BookOpen, Bot, Crown, Building2, CalendarDays, GitBranch, KeyRound, LayoutDashboard, LogOut, Menu, Plus, ShieldCheck, Trash2, UserCog, Users, Workflow } from "lucide-react";
+import { BarChart3, BookOpen, Bot, Crown, Building2, CalendarDays, GitBranch, KeyRound, LayoutDashboard, LogOut, Menu, UserCircle, Plus, ShieldCheck, Trash2, UserCog, Users, Workflow } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { BrandingOnboarding } from "@/components/BrandingOnboarding";
 import { brandCssVars, fontStack, loadBrandFont } from "@/lib/branding";
@@ -16,7 +16,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { supabase } from "@/integrations/supabase/client";
-import { accessQueryOptions, workspacesQueryOptions } from "@/lib/crm-queries";
+import { accessQueryOptions, myProfileQueryOptions, workspacesQueryOptions } from "@/lib/crm-queries";
 import { workspaceRoleLabel } from "@/lib/workspace-access";
 import { createWorkspaceFn, deleteWorkspaceFn, type CrmWorkspace } from "@/lib/workspaces.functions";
 import { storeWorkspaceId } from "@/lib/workspace-selection";
@@ -73,6 +73,7 @@ function AuthenticatedLayoutContent() {
   const [confirmationName, setConfirmationName] = useState("");
   const [removing, setRemoving] = useState(false);
   const { data: access } = useQuery(accessQueryOptions(workspaceId));
+  const { data: profile } = useQuery(myProfileQueryOptions);
   const createWorkspace = useServerFn(createWorkspaceFn);
   const deleteWorkspace = useServerFn(deleteWorkspaceFn);
   const visibleNavItems = NAV_ITEMS.filter((item) => !("ownerOnly" in item) || access?.isOwner);
@@ -214,13 +215,27 @@ function AuthenticatedLayoutContent() {
       </nav>
 
       <div className="border-t border-sidebar-border p-3">
-        <p className="truncate px-2 text-xs text-sidebar-foreground/70" title={userEmail}>{userEmail}</p>
+        <div className="flex items-center gap-2 px-2">
+          {profile?.avatar ? <img src={profile.avatar} alt="" className="h-8 w-8 shrink-0 rounded-full object-cover" /> : null}
+          <div className="min-w-0">
+            {profile?.full_name ? <p className="truncate text-sm font-medium">{profile.full_name}</p> : null}
+            <p className="truncate text-xs text-sidebar-foreground/70" title={userEmail}>{userEmail}</p>
+          </div>
+        </div>
         {access ? <p className="mt-1 px-2 text-[11px] font-medium text-sidebar-foreground">{workspaceRoleLabel(access.role)}</p> : null}
+        <Link
+          to="/perfil"
+          onClick={() => setMobileOpen(false)}
+          className={`mt-2 flex items-center rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${pathname === "/perfil" ? "bg-sidebar-accent text-sidebar-accent-foreground" : "text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"}`}
+        >
+          <UserCircle className="mr-2 h-4 w-4" />
+          Perfil e personalização
+        </Link>
         <Button
           variant="ghost"
           size="sm"
           onClick={() => void handleSignOut()}
-          className="mt-2 w-full justify-start text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+          className="mt-1 w-full justify-start text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
         >
           <LogOut className="mr-2 h-4 w-4" />
           Sair
