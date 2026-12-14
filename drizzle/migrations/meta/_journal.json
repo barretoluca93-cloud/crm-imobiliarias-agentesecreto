@@ -148,6 +148,13 @@
       "when": 1797122307317,
       "tag": "0020_lead_columns_selection_options",
       "breakpoints": true
+    },
+    {
+      "idx": 21,
+      "version": "7",
+      "when": 1797216624782,
+      "tag": "0021_owner_only_proposal_approval",
+      "breakpoints": true
     }
   ]
 }

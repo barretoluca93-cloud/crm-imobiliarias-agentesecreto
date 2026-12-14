@@ -48,3 +48,4 @@ use the editor.
 - Lead option configuration lives in the columns manager: custom selection options belong to crm_lead_columns; legacy fields use embedded LeadListsPanel. Keep /listas redirecting into Leads for old links.
 
 - Single-choice column values and options are validated by database triggers so API and direct writes obey the same rules; do not remove an option still used by a lead.
+- Public API keys act only while their creator is still a workspace owner, because API writes use elevated access that skips owner-only database guards.

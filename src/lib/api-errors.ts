@@ -20,6 +20,7 @@ const COMMERCIAL_PERMISSION_MESSAGES = new Set([
   "Somente Proprietários podem alterar valores de propostas ou vendas concluídas.",
   "Somente Proprietários podem registrar ou alterar visitas concluídas.",
   "Somente Proprietários podem criar ou excluir funis ou alterar a etapa de ganho.",
+  "Somente Proprietários podem aprovar ou alterar propostas aprovadas.",
   "Somente Proprietários podem alterar o corretor responsável.",
 ]);
 

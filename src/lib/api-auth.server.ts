@@ -83,6 +83,11 @@ export async function authenticateApiRequest(
     return { ok: false, response: apiJson({ error: "Chave de API sem empreendimento vinculado" }, 403) };
   }
 
+  // The API writes with elevated privileges, so the key must belong to a current owner of the workspace.
+  if (!(await isCurrentWorkspaceOwner(keyRow.workspace_id, keyRow.owner_id))) {
+    return { ok: false, response: apiJson({ error: "Chave de API sem permissão de Proprietário" }, 403) };
+  }
+
   await supabaseAdmin.rpc("record_crm_api_request", { key_id: keyRow.id });
 
   return { ok: true, ownerId: keyRow.owner_id, workspaceId: keyRow.workspace_id, keyId: keyRow.id };
@@ -90,4 +95,18 @@ export async function authenticateApiRequest(
 
 export function isUuid(value: string): boolean {
   return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
+}
+async function isCurrentWorkspaceOwner(workspaceId: string, userId: string): Promise<boolean> {
+  const { data: ws } = await supabaseAdmin.from("crm_workspaces").select("owner_id").eq("id", workspaceId).maybeSingle();
+  if (!ws) return false;
+  if (ws.owner_id === userId) return true;
+  const { data: member } = await supabaseAdmin
+    .from("crm_workspace_members")
+    .select("id")
+    .eq("workspace_id", workspaceId)
+    .eq("user_id", userId)
+    .eq("status", "active")
+    .eq("role", "owner")
+    .limit(1);
+  return (member?.length ?? 0) > 0;
 }
