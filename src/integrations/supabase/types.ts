@@ -668,6 +668,43 @@ export type Database = {
           },
         ]
       }
+      crm_plan_subscriptions: {
+        Row: {
+          checkout_url: string | null
+          created_at: string
+          id: string
+          mp_preapproval_id: string | null
+          paid_until: string | null
+          plan: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          checkout_url?: string | null
+          created_at?: string
+          id?: string
+          mp_preapproval_id?: string | null
+          paid_until?: string | null
+          plan: string
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          checkout_url?: string | null
+          created_at?: string
+          id?: string
+          mp_preapproval_id?: string | null
+          paid_until?: string | null
+          plan?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       crm_privacy_requests: {
         Row: {
           created_at: string

@@ -1,3 +1,4 @@
+import { getBillingStatusFn } from "@/lib/billing.functions";
 import { queryOptions, type QueryClient } from "@tanstack/react-query";
 import { getAccountPlanFn } from "@/lib/plans.functions";
 import { getWorkspaceAccessFn, getWorkspaceDataFn, listApiKeysFn } from "@/lib/crm.functions";
@@ -67,6 +68,11 @@ export function getOptionLabels(rows: readonly ListOptionRow[], category: ListCa
   const filtered = rows.filter((r) => r.category === category).map((r) => r.label);
   return filtered.length > 0 ? filtered : [...DEFAULT_LISTS[category]];
 }
+
+export const billingStatusQueryOptions = (workspaceId: string) => queryOptions({
+  queryKey: ["crm", "billing", workspaceId],
+  queryFn: () => getBillingStatusFn({ data: { workspaceId } }),
+});
 
 export const accountPlanQueryOptions = (workspaceId: string) => queryOptions({
   queryKey: ["crm", "plan", workspaceId],

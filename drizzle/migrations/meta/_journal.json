@@ -176,6 +176,13 @@
       "when": 1797261775835,
       "tag": "0024_plan_privacy_and_broker_guards",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1797263151428,
+      "tag": "0025_plan_subscriptions",
+      "breakpoints": true
     }
   ]
 }

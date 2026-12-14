@@ -1,4 +1,8 @@
 export type PlanId = "recruta" | "agente" | "comando";
+export type PaidPlanId = "agente" | "comando";
+/** Monthly price charged by card subscription, in BRL. */
+export const PLAN_PRICES_BRL: Record<PaidPlanId, number> = { agente: 97, comando: 297 };
+
 export type PlanResource = "workspaces" | "leads" | "users";
 
 export type PlanDefinition = {
