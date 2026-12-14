@@ -36,7 +36,7 @@ const NAV_ITEMS = [
   { to: "/crm" as const, label: "Painel", icon: LayoutDashboard },
   { to: "/leads" as const, label: "Leads", icon: Users },
   { to: "/funis" as const, label: "Funis", icon: GitBranch },
-  { to: "/agenda" as const, label: "Agenda", icon: CalendarDays },
+  { to: "/agenda" as const, label: "Atividades", icon: CalendarDays },
   { to: "/relatorios" as const, label: "Relatórios", icon: BarChart3 },
   { to: "/contexto" as const, label: "Contexto & Guia", icon: BookOpen },
   { to: "/usuarios" as const, label: "Corretores\n", icon: UserCog, ownerOnly: true },
