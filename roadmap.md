@@ -62,3 +62,9 @@
 - [x] Adicionar ao menu uma página de protótipo não funcional, com conversa ilustrativa e capacidades previstas.
 - [x] Manter envio desativado, sem consultas aos registros do CRM, chamadas de IA ou configuração persistente.
 - [x] Conferir navegação, recarregamento, controles desativados e protótipo no computador e no celular; compilação sem erros.
+
+## Entrada Agente Secreto
+- [x] Consultar o projeto Agente Secreto Site e transferir o logo real.
+- [x] Aplicar marca somente ao login, preservando o CRM interno.
+- [x] Exibir somente entrada por e-mail e senha como opção provisória da pergunta, sem alterar configurações de cadastro do Lovable Cloud.
+- [x] Conferir /auth e /, entrada inválida, computador e celular; compilação sem erros.

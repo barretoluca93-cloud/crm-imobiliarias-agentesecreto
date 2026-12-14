@@ -204,3 +204,20 @@
   background-color: var(--status-cold-bg);
   color: var(--status-cold);
 }
+
+
+/* Agente Secreto identity belongs only to the public login, not CRM workspaces. */
+.agente-secreto-login {
+  --background: oklch(0.17 0.022 267.3);
+  --foreground: oklch(1 0 0);
+  --card: oklch(0.19 0.032 269.2);
+  --card-foreground: oklch(1 0 0);
+  --primary: oklch(0.708 0.149 234.4);
+  --primary-foreground: oklch(0.17 0.022 267.3);
+  --muted-foreground: oklch(0.76 0.025 267);
+  --border: oklch(1 0 0 / 16%);
+  --input: oklch(1 0 0 / 22%);
+  --ring: oklch(0.708 0.149 234.4);
+  font-family: "Poppins", ui-sans-serif, system-ui, sans-serif;
+  color-scheme: dark;
+}

@@ -1,23 +1,18 @@
-import { Link, useNavigate } from "@tanstack/react-router";
+import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
-import { Loader2 } from "lucide-react";
+import { ArrowRight, Loader2, LockKeyhole } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { supabase } from "@/integrations/supabase/client";
-import { lovable } from "@/integrations/lovable";
-import logoFull from "@/assets/digikasa-logo.png.asset.json";
+import logoFull from "@/assets/agente-secreto-logo.png.asset.json";
 
 export function AuthPage() {
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
-  const [socialBusy, setSocialBusy] = useState<"google" | "lovable" | null>(null);
-  const [awaitingEmailConfirm, setAwaitingEmailConfirm] = useState(false);
 
   useEffect(() => {
     void supabase.auth.getUser().then(({ data }) => {
@@ -44,119 +39,31 @@ export function AuthPage() {
     void navigate({ to: "/crm", replace: true });
   }
 
-  async function handleSignUp(e: FormEvent) {
-    e.preventDefault();
-    if (!email.trim() || password.length < 6) {
-      toast.error("Informe um e-mail válido e senha com ao menos 6 caracteres.");
-      return;
-    }
-    setBusy(true);
-    const { data, error } = await supabase.auth.signUp({
-      email: email.trim(),
-      password,
-      options: { emailRedirectTo: `${window.location.origin}/auth` },
-    });
-    setBusy(false);
-    if (error) {
-      toast.error(error.message);
-      return;
-    }
-    if (data.session) {
-      toast.success("Conta criada com sucesso.");
-      void navigate({ to: "/crm", replace: true });
-    } else {
-      setAwaitingEmailConfirm(true);
-      toast.success("Conta criada! Confirme o link enviado ao seu e-mail para entrar.");
-    }
-  }
-
-  async function handleOAuth(provider: "google" | "lovable") {
-    setSocialBusy(provider);
-    const result = await lovable.auth.signInWithOAuth(provider, {
-      redirect_uri: `${window.location.origin}/auth`,
-    });
-    if (result.error) {
-      setSocialBusy(null);
-      toast.error(result.error.message || "Não foi possível entrar agora.");
-    }
-  }
-
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-background px-4 py-12">
-      <Link to="/" className="mb-8 flex flex-col items-center gap-3 text-foreground">
-        <img src={logoFull.url} alt="Digikasa" className="h-24 w-auto" />
-        <p className="text-xs text-muted-foreground">CRM de gestão de empreendimentos</p>
-      </Link>
-
-      <Card className="w-full max-w-md">
-        <CardHeader>
-          <CardTitle className="font-serif text-2xl font-normal">Acesso ao CRM</CardTitle>
-          <CardDescription>Entre para gerenciar seus empreendimentos, leads, equipes e integrações.</CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-5">
-          <div className="grid grid-cols-2 gap-2.5">
-            <Button type="button" variant="outline" disabled={socialBusy !== null} onClick={() => void handleOAuth("google")}>
-              {socialBusy === "google" ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-              Google
-            </Button>
-            <Button type="button" variant="outline" disabled={socialBusy !== null} onClick={() => void handleOAuth("lovable")}>
-              {socialBusy === "lovable" ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-              Lovable
-            </Button>
-          </div>
-
-          <div className="relative flex items-center justify-center">
-            <span className="w-full border-t border-border" />
-            <span className="shrink-0 whitespace-nowrap bg-card px-3 text-xs text-muted-foreground">ou com e-mail</span>
-            <span className="w-full border-t border-border" />
-          </div>
-
-          {awaitingEmailConfirm ? (
-            <div className="rounded-md border border-border bg-secondary/60 p-4 text-sm text-foreground">
-              Enviamos um link de confirmação para <strong>{email}</strong>. Abra seu e-mail para ativar a conta e fazer login.
-            </div>
-          ) : (
-            <Tabs defaultValue="login">
-              <TabsList className="grid w-full grid-cols-2">
-                <TabsTrigger value="login">Entrar</TabsTrigger>
-                <TabsTrigger value="signup">Criar conta</TabsTrigger>
-              </TabsList>
-              <TabsContent value="login" className="pt-4">
-                <form onSubmit={(e) => void handleSignIn(e)} className="space-y-4">
-                  <div className="space-y-1.5">
-                    <Label htmlFor="login-email">E-mail</Label>
-                    <Input id="login-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="corretor@imobiliaria.com.br" required />
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label htmlFor="login-password">Senha</Label>
-                    <Input id="login-password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required />
-                  </div>
-                  <Button type="submit" className="w-full" disabled={busy}>
-                    {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-                    Entrar
-                  </Button>
-                </form>
-              </TabsContent>
-              <TabsContent value="signup" className="pt-4">
-                <form onSubmit={(e) => void handleSignUp(e)} className="space-y-4">
-                  <div className="space-y-1.5">
-                    <Label htmlFor="signup-email">E-mail</Label>
-                    <Input id="signup-email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="corretor@imobiliaria.com.br" required />
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label htmlFor="signup-password">Senha (mín. 6 caracteres)</Label>
-                    <Input id="signup-password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} minLength={6} required />
-                  </div>
-                  <Button type="submit" className="w-full" disabled={busy}>
-                    {busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-                    Criar conta
-                  </Button>
-                </form>
-              </TabsContent>
-            </Tabs>
-          )}
-        </CardContent>
-      </Card>
-    </div>
+    <main className="agente-secreto-login flex min-h-screen flex-col bg-background text-foreground">
+      <header className="mx-auto flex w-full max-w-7xl items-center gap-3 px-6 py-6 sm:px-10">
+        <img src={logoFull.url} alt="" width={864} height={686} fetchPriority="high" className="h-14 w-16 object-contain" />
+        <span className="text-xl font-bold tracking-tight">Agente Secreto<span className="text-primary">.</span></span>
+      </header>
+      <div className="mx-auto grid w-full max-w-7xl flex-1 items-center gap-12 px-6 py-10 sm:px-10 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-20">
+        <section className="min-w-0">
+          <h1 className="max-w-2xl text-4xl font-bold leading-tight tracking-tight sm:text-5xl lg:text-6xl">Sua operação imobiliária.<br /><span className="text-primary">Uma nova missão.</span></h1>
+          <p className="mt-6 max-w-lg text-base leading-8 text-muted-foreground">Leads, equipe e empreendimentos em um só lugar. O CRM imobiliário oferecido como solução extra pelo Agente Secreto.</p>
+          <div className="mt-8 flex flex-wrap gap-x-6 gap-y-3 border-t border-border pt-6 text-sm text-muted-foreground"><span>Gestão comercial</span><span>Funis personalizados</span><span>Contas por empreendimento</span></div>
+        </section>
+        <section aria-labelledby="login-title" className="min-w-0 rounded-2xl border border-border bg-card p-6 sm:p-9">
+          <LockKeyhole aria-hidden="true" className="mb-5 h-6 w-6 text-primary" />
+          <h2 id="login-title" className="text-2xl font-semibold">Acesse seu CRM</h2>
+          <p className="mt-3 text-sm leading-6 text-muted-foreground">Use o e-mail e a senha recebidos do Agente Secreto para entrar na sua conta.</p>
+          <form onSubmit={(e) => void handleSignIn(e)} className="mt-7 space-y-5">
+            <div className="space-y-2"><Label htmlFor="login-email">E-mail</Label><Input id="login-email" type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="voce@imobiliaria.com.br" className="h-12 bg-background" required /></div>
+            <div className="space-y-2"><Label htmlFor="login-password">Senha</Label><Input id="login-password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} className="h-12 bg-background" required /></div>
+            <Button type="submit" className="h-12 w-full font-semibold" disabled={busy}>{busy ? <Loader2 aria-hidden="true" className="mr-2 h-4 w-4 animate-spin" /> : null}{busy ? "Entrando..." : "Entrar"}{!busy ? <ArrowRight aria-hidden="true" className="ml-2 h-4 w-4" /> : null}</Button>
+          </form>
+          <p className="mt-6 border-t border-border pt-5 text-xs leading-6 text-muted-foreground">Ainda não recebeu seu acesso? Fale com o responsável pela entrega da sua conta no Agente Secreto.</p>
+        </section>
+      </div>
+      <footer className="mx-auto w-full max-w-7xl px-6 py-6 text-xs text-muted-foreground sm:px-10">Agente Secreto · CRM para imobiliárias</footer>
+    </main>
   );
 }
