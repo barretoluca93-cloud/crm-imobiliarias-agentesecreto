@@ -30,8 +30,8 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## CRM architecture
-- Keep brand colors and typography centralized in src/styles.css; existing display-heading classes use the shared geometric font so all screens remain consistent.
-- Private CRM pages live under the managed client-only authentication layout; server functions independently validate bearer tokens so UI navigation never substitutes for authorization.
+- Keep brand colors and typography centralized in src/styles.css; existing display-heading classes use the shared geometric font for consistency.
+- Private CRM pages live under the managed client-only authentication layout; server functions independently validate bearer tokens so UI never substitutes for authorization.
 - REST endpoints live under `/api/public/v1` and verify a hashed, revocable API key before owner-scoped access; no application request quota is enforced.
 - Default spreadsheet lists and context are initialized by the signup database trigger, never by page reads, so deleted settings stay deleted.
 - Browser-safe validation and spreadsheet calculations are shared by UI and REST handlers so partial updates and follow-up alerts follow the same rules.
