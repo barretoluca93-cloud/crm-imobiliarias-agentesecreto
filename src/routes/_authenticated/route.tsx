@@ -29,7 +29,7 @@ export const Route = createFileRoute("/_authenticated")({
     if (!data.user) {
       throw redirect({ to: "/auth" });
     }
-    return { userEmail: data.user.email ?? "" };
+    return { userEmail: data.user.email ?? "", userId: data.user.id };
   },
   component: AuthenticatedLayout,
 });
@@ -61,7 +61,7 @@ function AuthenticatedLayout() {
 }
 
 function AuthenticatedLayoutContent() {
-  const { queryClient, userEmail } = Route.useRouteContext();
+  const { queryClient, userEmail, userId } = Route.useRouteContext();
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const { workspaceId, workspace, workspaces, selectWorkspace } = useWorkspace();
@@ -231,7 +231,7 @@ function AuthenticatedLayoutContent() {
     </div>
   );
 
-  if (access?.isOwner && !workspace.branding_completed) return <BrandingOnboarding workspace={workspace} />;
+  if ((access?.isOwner || workspace.owner_id === userId) && !workspace.branding_completed) return <BrandingOnboarding workspace={workspace} />;
 
   return (
     <div className="flex min-h-screen bg-background text-foreground">
