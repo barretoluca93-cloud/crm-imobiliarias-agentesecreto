@@ -20,11 +20,22 @@ export const listWorkspacesFn = createServerFn({ method: "GET" })
 
 export const createWorkspaceFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input) => z.object({ name: z.string().trim().min(2, "Informe ao menos 2 caracteres.").max(100) }).parse(input))
+  .inputValidator((input) => z.object({
+    name: z.string().trim().min(2, "Informe ao menos 2 caracteres.").max(100),
+    copyBrandingFrom: z.string().uuid().optional(),
+  }).parse(input))
   .handler(async ({ data, context }) => {
     const { data: workspace, error } = await context.supabase.rpc("create_crm_workspace", { _name: data.name });
     if (error || !workspace) throw new Error(planLimitMessage(error?.message) ?? "Não foi possível criar o empreendimento.");
-    return workspace as CrmWorkspace;
+    const created = workspace as CrmWorkspace;
+    if (data.copyBrandingFrom) {
+      const { data: source } = await context.supabase.from("crm_workspaces").select("company_name, brand_primary, brand_accent, branding_completed").eq("id", data.copyBrandingFrom).maybeSingle();
+      if (source?.branding_completed) {
+        const { data: updated } = await context.supabase.from("crm_workspaces").update(source).eq("id", created.id).select("*").maybeSingle();
+        if (updated) return updated as CrmWorkspace;
+      }
+    }
+    return created;
   });
 
 export const deleteWorkspaceFn = createServerFn({ method: "POST" })
@@ -36,4 +47,25 @@ export const deleteWorkspaceFn = createServerFn({ method: "POST" })
     const result = await removeWorkspace(context.supabase, data);
     await removeDeletedPropertyObjects(paths);
     return result;
+  });
+
+const hexColor = z.string().regex(/^#[0-9a-fA-F]{6}$/, "Cor inválida.");
+
+export const saveWorkspaceBrandingFn = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input) => z.object({
+    workspaceId: z.string().uuid(),
+    companyName: z.string().trim().min(2, "Informe o nome da empresa.").max(100),
+    primary: hexColor,
+    accent: hexColor,
+  }).parse(input))
+  .handler(async ({ data, context }) => {
+    const { data: row, error } = await context.supabase
+      .from("crm_workspaces")
+      .update({ company_name: data.companyName, brand_primary: data.primary, brand_accent: data.accent, branding_completed: true })
+      .eq("id", data.workspaceId)
+      .select("*")
+      .maybeSingle();
+    if (error || !row) throw new Error("Não foi possível salvar a identidade visual. Somente o proprietário pode alterá-la.");
+    return row as CrmWorkspace;
   });

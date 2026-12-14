@@ -2,7 +2,9 @@ import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, Outlet, redirect, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { BarChart3, BookOpen, Bot, Crown, Building2, CalendarDays, GitBranch, KeyRound, LayoutDashboard, LogOut, Menu, Plus, ShieldCheck, Trash2, UserCog, Users, Workflow } from "lucide-react";
-import { useState, type FormEvent } from "react";
+import { useEffect, useState, type FormEvent } from "react";
+import { BrandingOnboarding } from "@/components/BrandingOnboarding";
+import { brandCssVars } from "@/lib/branding";
 import { toast } from "sonner";
 import { WorkspaceProvider, useWorkspace } from "@/components/WorkspaceProvider";
 import { EmptyWorkspaceScreen } from "@/components/EmptyWorkspaceScreen";
@@ -87,7 +89,7 @@ function AuthenticatedLayoutContent() {
     if (!newName.trim()) return;
     setCreating(true);
     try {
-      const created = await createWorkspace({ data: { name: newName.trim() } });
+      const created = await createWorkspace({ data: { name: newName.trim(), copyBrandingFrom: workspace.id } });
       queryClient.setQueryData<CrmWorkspace[]>(["crm", "workspaces"], (current) => [...(current ?? []), created]);
       await queryClient.invalidateQueries({ queryKey: ["crm", "workspaces"] });
       selectWorkspace(created.id);
@@ -122,12 +124,19 @@ function AuthenticatedLayoutContent() {
     } finally { setRemoving(false); }
   }
 
+  useEffect(() => {
+    const vars = brandCssVars(workspace.brand_primary, workspace.brand_accent);
+    const root = document.documentElement;
+    for (const [key, value] of Object.entries(vars)) root.style.setProperty(key, value);
+    return () => { for (const key of Object.keys(vars)) root.style.removeProperty(key); };
+  }, [workspace.brand_primary, workspace.brand_accent]);
+
   const navContent = (
     <div className="flex h-full flex-col bg-sidebar text-sidebar-foreground">
       <div className="flex items-center gap-2.5 border-b border-sidebar-border px-4 py-4">
         <img src={logoMark.url} alt="Digikasa" className="h-9 w-9 shrink-0" />
         <div className="min-w-0">
-          <p className="truncate text-sm font-semibold">CRM Digikasa</p>
+          <p className="truncate text-sm font-semibold">{workspace.company_name || "CRM Digikasa"}</p>
           <p className="truncate text-[11px] text-sidebar-foreground/70">{workspace.name}</p>
         </div>
       </div>
@@ -210,6 +219,8 @@ function AuthenticatedLayoutContent() {
       </div>
     </div>
   );
+
+  if (access?.isOwner && !workspace.branding_completed) return <BrandingOnboarding workspace={workspace} />;
 
   return (
     <div className="flex min-h-screen bg-background text-foreground">

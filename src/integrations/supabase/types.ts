@@ -1159,6 +1159,10 @@ export type Database = {
       crm_workspaces: {
         Row: {
           assignment_cursor: number
+          brand_accent: string | null
+          brand_primary: string | null
+          branding_completed: boolean
+          company_name: string | null
           created_at: string
           distribution_enabled: boolean
           id: string
@@ -1169,6 +1173,10 @@ export type Database = {
         ComputedFields: never
         Insert: {
           assignment_cursor?: number
+          brand_accent?: string | null
+          brand_primary?: string | null
+          branding_completed?: boolean
+          company_name?: string | null
           created_at?: string
           distribution_enabled?: boolean
           id?: string
@@ -1178,6 +1186,10 @@ export type Database = {
         }
         Update: {
           assignment_cursor?: number
+          brand_accent?: string | null
+          brand_primary?: string | null
+          branding_completed?: boolean
+          company_name?: string | null
           created_at?: string
           distribution_enabled?: boolean
           id?: string
@@ -1204,6 +1216,10 @@ export type Database = {
         Args: { _name: string }
         Returns: {
           assignment_cursor: number
+          brand_accent: string | null
+          brand_primary: string | null
+          branding_completed: boolean
+          company_name: string | null
           created_at: string
           distribution_enabled: boolean
           id: string

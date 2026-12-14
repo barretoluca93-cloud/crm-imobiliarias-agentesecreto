@@ -13,6 +13,7 @@ export function AuthPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
+  const [mode, setMode] = useState<"signin" | "signup">("signin");
 
   useEffect(() => {
     void supabase.auth.getUser().then(({ data }) => {
@@ -39,6 +40,34 @@ export function AuthPage() {
     void navigate({ to: "/crm", replace: true });
   }
 
+  async function handleSignUp(e: FormEvent) {
+    e.preventDefault();
+    if (!email.trim() || password.length < 6) {
+      toast.error("Informe o e-mail e uma senha com ao menos 6 caracteres.");
+      return;
+    }
+    setBusy(true);
+    const { data, error } = await supabase.auth.signUp({
+      email: email.trim(),
+      password,
+      options: { emailRedirectTo: `${window.location.origin}/crm` },
+    });
+    setBusy(false);
+    if (error) {
+      toast.error(error.message.includes("already registered") ? "Este e-mail já possui conta. Entre com sua senha." : error.message);
+      return;
+    }
+    if (!data.session) {
+      toast.success("Conta criada. Confirme pelo link enviado ao seu e-mail para entrar.");
+      setMode("signin");
+      return;
+    }
+    toast.success("Conta criada.");
+    void navigate({ to: "/crm", replace: true });
+  }
+
+  const isSignUp = mode === "signup";
+
   return (
     <main className="agente-secreto-login flex min-h-screen flex-col bg-background text-foreground">
       <header className="mx-auto flex w-full max-w-7xl items-center gap-3 px-6 py-6 sm:px-10">
@@ -53,14 +82,14 @@ export function AuthPage() {
         </section>
         <section aria-labelledby="login-title" className="min-w-0 rounded-2xl border border-border bg-card p-6 sm:p-9">
           <LockKeyhole aria-hidden="true" className="mb-5 h-6 w-6 text-primary" />
-          <h2 id="login-title" className="text-2xl font-semibold">Acesse seu CRM</h2>
-          <p className="mt-3 text-sm leading-6 text-muted-foreground">Use o e-mail e a senha recebidos do Agente Secreto para entrar na sua conta.</p>
-          <form onSubmit={(e) => void handleSignIn(e)} className="mt-7 space-y-5">
+          <h2 id="login-title" className="text-2xl font-semibold">{isSignUp ? "Crie sua conta" : "Acesse seu CRM"}</h2>
+          <p className="mt-3 text-sm leading-6 text-muted-foreground">{isSignUp ? "Cadastre-se e, em seguida, personalize o CRM com o nome e as cores da sua empresa." : "Entre com seu e-mail e senha."}</p>
+          <form onSubmit={(e) => void (isSignUp ? handleSignUp(e) : handleSignIn(e))} className="mt-7 space-y-5">
             <div className="space-y-2"><Label htmlFor="login-email">E-mail</Label><Input id="login-email" type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="voce@imobiliaria.com.br" className="h-12 bg-background" required /></div>
-            <div className="space-y-2"><Label htmlFor="login-password">Senha</Label><Input id="login-password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} className="h-12 bg-background" required /></div>
-            <Button type="submit" className="h-12 w-full font-semibold" disabled={busy}>{busy ? <Loader2 aria-hidden="true" className="mr-2 h-4 w-4 animate-spin" /> : null}{busy ? "Entrando..." : "Entrar"}{!busy ? <ArrowRight aria-hidden="true" className="ml-2 h-4 w-4" /> : null}</Button>
+            <div className="space-y-2"><Label htmlFor="login-password">Senha</Label><Input id="login-password" type="password" autoComplete={isSignUp ? "new-password" : "current-password"} minLength={isSignUp ? 6 : undefined} value={password} onChange={(e) => setPassword(e.target.value)} className="h-12 bg-background" required /></div>
+            <Button type="submit" className="h-12 w-full font-semibold" disabled={busy}>{busy ? <Loader2 aria-hidden="true" className="mr-2 h-4 w-4 animate-spin" /> : null}{busy ? (isSignUp ? "Criando conta..." : "Entrando...") : (isSignUp ? "Criar conta" : "Entrar")}{!busy ? <ArrowRight aria-hidden="true" className="ml-2 h-4 w-4" /> : null}</Button>
           </form>
-          <p className="mt-6 border-t border-border pt-5 text-xs leading-6 text-muted-foreground">Ainda não recebeu seu acesso? Fale com o responsável pela entrega da sua conta no Agente Secreto.</p>
+          <p className="mt-6 border-t border-border pt-5 text-sm text-muted-foreground">{isSignUp ? "Já tem conta?" : "Ainda não tem conta?"}{" "}<button type="button" className="font-semibold text-primary hover:underline" onClick={() => setMode(isSignUp ? "signin" : "signup")}>{isSignUp ? "Entrar" : "Criar conta"}</button></p>
         </section>
       </div>
       <footer className="mx-auto w-full max-w-7xl px-6 py-6 text-xs text-muted-foreground sm:px-10">Agente Secreto · CRM para imobiliárias</footer>
