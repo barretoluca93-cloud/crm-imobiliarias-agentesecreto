@@ -83,6 +83,11 @@ export const getInsightsDataFn = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) => workspaceInput.parse(input))
   .handler(async ({ data, context }) => {
+    const { data: planInfo, error: planError } = await context.supabase.rpc("get_my_crm_plan", { _workspace_id: data.workspaceId });
+    const { canUseReports } = await import("@/lib/plans");
+    if (planError || !canUseReports((planInfo as { plan?: string } | null)?.plan)) {
+      throw new Error("Relatórios não estão disponíveis no seu plano. Fale com o Agente Secreto para mudar de plano.");
+    }
     async function all(table: "crm_activities" | "crm_pipelines" | "crm_brokers") {
       const rows: RecordRow[] = [];
       for (let offset = 0; ; offset += 1000) {

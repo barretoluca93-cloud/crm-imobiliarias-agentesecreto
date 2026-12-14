@@ -56,3 +56,5 @@ use the editor.
 - Scope Agente Secreto branding to AuthScreen via .agente-secreto-login variables and /auth head metadata; preserve all authenticated CRM styles and the default CRM favicon. The login UI exposes delivered email/password credentials only; do not treat hidden signup UI as a server-side signup restriction.
 
 - Account plans (recruta/agente/comando) live in crm_account_plans keyed by the workspace owner and are readable only by that user; plan changes are made by the platform admin, not the app. Workspace, active-lead and user limits are enforced by an insert trigger raising `PLAN_LIMIT:<resource>:<n>`, translated by `planLimitMessage` in src/lib/plans.ts, so UI and API share the same rules. Feature gates (reports, AI) are UI-level via PlanGate.
+
+- Report data (getInsightsDataFn) checks the workspace owner plan server-side; PlanGate is only UI. Non-owner lead inserts drop caller broker_id (round-robin decides); proposals broker/status beyond Rascunho are owner-only.

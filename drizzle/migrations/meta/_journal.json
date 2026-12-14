@@ -169,6 +169,13 @@
       "when": 1797261048082,
       "tag": "0023_fix_plan_limit_trigger",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1797261775835,
+      "tag": "0024_plan_privacy_and_broker_guards",
+      "breakpoints": true
     }
   ]
 }
