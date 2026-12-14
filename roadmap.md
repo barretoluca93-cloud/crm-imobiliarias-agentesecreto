@@ -57,3 +57,8 @@
 - [x] Confirmar as referências a Metas e Propostas no relatório atual.
 - [x] Retirar cartões, coluna, seção e descrição dessas áreas; deixar de carregá-las nos indicadores sem alterar dados ou API.
 - [x] Verificar relatório, filtro de período, exportação CSV, recarregamento e Privacidade no navegador; 53 testes aprovados e compilação sem erros.
+
+## Área Agente (IA)
+- [x] Adicionar ao menu uma página de protótipo não funcional, com conversa ilustrativa e capacidades previstas.
+- [x] Manter envio desativado, sem consultas aos registros do CRM, chamadas de IA ou configuração persistente.
+- [x] Conferir navegação, recarregamento, controles desativados e protótipo no computador e no celular; compilação sem erros.

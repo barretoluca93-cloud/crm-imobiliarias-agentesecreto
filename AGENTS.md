@@ -51,3 +51,4 @@ use the editor.
 - Public API keys act only while their creator is still a workspace owner, because API writes use elevated access that skips owner-only database guards.
 
 - Commercial reports and their CSV export cover leads, response time, visits and closings only; keep legacy proposals/goals available through the API and privacy export without loading them in insights, since their standalone screens were removed.
+- The authenticated /agente page is a preparation surface only; do not infer AI activation, add model calls, or load CRM records there until agent configuration and approved non-sensitive access are explicitly requested.
