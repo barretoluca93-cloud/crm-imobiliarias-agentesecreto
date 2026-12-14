@@ -10,7 +10,7 @@ import { getPlan, PLANS, type PlanResource, type PaidPlanId } from "@/lib/plans"
 import { crmHead } from "@/lib/route-head";
 
 import { z } from "zod";
-import { startSubscriptionFn, confirmSubscriptionFn, cancelSubscriptionFn } from "@/lib/billing.functions";
+import { startSubscriptionFn, confirmSubscriptionFn, cancelSubscriptionFn, changeSubscriptionPlanFn } from "@/lib/billing.functions";
 import { billingStatusLabel } from "@/lib/billing";
 import { Button } from "@/components/ui/button";
 import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel, AlertDialogAction } from "@/components/ui/alert-dialog";
@@ -37,6 +37,8 @@ function PlanPage() {
   const start = useServerFn(startSubscriptionFn);
   const confirm = useServerFn(confirmSubscriptionFn);
   const cancel = useServerFn(cancelSubscriptionFn);
+  const changePlan = useServerFn(changeSubscriptionPlanFn);
+  const [switchTo, setSwitchTo] = useState<PaidPlanId | null>(null);
   const [chosen, setChosen] = useState<PaidPlanId | null>(null);
   const [cancelOpen, setCancelOpen] = useState(false);
   const [notice, setNotice] = useState("");
@@ -47,6 +49,7 @@ function PlanPage() {
     void invalidate();
   } });
   const cancellation = useMutation({ mutationFn: cancel, onSuccess: () => { setNotice("Renovação cancelada. Seu acesso permanece até o fim do período informado."); void invalidate(); } });
+  const switching = useMutation({ mutationFn: changePlan, onSuccess: () => { setNotice("Plano alterado. A próxima cobrança mensal já usa o novo valor."); void invalidate(); } });
   const checkedReturn = useRef<string | null>(null);
   useEffect(() => {
     if (preapproval_id && /^[A-Za-z0-9]{1,64}$/.test(preapproval_id) && billing?.isOwner && checkedReturn.current !== preapproval_id) {
@@ -55,8 +58,9 @@ function PlanPage() {
     }
   }, [preapproval_id, billing?.isOwner, workspaceId, confirmation.mutate]);
   const sub = billing?.subscription;
-  const busy = checkout.isPending || confirmation.isPending || cancellation.isPending;
-  const error = checkout.error ?? confirmation.error ?? cancellation.error;
+  const busy = checkout.isPending || confirmation.isPending || cancellation.isPending || switching.isPending;
+  const error = checkout.error ?? confirmation.error ?? cancellation.error ?? switching.error;
+  const canSwitch = sub?.status === "authorized" && !!sub.preapprovalId;
   const hasOpenSubscription = !!sub && (sub.status !== "cancelled" || !!(sub.paidUntil && Date.parse(sub.paidUntil) > Date.now()));
   return (
     <div className="mx-auto max-w-6xl space-y-8">
@@ -99,7 +103,7 @@ function PlanPage() {
               {sub.preapprovalId ? <Button variant="outline" disabled={busy} onClick={() => confirmation.mutate({ data: { workspaceId, preapprovalId: sub.preapprovalId! } })}>{confirmation.isPending ? "Conferindo…" : "Conferir assinatura"}</Button> : null}
               {sub.status !== "cancelled" ? <Button variant="outline" disabled={busy || !sub.preapprovalId} onClick={() => setCancelOpen(true)}>Cancelar assinatura</Button> : null}
             </div>
-            {hasOpenSubscription ? <p className="text-sm text-muted-foreground">Para trocar de plano, cancele esta assinatura e aguarde o fim do período. Isso evita duas cobranças simultâneas.</p> : null}
+            {canSwitch ? <p className="text-sm text-muted-foreground">Você pode mudar entre Agente e Comando a qualquer momento nos cartões abaixo. Para voltar ao Recruta, cancele a assinatura.</p> : hasOpenSubscription ? <p className="text-sm text-muted-foreground">Para trocar de plano, aguarde a confirmação da assinatura ou cancele a contratação pendente.</p> : null}
           </div>
         ) : <p className="text-sm text-muted-foreground">Nenhuma assinatura de cartão registrada. Seu plano atual permanece até você autorizar uma contratação.</p>}
         {error ? <p role="alert" className="break-words text-sm text-destructive">{error.message}</p> : null}
@@ -121,7 +125,7 @@ function PlanPage() {
                 <li key={f} className="flex gap-2"><Check aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-primary" />{f}</li>
               ))}
             </ul>
-            {plan.id !== "recruta" && billing?.isOwner ? <Button className="mt-5 w-full" disabled={busy || hasOpenSubscription} onClick={() => setChosen(plan.id as PaidPlanId)}>Assinar {plan.name}</Button> : null}
+            {plan.id !== "recruta" && billing?.isOwner && canSwitch && sub ? (sub.plan === plan.id ? <Button className="mt-5 w-full" variant="outline" disabled>Plano da assinatura</Button> : <Button className="mt-5 w-full" disabled={busy} onClick={() => setSwitchTo(plan.id as PaidPlanId)}>Mudar para {plan.name}</Button>) : plan.id === "recruta" && billing?.isOwner && canSwitch ? <Button className="mt-5 w-full" variant="outline" disabled={busy} onClick={() => setCancelOpen(true)}>Voltar ao Recruta</Button> : plan.id !== "recruta" && billing?.isOwner ? <Button className="mt-5 w-full" disabled={busy || hasOpenSubscription} onClick={() => setChosen(plan.id as PaidPlanId)}>Assinar {plan.name}</Button> : null}
           </article>
         ))}
       </section>
@@ -134,6 +138,18 @@ function PlanPage() {
           <AlertDialogFooter>
             <AlertDialogCancel>Voltar</AlertDialogCancel>
             <AlertDialogAction onClick={() => { if (chosen) checkout.mutate({ data: { workspaceId, plan: chosen, origin: window.location.origin } }); }}>Ir ao Mercado Pago</AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+      <AlertDialog open={!!switchTo} onOpenChange={(open) => { if (!open) setSwitchTo(null); }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Mudar para o plano {getPlan(switchTo).name}?</AlertDialogTitle>
+            <AlertDialogDescription>A assinatura no Mercado Pago passa a cobrar {getPlan(switchTo).price} nas próximas renovações, no mesmo cartão. Esta é uma cobrança real. O novo plano vale assim que o Mercado Pago confirmar a mudança.</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Voltar</AlertDialogCancel>
+            <AlertDialogAction onClick={() => { if (switchTo && sub) switching.mutate({ data: { workspaceId, subscriptionId: sub.id, plan: switchTo } }); }}>Confirmar mudança</AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>

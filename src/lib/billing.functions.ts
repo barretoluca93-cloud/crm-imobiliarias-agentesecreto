@@ -106,3 +106,29 @@ export const cancelSubscriptionFn = createServerFn({ method: "POST" })
     }
     return { ok: true };
   });
+
+/** Self-service plan switch: updates the monthly amount of the authorized subscription, then re-verifies it. */
+export const changeSubscriptionPlanFn = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i) => ws.extend({ subscriptionId: z.string().uuid(), plan: z.enum(["agente", "comando"]) }).parse(i))
+  .handler(async ({ data, context }) => {
+    if (!(await isWorkspaceOwner(context.supabase, data.workspaceId, context.userId))) throw new Error("Somente o titular da conta pode mudar o plano.");
+    const { data: own, error } = await context.supabase.from("crm_plan_subscriptions").select("id, plan, status, mp_preapproval_id").eq("user_id", context.userId).eq("id", data.subscriptionId).maybeSingle();
+    if (error || !own) throw new Error("Assinatura não encontrada.");
+    if (own.status !== "authorized" || !own.mp_preapproval_id) throw new Error("Só é possível mudar o plano de uma assinatura ativa.");
+    if (own.plan === data.plan) return { ok: true };
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { mercadopago, syncSubscription, MercadoPagoError } = await import("@/lib/mercadopago.server");
+    try {
+      await mercadopago(`preapproval/${encodeURIComponent(own.mp_preapproval_id)}`, {
+        method: "PUT",
+        body: { reason: `Agente Secreto CRM · Plano ${getPlan(data.plan).name}`, auto_recurring: { transaction_amount: PLAN_PRICES_BRL[data.plan], currency_id: "BRL" } },
+      });
+    } catch (e) {
+      throw e instanceof MercadoPagoError ? new Error("O Mercado Pago não aceitou a mudança de plano. Tente novamente em instantes.") : e;
+    }
+    const { error: updateError } = await supabaseAdmin.from("crm_plan_subscriptions").update({ plan: data.plan, last_error: null }).eq("id", own.id);
+    if (updateError) throw new Error("O valor foi alterado no Mercado Pago, mas o plano não foi registrado. Tente mudar novamente.");
+    await syncSubscription(own.mp_preapproval_id);
+    return { ok: true };
+  });
