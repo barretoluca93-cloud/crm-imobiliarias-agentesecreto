@@ -16,17 +16,20 @@ export type Database = {
     Tables: {
       crm_account_plans: {
         Row: {
+          billing_subscription_id: string | null
           plan: string
           updated_at: string
           user_id: string
         }
         ComputedFields: never
         Insert: {
+          billing_subscription_id?: string | null
           plan?: string
           updated_at?: string
           user_id: string
         }
         Update: {
+          billing_subscription_id?: string | null
           plan?: string
           updated_at?: string
           user_id?: string
@@ -670,9 +673,11 @@ export type Database = {
       }
       crm_plan_subscriptions: {
         Row: {
+          attempt: number
           checkout_url: string | null
           created_at: string
           id: string
+          last_error: string | null
           mp_preapproval_id: string | null
           paid_until: string | null
           plan: string
@@ -682,9 +687,11 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          attempt?: number
           checkout_url?: string | null
           created_at?: string
           id?: string
+          last_error?: string | null
           mp_preapproval_id?: string | null
           paid_until?: string | null
           plan: string
@@ -693,9 +700,11 @@ export type Database = {
           user_id: string
         }
         Update: {
+          attempt?: number
           checkout_url?: string | null
           created_at?: string
           id?: string
+          last_error?: string | null
           mp_preapproval_id?: string | null
           paid_until?: string | null
           plan?: string
@@ -1211,6 +1220,15 @@ export type Database = {
       }
       crm_account_plan: { Args: { _owner: string }; Returns: string }
       crm_account_usage: { Args: { _owner: string }; Returns: Json }
+      crm_apply_subscription: {
+        Args: {
+          _id: string
+          _mp_id: string
+          _paid_until: string
+          _status: string
+        }
+        Returns: undefined
+      }
       crm_can_manage_global_owners: {
         Args: Record<PropertyKey, never>
         Returns: boolean

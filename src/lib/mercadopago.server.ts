@@ -1,84 +1,53 @@
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
-import { PLAN_PRICES_BRL, type PaidPlanId } from "@/lib/plans";
+import { verifiedSubscription } from "@/lib/billing";
+import type { PaidPlanId } from "@/lib/plans";
 
 const GATEWAY_URL = "https://connector-gateway.lovable.dev/mercadopago";
-export const PUBLISHED_ORIGIN = "https://digikasa-property-pilot.lovable.app";
-
-export async function mercadopago<T = any>(path: string, init: { method?: string; body?: unknown; idempotencyKey?: string } = {}): Promise<T> {
-  const lovableKey = process.env.LOVABLE_API_KEY;
-  const connectionKey = process.env.MERCADOPAGO_CONNECTION_KEY;
-  if (!lovableKey || !connectionKey) throw new Error("Mercado Pago is not configured");
+export class MercadoPagoError extends Error {
+  constructor(public status: number, public detail: string) {
+    super(`Mercado Pago [${status}]: ${detail}`);
+  }
+}
+export async function mercadopago<T>(path: string, init: { method?: string; body?: unknown; idempotencyKey?: string } = {}): Promise<T> {
+  const lovableKey = process.env['LOVABLE_API_KEY'];
+  const connectionKey = process.env['MERCADOPAGO_CONNECTION_KEY'];
+  if (!lovableKey || !connectionKey) throw new Error("Mercado Pago não está configurado.");
   const response = await fetch(`${GATEWAY_URL}/${path}`, {
     method: init.method ?? "GET",
     headers: {
-      Authorization: `Bearer ${lovableKey}`,
-      "X-Connection-Api-Key": connectionKey,
-      "Content-Type": "application/json",
+      Authorization: `Bearer ${lovableKey}`, "X-Connection-Api-Key": connectionKey, "Content-Type": "application/json",
       ...(init.idempotencyKey ? { "X-Idempotency-Key": init.idempotencyKey } : {}),
     },
     ...(init.body ? { body: JSON.stringify(init.body) } : {}),
   });
   if (!response.ok) {
-    const text = await response.text();
-    console.error(`Mercado Pago ${path} failed [${response.status}]: ${text}`);
-    const err = new Error(`Mercado Pago ${path} failed [${response.status}]`) as Error & { status?: number };
-    err.status = response.status;
-    throw err;
+    const detail = await response.text();
+    console.error(`Mercado Pago failed [${response.status}]: ${detail}`);
+    throw new MercadoPagoError(response.status, detail);
   }
   return response.json() as Promise<T>;
 }
 
-/** Accept the browser origin only when it is exactly one of the app's own public hosts. */
-export function safeBackOrigin(origin: string | undefined) {
-  try {
-    const url = new URL(origin ?? "");
-    if (url.protocol === "https:" && !url.host.includes("--") && url.origin === PUBLISHED_ORIGIN) return url.origin;
-  } catch { /* fall through */ }
-  return PUBLISHED_ORIGIN;
-}
-
-type Preapproval = {
-  id: string; status: string; external_reference?: string; next_payment_date?: string;
-  auto_recurring?: { transaction_amount?: number; currency_id?: string };
-};
-
-/** Fetch the subscription from Mercado Pago and apply it to the app. Safe to run repeatedly. */
+/** Every caller uses the same provider verification and transactional update. */
 export async function syncSubscription(preapprovalId: string) {
-  const pre = await mercadopago<Preapproval>(`preapproval/${encodeURIComponent(preapprovalId)}`);
-  const ref = pre.external_reference ?? "";
-  if (!/^[0-9a-f-]{36}$/.test(ref)) return null;
-  const { data: sub } = await supabaseAdmin.from("crm_plan_subscriptions").select("*").eq("id", ref).maybeSingle();
+  const payload = await mercadopago<unknown>(`preapproval/${encodeURIComponent(preapprovalId)}`);
+  const { data: sub, error } = await supabaseAdmin.from("crm_plan_subscriptions")
+    .select("id, plan, user_id, status, mp_preapproval_id").eq("mp_preapproval_id", preapprovalId).maybeSingle();
+  if (error) throw error;
   if (!sub) return null;
-  if (sub.mp_preapproval_id && sub.mp_preapproval_id !== pre.id) return sub;
-
-  const amountOk = pre.auto_recurring?.transaction_amount === PLAN_PRICES_BRL[sub.plan as PaidPlanId] && pre.auto_recurring?.currency_id === "BRL";
-  const status = ["authorized", "paused", "cancelled"].includes(pre.status) ? pre.status : "pending";
-  const paidUntil = status === "authorized" && pre.next_payment_date ? pre.next_payment_date : sub.paid_until;
-  const { data: updated } = await supabaseAdmin.from("crm_plan_subscriptions")
-    .update({ status, mp_preapproval_id: pre.id, paid_until: paidUntil, updated_at: new Date().toISOString() })
-    .eq("id", sub.id).select("*").single();
-
-  if (status === "authorized" && amountOk) {
-    // A newer active subscription replaces older ones; cancel those at Mercado Pago so the buyer isn't charged twice.
-    await supabaseAdmin.from("crm_account_plans").upsert({ user_id: sub.user_id, plan: sub.plan }, { onConflict: "user_id" });
-    const { data: others } = await supabaseAdmin.from("crm_plan_subscriptions").select("id, mp_preapproval_id")
-      .eq("user_id", sub.user_id).neq("id", sub.id).in("status", ["authorized", "paused"]);
-    for (const o of others ?? []) {
-      if (o.mp_preapproval_id) await mercadopago(`preapproval/${o.mp_preapproval_id}`, { method: "PUT", body: { status: "cancelled" } }).catch(() => null);
-      await supabaseAdmin.from("crm_plan_subscriptions").update({ status: "cancelled", paid_until: new Date().toISOString() }).eq("id", o.id);
-    }
-  } else if (status !== "pending") {
-    await expireIfDue(sub.user_id);
-  }
-  return updated;
+  const pre = verifiedSubscription(payload, sub.plan as PaidPlanId);
+  if (pre.id !== preapprovalId || pre.external_reference !== sub.id) throw new Error("Assinatura não corresponde à conta.");
+  const { error: applyError } = await supabaseAdmin.rpc("crm_apply_subscription", {
+    _id: sub.id, _mp_id: pre.id, _status: pre.status, _paid_until: pre.paidUntil ?? "1970-01-01T00:00:00.000Z",
+  });
+  if (applyError) throw applyError;
+  return { status: sub.status === "cancelled" ? "cancelled" : pre.status };
 }
 
-/** Drop the account to Recruta when no subscription still covers today. */
-export async function expireIfDue(userId: string) {
-  const { data: subs } = await supabaseAdmin.from("crm_plan_subscriptions").select("status, paid_until").eq("user_id", userId);
-  const now = Date.now();
-  const covered = (subs ?? []).some((s) => s.status === "authorized" || (s.paid_until && new Date(s.paid_until).getTime() > now));
-  if (!covered && (subs ?? []).some((s) => s.status !== "pending")) {
-    await supabaseAdmin.from("crm_account_plans").upsert({ user_id: userId, plan: "recruta" }, { onConflict: "user_id" });
-  }
+/** Rotating recovery batch: successful syncs update updated_at, so later runs take the next oldest rows. */
+export async function subscriptionRecoveryIds() {
+  const { data, error } = await supabaseAdmin.from("crm_plan_subscriptions").select("id, mp_preapproval_id")
+    .not("mp_preapproval_id", "is", null).order("updated_at").order("id").limit(200);
+  if (error) throw error;
+  return data ?? [];
 }

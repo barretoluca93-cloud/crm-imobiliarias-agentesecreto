@@ -68,3 +68,13 @@
 - [x] Aplicar marca somente ao login, preservando o CRM interno.
 - [x] Exibir somente entrada por e-mail e senha como opção provisória da pergunta, sem alterar configurações de cadastro do Lovable Cloud.
 - [x] Conferir /auth e /, entrada inválida, computador e celular; compilação sem erros.
+
+## Pagamento dos planos
+- [x] Conectar Mercado Pago e conferir conta real em BRL, sem criar cobrança de teste.
+- [x] Registrar assinaturas privadas, validar confirmação e aplicar o plano atomicamente.
+- [x] Adicionar contratação, conferência e cancelamento à página Planos.
+- [x] Preparar recuperação horária de assinaturas, ativa após publicação.
+- [x] Verificar 69 testes e interface no computador e celular sem criar cobranças reais.
+- [ ] Registrar notificações de assinaturas no Mercado Pago: depende de publicação e configuração pelo usuário.
+- [ ] Validar autorização real de assinatura, renovação e cancelamento: depende de compra feita pelo usuário.
+- [ ] Executar a recuperação horária: depende do próximo salvamento e, para execução agendada, de publicação.

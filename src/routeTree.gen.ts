@@ -25,7 +25,6 @@ import { Route as AuthenticatedPlanoRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedPrivacidadeRouteImport } from './routes/_authenticated/privacidade'
 import { Route as AuthenticatedRelatoriosRouteImport } from './routes/_authenticated/relatorios'
 import { Route as AuthenticatedUsuariosRouteImport } from './routes/_authenticated/usuarios'
-import { Route as ApiPublicBillingDailySyncRouteImport } from './routes/api/public/billing-daily-sync'
 import { Route as ApiPublicMercadopagoWebhookRouteImport } from './routes/api/public/mercadopago-webhook'
 import { Route as ApiPublicV1ResourceRouteImport } from './routes/api/public/v1/$resource'
 import { Route as ApiPublicV1ColunasRouteImport } from './routes/api/public/v1/colunas'
@@ -122,12 +121,6 @@ const AuthenticatedUsuariosRoute = AuthenticatedUsuariosRouteImport.update({
   path: '/usuarios',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const ApiPublicBillingDailySyncRoute =
-  ApiPublicBillingDailySyncRouteImport.update({
-    id: '/api/public/billing-daily-sync',
-    path: '/api/public/billing-daily-sync',
-    getParentRoute: () => rootRouteImport,
-  } as any)
 const ApiPublicMercadopagoWebhookRoute =
   ApiPublicMercadopagoWebhookRouteImport.update({
     id: '/api/public/mercadopago-webhook',
@@ -217,7 +210,6 @@ export interface FileRoutesByFullPath {
   '/privacidade': typeof AuthenticatedPrivacidadeRoute
   '/relatorios': typeof AuthenticatedRelatoriosRoute
   '/usuarios': typeof AuthenticatedUsuariosRoute
-  '/api/public/billing-daily-sync': typeof ApiPublicBillingDailySyncRoute
   '/api/public/mercadopago-webhook': typeof ApiPublicMercadopagoWebhookRoute
   '/api/public/v1/$resource': typeof ApiPublicV1ResourceRouteWithChildren
   '/api/public/v1/colunas': typeof ApiPublicV1ColunasRoute
@@ -249,7 +241,6 @@ export interface FileRoutesByTo {
   '/privacidade': typeof AuthenticatedPrivacidadeRoute
   '/relatorios': typeof AuthenticatedRelatoriosRoute
   '/usuarios': typeof AuthenticatedUsuariosRoute
-  '/api/public/billing-daily-sync': typeof ApiPublicBillingDailySyncRoute
   '/api/public/mercadopago-webhook': typeof ApiPublicMercadopagoWebhookRoute
   '/api/public/v1/$resource': typeof ApiPublicV1ResourceRouteWithChildren
   '/api/public/v1/colunas': typeof ApiPublicV1ColunasRoute
@@ -283,7 +274,6 @@ export interface FileRoutesById {
   '/_authenticated/privacidade': typeof AuthenticatedPrivacidadeRoute
   '/_authenticated/relatorios': typeof AuthenticatedRelatoriosRoute
   '/_authenticated/usuarios': typeof AuthenticatedUsuariosRoute
-  '/api/public/billing-daily-sync': typeof ApiPublicBillingDailySyncRoute
   '/api/public/mercadopago-webhook': typeof ApiPublicMercadopagoWebhookRoute
   '/api/public/v1/$resource': typeof ApiPublicV1ResourceRouteWithChildren
   '/api/public/v1/colunas': typeof ApiPublicV1ColunasRoute
@@ -317,7 +307,6 @@ export interface FileRouteTypes {
     | '/privacidade'
     | '/relatorios'
     | '/usuarios'
-    | '/api/public/billing-daily-sync'
     | '/api/public/mercadopago-webhook'
     | '/api/public/v1/$resource'
     | '/api/public/v1/colunas'
@@ -349,7 +338,6 @@ export interface FileRouteTypes {
     | '/privacidade'
     | '/relatorios'
     | '/usuarios'
-    | '/api/public/billing-daily-sync'
     | '/api/public/mercadopago-webhook'
     | '/api/public/v1/$resource'
     | '/api/public/v1/colunas'
@@ -382,7 +370,6 @@ export interface FileRouteTypes {
     | '/_authenticated/privacidade'
     | '/_authenticated/relatorios'
     | '/_authenticated/usuarios'
-    | '/api/public/billing-daily-sync'
     | '/api/public/mercadopago-webhook'
     | '/api/public/v1/$resource'
     | '/api/public/v1/colunas'
@@ -403,7 +390,6 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
-  ApiPublicBillingDailySyncRoute: typeof ApiPublicBillingDailySyncRoute
   ApiPublicMercadopagoWebhookRoute: typeof ApiPublicMercadopagoWebhookRoute
   ApiPublicV1ResourceRoute: typeof ApiPublicV1ResourceRouteWithChildren
   ApiPublicV1ColunasRoute: typeof ApiPublicV1ColunasRoute
@@ -530,13 +516,6 @@ declare module '@tanstack/react-router' {
       fullPath: '/usuarios'
       preLoaderRoute: typeof AuthenticatedUsuariosRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
-    }
-    '/api/public/billing-daily-sync': {
-      id: '/api/public/billing-daily-sync'
-      path: '/api/public/billing-daily-sync'
-      fullPath: '/api/public/billing-daily-sync'
-      preLoaderRoute: typeof ApiPublicBillingDailySyncRouteImport
-      parentRoute: typeof rootRouteImport
     }
     '/api/public/mercadopago-webhook': {
       id: '/api/public/mercadopago-webhook'
@@ -711,7 +690,6 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
-  ApiPublicBillingDailySyncRoute: ApiPublicBillingDailySyncRoute,
   ApiPublicMercadopagoWebhookRoute: ApiPublicMercadopagoWebhookRoute,
   ApiPublicV1ResourceRoute: ApiPublicV1ResourceRouteWithChildren,
   ApiPublicV1ColunasRoute: ApiPublicV1ColunasRoute,
