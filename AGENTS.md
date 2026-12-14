@@ -43,7 +43,7 @@ use the editor.
 - Invitation activation derives the confirmed email from the authentication account record, never caller-supplied email claims, to prevent claiming someone else's workspace invitation.
 - Invoker database triggers reserve proposal values, settled sales, completed visits and winning-stage changes for workspace owners, including direct, shared and nested writes, so reports cannot be inflated by editors; ordinary lead, task and non-winning pipeline edits remain available.
 - Privacy review uses calendar-month inactivity thresholds without automatic erasure; confirmed owner-only erasure removes linked records and their personal audit snapshots, while exports paginate authorized workspace rows and never include credentials.
-- Changing a lead's assigned broker after creation is owner-only (DB trigger) so editors cannot inflate broker reports.
+- Reassigning a lead's broker is owner-only (trigger) to protect broker reports.
 
 - Lead option configuration lives in the columns manager: custom selection options belong to crm_lead_columns; legacy fields use embedded LeadListsPanel. Keep /listas redirecting into Leads for old links.
 
@@ -57,7 +57,7 @@ use the editor.
 
 - Account plans (recruta/agente/comando) live in crm_account_plans keyed by the workspace owner and are readable only by that user; plan changes are made by the platform admin or by verified Mercado Pago subscription confirmation, never directly by clients. Workspace, active-lead and user limits are enforced by an insert trigger raising `PLAN_LIMIT:<resource>:<n>`, translated by `planLimitMessage` in src/lib/plans.ts, so UI and API share the same rules. Feature gates (reports, AI) are UI-level via PlanGate.
 
-- Report data (getInsightsDataFn) checks the workspace owner plan server-side; PlanGate is only UI. Non-owner lead inserts drop caller broker_id (round-robin decides); proposals broker/status beyond Rascunho are owner-only.
+- Reports check the owner plan server-side (PlanGate is UI only); non-owners can't pick lead brokers or advance proposals past Rascunho.
 
 - Card billing uses Mercado Pago through its linked server-only connector; prices come from PLAN_PRICES_BRL. Owner-only checkout stores stable attempt keys; only the service-role transactional crm_apply_subscription RPC grants access after provider ID, reference, amount, currency and period validation. One open subscription per account prevents duplicate billing; cancellation keeps paid access and never overwrites unrelated manual grants.
 - Billing recovery runs as an hourly App Workflow, not a cron route or browser timer; webhook and return confirmation share the same verification helper, with guarded writes so repeat notifications cannot reauthorize a cancelled subscription.
