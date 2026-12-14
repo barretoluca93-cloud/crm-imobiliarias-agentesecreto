@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedAgendaRouteImport } from './routes/_authenticated/agenda'
+import { Route as AuthenticatedAgenteRouteImport } from './routes/_authenticated/agente'
 import { Route as AuthenticatedApiAreaRouteImport } from './routes/_authenticated/api-area'
 import { Route as AuthenticatedContextoRouteImport } from './routes/_authenticated/contexto'
 import { Route as AuthenticatedCrmRouteImport } from './routes/_authenticated/crm'
@@ -54,6 +55,11 @@ const AuthRoute = AuthRouteImport.update({
 const AuthenticatedAgendaRoute = AuthenticatedAgendaRouteImport.update({
   id: '/agenda',
   path: '/agenda',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedAgenteRoute = AuthenticatedAgenteRouteImport.update({
+  id: '/agente',
+  path: '/agente',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedApiAreaRoute = AuthenticatedApiAreaRouteImport.update({
@@ -179,6 +185,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/agenda': typeof AuthenticatedAgendaRoute
+  '/agente': typeof AuthenticatedAgenteRoute
   '/api-area': typeof AuthenticatedApiAreaRoute
   '/contexto': typeof AuthenticatedContextoRoute
   '/crm': typeof AuthenticatedCrmRoute
@@ -207,6 +214,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/agenda': typeof AuthenticatedAgendaRoute
+  '/agente': typeof AuthenticatedAgenteRoute
   '/api-area': typeof AuthenticatedApiAreaRoute
   '/contexto': typeof AuthenticatedContextoRoute
   '/crm': typeof AuthenticatedCrmRoute
@@ -237,6 +245,7 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/_authenticated/agenda': typeof AuthenticatedAgendaRoute
+  '/_authenticated/agente': typeof AuthenticatedAgenteRoute
   '/_authenticated/api-area': typeof AuthenticatedApiAreaRoute
   '/_authenticated/contexto': typeof AuthenticatedContextoRoute
   '/_authenticated/crm': typeof AuthenticatedCrmRoute
@@ -267,6 +276,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/agenda'
+    | '/agente'
     | '/api-area'
     | '/contexto'
     | '/crm'
@@ -295,6 +305,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/agenda'
+    | '/agente'
     | '/api-area'
     | '/contexto'
     | '/crm'
@@ -324,6 +335,7 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/auth'
     | '/_authenticated/agenda'
+    | '/_authenticated/agente'
     | '/_authenticated/api-area'
     | '/_authenticated/contexto'
     | '/_authenticated/crm'
@@ -393,6 +405,13 @@ declare module '@tanstack/react-router' {
       path: '/agenda'
       fullPath: '/agenda'
       preLoaderRoute: typeof AuthenticatedAgendaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/agente': {
+      id: '/_authenticated/agente'
+      path: '/agente'
+      fullPath: '/agente'
+      preLoaderRoute: typeof AuthenticatedAgenteRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/api-area': {
@@ -561,6 +580,7 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedAgendaRoute: typeof AuthenticatedAgendaRoute
+  AuthenticatedAgenteRoute: typeof AuthenticatedAgenteRoute
   AuthenticatedApiAreaRoute: typeof AuthenticatedApiAreaRoute
   AuthenticatedContextoRoute: typeof AuthenticatedContextoRoute
   AuthenticatedCrmRoute: typeof AuthenticatedCrmRoute
@@ -575,6 +595,7 @@ interface AuthenticatedRouteRouteChildren {
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAgendaRoute: AuthenticatedAgendaRoute,
+  AuthenticatedAgenteRoute: AuthenticatedAgenteRoute,
   AuthenticatedApiAreaRoute: AuthenticatedApiAreaRoute,
   AuthenticatedContextoRoute: AuthenticatedContextoRoute,
   AuthenticatedCrmRoute: AuthenticatedCrmRoute,
