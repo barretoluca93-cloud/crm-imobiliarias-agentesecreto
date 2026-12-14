@@ -70,9 +70,9 @@ function PlanPage() {
         <section aria-labelledby="current-plan" className="rounded-lg bg-accent p-6">
           <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Plano atual</p>
           <h2 id="current-plan" className="mt-1 text-2xl font-semibold">{current.name} · {current.price}</h2>
-          <dl className="mt-5 grid gap-4 sm:grid-cols-3">
+          {data.usage ? <dl className="mt-5 grid gap-4 sm:grid-cols-3">
             {USAGE.map(({ key, label }) => {
-              const used = data.usage[key];
+              const used = data.usage?.[key] ?? 0;
               const limit = data.limits[key];
               const pct = limit ? Math.min(100, Math.round((used / limit) * 100)) : 0;
               return (
@@ -83,7 +83,7 @@ function PlanPage() {
                 </div>
               );
             })}
-          </dl>
+          </dl> : <p className="mt-3 text-sm text-muted-foreground">O uso da conta é visível somente para o titular.</p>}
         </section>
       ) : isPending ? <p className="text-sm text-muted-foreground">Carregando plano…</p> : null}
 

@@ -5,7 +5,7 @@ import type { PlanId, PlanResource } from "@/lib/plans";
 
 export type AccountPlanStatus = {
   plan: PlanId;
-  usage: Record<PlanResource, number>;
+  usage: Record<PlanResource, number> | null;
   limits: Record<PlanResource, number | null>;
 };
 
