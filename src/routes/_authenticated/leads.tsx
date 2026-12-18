@@ -10,6 +10,8 @@ import { AuditDialog } from "@/components/AuditDialog";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { duplicateLeadIds } from "@/lib/crm-insights";
+import { buildLeadPayload } from "@/lib/lead-payload";
+import { alertBadgeClass, tempBadgeClass } from "@/lib/lead-badges";
 import { useWorkspace } from "@/components/WorkspaceProvider";
 import { LeadFormDialog, type LeadFormValues } from "@/components/LeadFormDialog";
 import { Badge } from "@/components/ui/badge";
@@ -17,7 +19,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { enrichLead, type CrmLeadColumn, type CrmLeadRow, type FollowUpAlert, type LeadColumnType } from "@/lib/crm-constants";
+import { enrichLead, type CrmLeadColumn, type CrmLeadRow, type LeadColumnType } from "@/lib/crm-constants";
 import { updateLeadColumnOptionsFn, createLeadColumnFn, createLeadFn, deleteLeadColumnFn, deleteLeadFn, updateLeadFn } from "@/lib/crm.functions";
 import { getOptionLabels, loadSelectedWorkspace, workspaceQueryOptions } from "@/lib/crm-queries";
 
@@ -36,18 +38,6 @@ export const Route = createFileRoute("/_authenticated/leads")({
   loader: ({ context }) => loadSelectedWorkspace(context.queryClient),
   component: LeadsPage,
 });
-
-function alertBadgeClass(alert: FollowUpAlert): string {
-  if (alert === "AÇÃO ATRASADA") return "crm-badge-danger";
-  if (alert === "RETOMAR CONTATO") return "crm-badge-warn";
-  return "crm-badge-ok";
-}
-
-function tempBadgeClass(temp: string): string {
-  if (temp === "Quente") return "crm-badge-danger";
-  if (temp === "Morno") return "crm-badge-warn";
-  return "crm-badge-cold";
-}
 
 function InlineCustomCell({
   column,
@@ -181,27 +171,7 @@ function LeadsPage() {
   async function handleSave(values: LeadFormValues) {
     setSaving(true);
     try {
-      const customFields: Record<string, string | number | null> = {};
-      for (const col of leadColumns) {
-        const raw = (values.custom_fields[col.column_key] ?? "").trim();
-        if (raw === "") {
-          customFields[col.column_key] = null;
-        } else if (col.data_type === "number") {
-          const num = Number(raw.replace(",", "."));
-          if (!Number.isFinite(num)) throw new Error(`Valor numérico inválido em "${col.label}".`);
-          customFields[col.column_key] = num;
-        } else {
-          customFields[col.column_key] = raw;
-        }
-      }
-      const payload = {
-        ...values,
-        ultimo_contato: values.ultimo_contato || null,
-        data_proxima_acao: values.data_proxima_acao || null,
-        data_visita: values.data_visita || null,
-        valor_proposta: values.valor_proposta ? Number(values.valor_proposta) : null,
-        ...(leadColumns.length > 0 ? { custom_fields: customFields } : {}),
-      };
+      const payload = buildLeadPayload(values, leadColumns);
       if (editingLead) {
         await updateLead({ data: { workspaceId, id: editingLead.id, patch: payload } });
         toast.success("Lead atualizado.");
