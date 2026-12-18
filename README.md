@@ -1,14 +1,18 @@
-# Welcome to your Lovable project
+# Agente Secreto - CRM para Imobiliárias
+
+Crie um CRM para a imobiliária como na planilha anexada. Adicione a área de API, na qual é possível fazer requisições ilimitadas e tem acesso a tudo no CRM, podendo alterar e adicionar dados.
 
 This project was built with [Lovable](https://lovable.dev).
 
+**Live app**: https://crm-imobiliarias-agentesecreto.lovable.app
+
 ## Build with Lovable
 
-Open your project in the [Lovable editor](https://lovable.dev) and keep building.
+Continue developing this project in the [Lovable editor](https://lovable.dev/projects/60c4b96e-5984-49c6-b0e7-8a89cd499604).
 
 - **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: connect the project to GitHub and every change made in Lovable is committed straight to your repository.
-- **Full ownership**: this code is yours. Push to your repository and your changes sync back into Lovable, ready for your next prompt.
+- **Stay in sync**: every change made in Lovable is committed straight to this repository.
+- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
 
 ## Development
 
@@ -20,10 +24,3 @@ cd <repository-name>
 npm i
 npm run dev
 ```
-
-## Built with
-
-- TanStack Start
-- TypeScript
-- React
-- Tailwind CSS
