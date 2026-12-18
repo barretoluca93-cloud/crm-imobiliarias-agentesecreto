@@ -78,3 +78,9 @@
 - [ ] Registrar notificações de assinaturas no Mercado Pago: depende de publicação e configuração pelo usuário.
 - [ ] Validar autorização real de assinatura, renovação e cancelamento: depende de compra feita pelo usuário.
 - [ ] Executar a recuperação horária: depende do próximo salvamento e, para execução agendada, de publicação.
+
+## Relatórios de conversas do agente
+- [ ] Criar registros privados por empreendimento e lead, preservando exclusão LGPD e histórico.
+- [ ] Adicionar tabela, detalhes e cadastro/edição nos Relatórios.
+- [ ] Disponibilizar consulta, cadastro, edição e exclusão pela API documentada.
+- [ ] Verificar testes, permissões e interface; aplicar atualização de pacote obrigatória.

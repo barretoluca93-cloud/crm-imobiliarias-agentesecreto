@@ -31,6 +31,7 @@ import { Route as ApiPublicMercadopagoWebhookRouteImport } from './routes/api/pu
 import { Route as ApiPublicV1ResourceRouteImport } from './routes/api/public/v1/$resource'
 import { Route as ApiPublicV1ColunasRouteImport } from './routes/api/public/v1/colunas'
 import { Route as ApiPublicV1ContextoRouteImport } from './routes/api/public/v1/contexto'
+import { Route as ApiPublicV1ConversasRouteImport } from './routes/api/public/v1/conversas'
 import { Route as ApiPublicV1DuplicadosRouteImport } from './routes/api/public/v1/duplicados'
 import { Route as ApiPublicV1EventosRouteImport } from './routes/api/public/v1/eventos'
 import { Route as ApiPublicV1LeadsRouteImport } from './routes/api/public/v1/leads'
@@ -39,6 +40,7 @@ import { Route as ApiPublicV1OpenapiRouteImport } from './routes/api/public/v1/o
 import { Route as ApiPublicV1PainelRouteImport } from './routes/api/public/v1/painel'
 import { Route as ApiWorkflowsWorkflowIdStepsRouteImport } from './routes/api/workflows/$workflowId/steps'
 import { Route as ApiPublicV1ResourceIdRouteImport } from './routes/api/public/v1/$resource.$id'
+import { Route as ApiPublicV1ConversasIdRouteImport } from './routes/api/public/v1/conversas.$id'
 import { Route as ApiPublicV1LeadsIdRouteImport } from './routes/api/public/v1/leads.$id'
 import { Route as ApiPublicV1ListasIdRouteImport } from './routes/api/public/v1/listas.$id'
 
@@ -154,6 +156,11 @@ const ApiPublicV1ContextoRoute = ApiPublicV1ContextoRouteImport.update({
   path: '/api/public/v1/contexto',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicV1ConversasRoute = ApiPublicV1ConversasRouteImport.update({
+  id: '/api/public/v1/conversas',
+  path: '/api/public/v1/conversas',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicV1DuplicadosRoute = ApiPublicV1DuplicadosRouteImport.update({
   id: '/api/public/v1/duplicados',
   path: '/api/public/v1/duplicados',
@@ -195,6 +202,11 @@ const ApiPublicV1ResourceIdRoute = ApiPublicV1ResourceIdRouteImport.update({
   path: '/$id',
   getParentRoute: () => ApiPublicV1ResourceRoute,
 } as any)
+const ApiPublicV1ConversasIdRoute = ApiPublicV1ConversasIdRouteImport.update({
+  id: '/$id',
+  path: '/$id',
+  getParentRoute: () => ApiPublicV1ConversasRoute,
+} as any)
 const ApiPublicV1LeadsIdRoute = ApiPublicV1LeadsIdRouteImport.update({
   id: '/$id',
   path: '/$id',
@@ -228,6 +240,7 @@ export interface FileRoutesByFullPath {
   '/api/public/v1/$resource': typeof ApiPublicV1ResourceRouteWithChildren
   '/api/public/v1/colunas': typeof ApiPublicV1ColunasRoute
   '/api/public/v1/contexto': typeof ApiPublicV1ContextoRoute
+  '/api/public/v1/conversas': typeof ApiPublicV1ConversasRouteWithChildren
   '/api/public/v1/duplicados': typeof ApiPublicV1DuplicadosRoute
   '/api/public/v1/eventos': typeof ApiPublicV1EventosRoute
   '/api/public/v1/leads': typeof ApiPublicV1LeadsRouteWithChildren
@@ -236,6 +249,7 @@ export interface FileRoutesByFullPath {
   '/api/public/v1/painel': typeof ApiPublicV1PainelRoute
   '/api/workflows/$workflowId/steps': typeof ApiWorkflowsWorkflowIdStepsRoute
   '/api/public/v1/$resource/$id': typeof ApiPublicV1ResourceIdRoute
+  '/api/public/v1/conversas/$id': typeof ApiPublicV1ConversasIdRoute
   '/api/public/v1/leads/$id': typeof ApiPublicV1LeadsIdRoute
   '/api/public/v1/listas/$id': typeof ApiPublicV1ListasIdRoute
 }
@@ -261,6 +275,7 @@ export interface FileRoutesByTo {
   '/api/public/v1/$resource': typeof ApiPublicV1ResourceRouteWithChildren
   '/api/public/v1/colunas': typeof ApiPublicV1ColunasRoute
   '/api/public/v1/contexto': typeof ApiPublicV1ContextoRoute
+  '/api/public/v1/conversas': typeof ApiPublicV1ConversasRouteWithChildren
   '/api/public/v1/duplicados': typeof ApiPublicV1DuplicadosRoute
   '/api/public/v1/eventos': typeof ApiPublicV1EventosRoute
   '/api/public/v1/leads': typeof ApiPublicV1LeadsRouteWithChildren
@@ -269,6 +284,7 @@ export interface FileRoutesByTo {
   '/api/public/v1/painel': typeof ApiPublicV1PainelRoute
   '/api/workflows/$workflowId/steps': typeof ApiWorkflowsWorkflowIdStepsRoute
   '/api/public/v1/$resource/$id': typeof ApiPublicV1ResourceIdRoute
+  '/api/public/v1/conversas/$id': typeof ApiPublicV1ConversasIdRoute
   '/api/public/v1/leads/$id': typeof ApiPublicV1LeadsIdRoute
   '/api/public/v1/listas/$id': typeof ApiPublicV1ListasIdRoute
 }
@@ -296,6 +312,7 @@ export interface FileRoutesById {
   '/api/public/v1/$resource': typeof ApiPublicV1ResourceRouteWithChildren
   '/api/public/v1/colunas': typeof ApiPublicV1ColunasRoute
   '/api/public/v1/contexto': typeof ApiPublicV1ContextoRoute
+  '/api/public/v1/conversas': typeof ApiPublicV1ConversasRouteWithChildren
   '/api/public/v1/duplicados': typeof ApiPublicV1DuplicadosRoute
   '/api/public/v1/eventos': typeof ApiPublicV1EventosRoute
   '/api/public/v1/leads': typeof ApiPublicV1LeadsRouteWithChildren
@@ -304,6 +321,7 @@ export interface FileRoutesById {
   '/api/public/v1/painel': typeof ApiPublicV1PainelRoute
   '/api/workflows/$workflowId/steps': typeof ApiWorkflowsWorkflowIdStepsRoute
   '/api/public/v1/$resource/$id': typeof ApiPublicV1ResourceIdRoute
+  '/api/public/v1/conversas/$id': typeof ApiPublicV1ConversasIdRoute
   '/api/public/v1/leads/$id': typeof ApiPublicV1LeadsIdRoute
   '/api/public/v1/listas/$id': typeof ApiPublicV1ListasIdRoute
 }
@@ -331,6 +349,7 @@ export interface FileRouteTypes {
     | '/api/public/v1/$resource'
     | '/api/public/v1/colunas'
     | '/api/public/v1/contexto'
+    | '/api/public/v1/conversas'
     | '/api/public/v1/duplicados'
     | '/api/public/v1/eventos'
     | '/api/public/v1/leads'
@@ -339,6 +358,7 @@ export interface FileRouteTypes {
     | '/api/public/v1/painel'
     | '/api/workflows/$workflowId/steps'
     | '/api/public/v1/$resource/$id'
+    | '/api/public/v1/conversas/$id'
     | '/api/public/v1/leads/$id'
     | '/api/public/v1/listas/$id'
   fileRoutesByTo: FileRoutesByTo
@@ -364,6 +384,7 @@ export interface FileRouteTypes {
     | '/api/public/v1/$resource'
     | '/api/public/v1/colunas'
     | '/api/public/v1/contexto'
+    | '/api/public/v1/conversas'
     | '/api/public/v1/duplicados'
     | '/api/public/v1/eventos'
     | '/api/public/v1/leads'
@@ -372,6 +393,7 @@ export interface FileRouteTypes {
     | '/api/public/v1/painel'
     | '/api/workflows/$workflowId/steps'
     | '/api/public/v1/$resource/$id'
+    | '/api/public/v1/conversas/$id'
     | '/api/public/v1/leads/$id'
     | '/api/public/v1/listas/$id'
   id:
@@ -398,6 +420,7 @@ export interface FileRouteTypes {
     | '/api/public/v1/$resource'
     | '/api/public/v1/colunas'
     | '/api/public/v1/contexto'
+    | '/api/public/v1/conversas'
     | '/api/public/v1/duplicados'
     | '/api/public/v1/eventos'
     | '/api/public/v1/leads'
@@ -406,6 +429,7 @@ export interface FileRouteTypes {
     | '/api/public/v1/painel'
     | '/api/workflows/$workflowId/steps'
     | '/api/public/v1/$resource/$id'
+    | '/api/public/v1/conversas/$id'
     | '/api/public/v1/leads/$id'
     | '/api/public/v1/listas/$id'
   fileRoutesById: FileRoutesById
@@ -418,6 +442,7 @@ export interface RootRouteChildren {
   ApiPublicV1ResourceRoute: typeof ApiPublicV1ResourceRouteWithChildren
   ApiPublicV1ColunasRoute: typeof ApiPublicV1ColunasRoute
   ApiPublicV1ContextoRoute: typeof ApiPublicV1ContextoRoute
+  ApiPublicV1ConversasRoute: typeof ApiPublicV1ConversasRouteWithChildren
   ApiPublicV1DuplicadosRoute: typeof ApiPublicV1DuplicadosRoute
   ApiPublicV1EventosRoute: typeof ApiPublicV1EventosRoute
   ApiPublicV1LeadsRoute: typeof ApiPublicV1LeadsRouteWithChildren
@@ -583,6 +608,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicV1ContextoRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/v1/conversas': {
+      id: '/api/public/v1/conversas'
+      path: '/api/public/v1/conversas'
+      fullPath: '/api/public/v1/conversas'
+      preLoaderRoute: typeof ApiPublicV1ConversasRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/v1/duplicados': {
       id: '/api/public/v1/duplicados'
       path: '/api/public/v1/duplicados'
@@ -638,6 +670,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/api/public/v1/$resource/$id'
       preLoaderRoute: typeof ApiPublicV1ResourceIdRouteImport
       parentRoute: typeof ApiPublicV1ResourceRoute
+    }
+    '/api/public/v1/conversas/$id': {
+      id: '/api/public/v1/conversas/$id'
+      path: '/$id'
+      fullPath: '/api/public/v1/conversas/$id'
+      preLoaderRoute: typeof ApiPublicV1ConversasIdRouteImport
+      parentRoute: typeof ApiPublicV1ConversasRoute
     }
     '/api/public/v1/leads/$id': {
       id: '/api/public/v1/leads/$id'
@@ -706,6 +745,17 @@ const ApiPublicV1ResourceRouteChildren: ApiPublicV1ResourceRouteChildren = {
 const ApiPublicV1ResourceRouteWithChildren =
   ApiPublicV1ResourceRoute._addFileChildren(ApiPublicV1ResourceRouteChildren)
 
+interface ApiPublicV1ConversasRouteChildren {
+  ApiPublicV1ConversasIdRoute: typeof ApiPublicV1ConversasIdRoute
+}
+
+const ApiPublicV1ConversasRouteChildren: ApiPublicV1ConversasRouteChildren = {
+  ApiPublicV1ConversasIdRoute: ApiPublicV1ConversasIdRoute,
+}
+
+const ApiPublicV1ConversasRouteWithChildren =
+  ApiPublicV1ConversasRoute._addFileChildren(ApiPublicV1ConversasRouteChildren)
+
 interface ApiPublicV1LeadsRouteChildren {
   ApiPublicV1LeadsIdRoute: typeof ApiPublicV1LeadsIdRoute
 }
@@ -736,6 +786,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiPublicV1ResourceRoute: ApiPublicV1ResourceRouteWithChildren,
   ApiPublicV1ColunasRoute: ApiPublicV1ColunasRoute,
   ApiPublicV1ContextoRoute: ApiPublicV1ContextoRoute,
+  ApiPublicV1ConversasRoute: ApiPublicV1ConversasRouteWithChildren,
   ApiPublicV1DuplicadosRoute: ApiPublicV1DuplicadosRoute,
   ApiPublicV1EventosRoute: ApiPublicV1EventosRoute,
   ApiPublicV1LeadsRoute: ApiPublicV1LeadsRouteWithChildren,

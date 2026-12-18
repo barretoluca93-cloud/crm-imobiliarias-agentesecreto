@@ -246,6 +246,13 @@
       "when": 1797289124935,
       "tag": "0034_audit_actor_and_settings",
       "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1797564708109,
+      "tag": "0035_agent_conversation_reports",
+      "breakpoints": true
     }
   ]
 }

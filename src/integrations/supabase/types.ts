@@ -120,6 +120,79 @@ export type Database = {
           },
         ]
       }
+      crm_agent_conversations: {
+        Row: {
+          agent_name: string
+          channel: string
+          conversation: string
+          created_at: string
+          external_id: string | null
+          final_sentiment: string
+          id: string
+          improvement_tips: string
+          initial_sentiment: string
+          lead_id: string
+          occurred_at: string
+          resolution: string
+          status: string
+          summary: string
+          updated_at: string
+          workspace_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          agent_name: string
+          channel?: string
+          conversation: string
+          created_at?: string
+          external_id?: string | null
+          final_sentiment?: string
+          id?: string
+          improvement_tips?: string
+          initial_sentiment?: string
+          lead_id: string
+          occurred_at?: string
+          resolution?: string
+          status?: string
+          summary?: string
+          updated_at?: string
+          workspace_id: string
+        }
+        Update: {
+          agent_name?: string
+          channel?: string
+          conversation?: string
+          created_at?: string
+          external_id?: string | null
+          final_sentiment?: string
+          id?: string
+          improvement_tips?: string
+          initial_sentiment?: string
+          lead_id?: string
+          occurred_at?: string
+          resolution?: string
+          status?: string
+          summary?: string
+          updated_at?: string
+          workspace_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "crm_agent_conversations_lead_id_fkey"
+            columns: ["lead_id"]
+            isOneToOne: false
+            referencedRelation: "crm_leads"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "crm_agent_conversations_workspace_id_fkey"
+            columns: ["workspace_id"]
+            isOneToOne: false
+            referencedRelation: "crm_workspaces"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       crm_api_keys: {
         Row: {
           created_at: string
@@ -1281,6 +1354,10 @@ export type Database = {
       }
       crm_account_plan: { Args: { _owner: string }; Returns: string }
       crm_account_usage: { Args: { _owner: string }; Returns: Json }
+      crm_agent_reports_allowed: {
+        Args: { _workspace_id: string }
+        Returns: boolean
+      }
       crm_apply_subscription: {
         Args: {
           _id: string
