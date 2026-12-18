@@ -1,5 +1,12 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { enrichLead, type CrmLeadRow } from "@/lib/crm-constants";
+import type { SupabaseClient } from "@supabase/supabase-js";
+import type { Database } from "@/integrations/supabase/types";
+
+async function enrichWithPipelines(client: SupabaseClient<Database>, workspaceId: string, lead: CrmLeadRow) {
+  const { loadPipelineOutcomes } = await import("@/lib/pipeline-outcomes.server");
+  return enrichLead(lead, undefined, await loadPipelineOutcomes(client, workspaceId));
+}
 import { leadPatchSchema, toLeadUpdate } from "@/lib/crm-schemas";
 
 async function findLeadByIdOrCode(workspaceId: string, idOrCode: string) {
@@ -36,7 +43,7 @@ async function handleUpdate(request: Request, idOrCode: string) {
   const updatePayload = toLeadUpdate(parsed.data, existing.historico, existing.custom_fields);
 
   if (Object.keys(updatePayload).length === 0) {
-    return apiJson({ data: enrichLead(existing as CrmLeadRow) });
+    return apiJson({ data: await enrichWithPipelines(auth.db, auth.workspaceId, existing as CrmLeadRow) });
   }
 
   const supabaseAdmin = auth.db;
@@ -50,7 +57,7 @@ async function handleUpdate(request: Request, idOrCode: string) {
   if (error) return apiJson({ error: error.message }, 400);
   const { startPendingDeliveries } = await import("@/lib/webhooks.server");
   await startPendingDeliveries(auth.workspaceId, updated.id);
-  return apiJson({ data: enrichLead(updated as CrmLeadRow) });
+  return apiJson({ data: await enrichWithPipelines(auth.db, auth.workspaceId, updated as CrmLeadRow) });
 }
 
 export const Route = createFileRoute("/api/public/v1/leads/$id")({
@@ -68,7 +75,7 @@ export const Route = createFileRoute("/api/public/v1/leads/$id")({
         const { data, error } = await findLeadByIdOrCode(auth.workspaceId, params.id);
         if (error) return apiJson({ error: error.message }, 500);
         if (!data) return apiJson({ error: "Lead não encontrado" }, 404);
-        return apiJson({ data: enrichLead(data as CrmLeadRow) });
+        return apiJson({ data: await enrichWithPipelines(auth.db, auth.workspaceId, data as CrmLeadRow) });
       },
       PATCH: async ({ request, params }) => handleUpdate(request, params.id),
       PUT: async ({ request, params }) => handleUpdate(request, params.id),

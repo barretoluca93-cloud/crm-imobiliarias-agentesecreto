@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
-import { enrichLead, type CrmLeadRow } from "@/lib/crm-constants";
+import { enrichLead, todayIsoDate, type CrmLeadRow } from "@/lib/crm-constants";
 import { leadInputSchema, toLeadInsert } from "@/lib/crm-schemas";
 import { normalizePhone } from "@/lib/crm-insights";
 
@@ -12,7 +12,7 @@ export const Route = createFileRoute("/api/public/v1/leads")({
         return apiOptionsResponse();
       },
       GET: async ({ request }) => {
-        const { apiJson, authenticateApiRequest } = await import("@/lib/api-auth.server");
+        const { apiJson, authenticateApiRequest, isUuid } = await import("@/lib/api-auth.server");
         const auth = await authenticateApiRequest(request);
         if (!auth.ok) return auth.response;
 
@@ -37,6 +37,9 @@ export const Route = createFileRoute("/api/public/v1/leads")({
         if (temperatura) query = query.eq("temperatura", temperatura);
         if (phone) query = query.eq("phone_normalized", normalizePhone(phone));
         const pipelineId = url.searchParams.get("pipeline_id"), brokerId = url.searchParams.get("broker_id"), propertyId = url.searchParams.get("property_id");
+        for (const [name, value] of [["pipeline_id", pipelineId], ["broker_id", brokerId], ["property_id", propertyId]] as const) {
+          if (value && !isUuid(value)) return apiJson({ error: `Use um UUID válido em ${name}` }, 400);
+        }
         if (pipelineId) query = query.eq("pipeline_id", pipelineId);
         if (brokerId) query = query.eq("broker_id", brokerId);
         if (propertyId) query = query.eq("property_id", propertyId);
@@ -48,18 +51,12 @@ export const Route = createFileRoute("/api/public/v1/leads")({
         const { data, error, count } = await query;
         if (error) return apiJson({ error: error.message }, 500);
 
-        let items = ((data ?? []) as CrmLeadRow[]).map((row) => enrichLead(row));
+        const { loadPipelineOutcomes } = await import("@/lib/pipeline-outcomes.server");
+        const pipelines = await loadPipelineOutcomes(supabaseAdmin, auth.workspaceId);
+        const today = todayIsoDate();
+        let items = ((data ?? []) as CrmLeadRow[]).map((row) => enrichLead(row, today, pipelines));
         if (alerta) {
           items = items.filter((item) => item.alerta_followup.toLowerCase() === alerta.toLowerCase());
-        }
-        if (search) {
-          items = items.filter(
-            (item) =>
-              item.nome.toLowerCase().includes(search) ||
-              (item.code ?? "").toLowerCase().includes(search) ||
-              item.whatsapp.toLowerCase().includes(search) ||
-              item.email.toLowerCase().includes(search),
-          );
         }
 
         return apiJson({ count: items.length, total: count ?? 0, limit, offset, has_more: offset + (data?.length ?? 0) < (count ?? 0), data: items });
@@ -101,7 +98,10 @@ export const Route = createFileRoute("/api/public/v1/leads")({
           await startPendingDeliveries(auth.workspaceId, created.id);
         }
 
-        const enriched = createdRows.map((row) => enrichLead(row));
+        const { loadPipelineOutcomes } = await import("@/lib/pipeline-outcomes.server");
+        const pipelines = await loadPipelineOutcomes(supabaseAdmin, auth.workspaceId);
+        const today = todayIsoDate();
+        const enriched = createdRows.map((row) => enrichLead(row, today, pipelines));
         return apiJson(isBatch ? { count: enriched.length, data: enriched } : { data: enriched[0] }, 201);
       },
     },

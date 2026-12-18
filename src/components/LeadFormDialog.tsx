@@ -55,7 +55,7 @@ function emptyForm(): LeadFormValues {
     origem_lead: "WhatsApp",
     campanha_anuncio: "",
     interesse_principal: "Morar",
-    tipo_unidade: "Padrão - 64 m²",
+    tipo_unidade: "",
     finalidade: "Moradia própria",
     faixa_renda: "",
     forma_pagamento: "",

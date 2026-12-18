@@ -32,7 +32,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { enrichLead, type CrmLeadRow, type EnrichedLead } from "@/lib/crm-constants";
+import { enrichLead, todayIsoDate, type CrmLeadRow, type EnrichedLead } from "@/lib/crm-constants";
 import { createLeadFn, updateLeadFn } from "@/lib/crm.functions";
 import { getOptionLabels, workspaceQueryOptions } from "@/lib/crm-queries";
 import { alertBadgeClass, alertLabel, tempBadgeClass } from "@/lib/lead-badges";
@@ -80,7 +80,7 @@ export function PipelineBoard() {
     () => new Map(data.relations.brokers.map((b) => [b.id, b.name])),
     [data.relations.brokers],
   );
-  const enriched = useMemo(() => data.leads.map((l) => enrichLead(l)), [data.leads]);
+  const enriched = useMemo(() => { const today = todayIsoDate(); return data.leads.map((l) => enrichLead(l, today, data.relations.pipelines)); }, [data.leads, data.relations.pipelines]);
   const countByPipeline = useMemo(() => {
     const counts = new Map<string, number>();
     for (const lead of data.leads) {

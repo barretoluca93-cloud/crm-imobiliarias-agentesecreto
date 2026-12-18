@@ -12,13 +12,14 @@ import { Table, TableHeader, TableHead, TableRow, TableBody, TableCell } from "@
 import { insightsOptions } from "@/lib/operations-queries";
 import { workspaceQueryOptions } from "@/lib/crm-queries";
 import { groupCounts, isWon } from "@/lib/crm-insights";
+import { crmIsoDate } from "@/lib/crm-constants";
 import { downloadData, recordsToCsv } from "@/lib/export-data";
 export function ReportsScreen() {
   const { workspaceId, workspace } = useWorkspace();
   const { data: base } = useSuspenseQuery(workspaceQueryOptions(workspaceId));
   const { data } = useSuspenseQuery(insightsOptions(workspaceId));
   const [start, setStart] = useState(""), [end, setEnd] = useState("");
-  const inPeriod = (date: string) => (!start || date.slice(0, 10) >= start) && (!end || date.slice(0, 10) <= end);
+  const inPeriod = (value: string) => { const date = crmIsoDate(value); return (!start || date >= start) && (!end || date <= end); };
   const leads = base.leads.filter((l) => inPeriod(l.data_entrada));
   const won = leads.filter((l) => isWon(l, data.pipelines));
   const visits = data.activities.filter((a) => a['activity_type'] === 'Visita' && inPeriod(String(a['starts_at'])));

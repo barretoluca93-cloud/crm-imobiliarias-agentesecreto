@@ -1,4 +1,5 @@
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { todayIsoDate } from "@/lib/crm-constants";
 import { useServerFn } from "@tanstack/react-start";
 import { ChevronLeft, ChevronRight, Eye, History, Images, Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { useState, type FormEvent } from "react";
@@ -33,7 +34,7 @@ function toDraft(resource: Resource, record: RecordRow | null): Draft {
     else if (field.type === "datetime-local" && typeof value === "string") {
       const date = new Date(value);
       draft[field.key] = new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
-    } else draft[field.key] = value === null || value === undefined ? String(field.default ?? (field.type === "date" && field.key === "received_on" ? new Date().toISOString().slice(0, 10) : "")) : String(value);
+    } else draft[field.key] = value === null || value === undefined ? String(field.default ?? (field.type === "date" && field.key === "received_on" ? todayIsoDate() : "")) : String(value);
   }
   return draft;
 }

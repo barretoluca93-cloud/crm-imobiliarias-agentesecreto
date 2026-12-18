@@ -19,7 +19,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { enrichLead, type CrmLeadColumn, type CrmLeadRow, type LeadColumnType } from "@/lib/crm-constants";
+import { enrichLead, todayIsoDate, type CrmLeadColumn, type CrmLeadRow, type LeadColumnType } from "@/lib/crm-constants";
 import { updateLeadColumnOptionsFn, createLeadColumnFn, createLeadFn, deleteLeadColumnFn, deleteLeadFn, updateLeadFn } from "@/lib/crm.functions";
 import { getOptionLabels, loadSelectedWorkspace, workspaceQueryOptions } from "@/lib/crm-queries";
 
@@ -144,7 +144,7 @@ function LeadsPage() {
   const leadColumns = data.leadColumns;
   const canEdit = data.access.canEdit;
 
-  const enriched = useMemo(() => data.leads.map((l) => enrichLead(l)), [data.leads]);
+  const enriched = useMemo(() => { const today = todayIsoDate(); return data.leads.map((l) => enrichLead(l, today, data.relations.pipelines)); }, [data.leads, data.relations.pipelines]);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();

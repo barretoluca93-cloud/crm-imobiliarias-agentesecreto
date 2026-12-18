@@ -1,4 +1,4 @@
-import type { CrmLeadRow } from "@/lib/crm-constants";
+import { crmIsoDate, type CrmLeadRow } from "@/lib/crm-constants";
 import type { RecordRow } from "@/lib/operations";
 export function normalizePhone(phone: string): string {
   const digits = phone.replace(/\D/g, "");
@@ -40,7 +40,7 @@ export function groupCounts(values: readonly string[]): { label: string; count: 
 export function goalAchievement(goal: RecordRow, leads: readonly CrmLeadRow[], activities: readonly RecordRow[], proposals: readonly RecordRow[], pipelines: readonly RecordRow[]): number {
   const broker = goal['broker_id'];
   const start = String(goal['starts_on']), end = String(goal['ends_on']);
-  const inPeriod = (date: string) => date.slice(0, 10) >= start && date.slice(0, 10) <= end;
+  const inPeriod = (value: string) => { const date = crmIsoDate(value); return date >= start && date <= end; };
   const assigned = (id: unknown) => !broker || broker === id;
   if (goal['metric'] === 'Leads') return leads.filter((l) => assigned(l.broker_id) && inPeriod(l.data_entrada)).length;
   if (goal['metric'] === 'Visitas') return activities.filter((a) => assigned(a['broker_id']) && a['activity_type'] === 'Visita' && a['status'] === 'Concluída' && inPeriod(String(a['starts_at']))).length;

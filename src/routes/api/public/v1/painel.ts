@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { computeDashboardMetrics, DEFAULT_LISTS, enrichLead, type CrmLeadRow } from "@/lib/crm-constants";
+import { computeDashboardMetrics, DEFAULT_LISTS, enrichLead, todayIsoDate, type CrmLeadRow } from "@/lib/crm-constants";
 
 export const Route = createFileRoute("/api/public/v1/painel")({
   server: {
@@ -32,8 +32,11 @@ export const Route = createFileRoute("/api/public/v1/painel")({
         }
 
         const stageLabels = stages?.length ? stages.map((s) => s.label) : [...DEFAULT_LISTS.etapa_funil];
-        const enriched = ((leads ?? []) as CrmLeadRow[]).map((row) => enrichLead(row));
-        const metrics = computeDashboardMetrics(enriched, stageLabels);
+        const { loadPipelineOutcomes } = await import("@/lib/pipeline-outcomes.server");
+        const pipelines = await loadPipelineOutcomes(supabaseAdmin, auth.workspaceId);
+        const today = todayIsoDate();
+        const enriched = ((leads ?? []) as CrmLeadRow[]).map((row) => enrichLead(row, today, pipelines));
+        const metrics = computeDashboardMetrics(enriched, stageLabels, pipelines);
 
         return apiJson({ data: metrics });
       },

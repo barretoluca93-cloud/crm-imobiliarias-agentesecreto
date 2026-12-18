@@ -73,6 +73,22 @@ export function AuthPage() {
     void navigate({ to: "/crm", replace: true });
   }
 
+  async function handleForgotPassword() {
+    const target = email.trim();
+    if (!target) {
+      toast.error("Digite seu e-mail no campo acima para receber o link de nova senha.");
+      return;
+    }
+    setBusy(true);
+    const { error } = await supabase.auth.resetPasswordForEmail(target, { redirectTo: `${window.location.origin}/redefinir-senha` });
+    setBusy(false);
+    if (error) {
+      toast.error("Não foi possível enviar o link agora. Tente de novo em alguns minutos.");
+      return;
+    }
+    toast.success("Se houver uma conta com este e-mail, enviamos um link para criar uma nova senha.");
+  }
+
   const isSignUp = mode === "signup";
 
   return (
@@ -94,6 +110,11 @@ export function AuthPage() {
           <form onSubmit={(e) => void (isSignUp ? handleSignUp(e) : handleSignIn(e))} className="mt-7 space-y-5">
             <div className="space-y-2"><Label htmlFor="login-email">E-mail</Label><Input id="login-email" type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="voce@imobiliaria.com.br" className="h-12 bg-background" required /></div>
             <div className="space-y-2"><Label htmlFor="login-password">Senha</Label><Input id="login-password" type="password" autoComplete={isSignUp ? "new-password" : "current-password"} minLength={isSignUp ? 6 : undefined} value={password} onChange={(e) => setPassword(e.target.value)} className="h-12 bg-background" required /></div>
+            {!isSignUp ? (
+              <div className="-mt-2 text-right">
+                <button type="button" className="text-sm font-medium text-primary hover:underline disabled:opacity-60" disabled={busy} onClick={() => void handleForgotPassword()}>Esqueci minha senha</button>
+              </div>
+            ) : null}
             {isSignUp ? (
               <div className="flex items-start gap-3 rounded-lg border border-border bg-background/60 p-3.5">
                 <Checkbox id="accept-privacy" checked={acceptedPolicy} onCheckedChange={(v) => setAcceptedPolicy(v === true)} className="mt-0.5" aria-describedby="accept-privacy-help" />

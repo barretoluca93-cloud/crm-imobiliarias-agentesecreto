@@ -1,4 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { todayIsoDate } from "@/lib/crm-constants";
 import type { Database } from "@/integrations/supabase/types";
 import {
   buildAssistantContext,
@@ -161,7 +162,7 @@ export async function answerAssistant(
     db,
     workspaceId,
     role,
-    now.toISOString().slice(0, 10),
+    todayIsoDate(now),
   );
   return callAssistantModel(
     buildSystemPrompt(buildAssistantContext(snapshot)),

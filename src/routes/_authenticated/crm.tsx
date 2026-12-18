@@ -5,7 +5,7 @@ import { useWorkspace } from "@/components/WorkspaceProvider";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { alertBadgeClass, alertLabel } from "@/lib/lead-badges";
-import { computeDashboardMetrics, enrichLead } from "@/lib/crm-constants";
+import { computeDashboardMetrics, enrichLead, todayIsoDate } from "@/lib/crm-constants";
 import { getOptionLabels, loadSelectedWorkspace, workspaceQueryOptions } from "@/lib/crm-queries";
 
 export const Route = createFileRoute("/_authenticated/crm")({
@@ -30,16 +30,17 @@ function formatBrl(value: number): string {
 function PainelPage() {
   const { workspaceId, workspace } = useWorkspace();
   const { data } = useSuspenseQuery(workspaceQueryOptions(workspaceId));
-  const enrichedLeads = data.leads.map((lead) => enrichLead(lead));
+  const today = todayIsoDate();
+  const enrichedLeads = data.leads.map((lead) => enrichLead(lead, today, data.relations.pipelines));
   const stages = getOptionLabels(data.listOptions, "etapa_funil");
-  const metrics = computeDashboardMetrics(enrichedLeads, stages);
+  const metrics = computeDashboardMetrics(enrichedLeads, stages, data.relations.pipelines);
 
   const urgentLeads = enrichedLeads
     .filter((l) => l.alerta_followup === "AÇÃO ATRASADA" || l.alerta_followup === "RETOMAR CONTATO")
     .sort((x, y) => (x.alerta_followup === y.alerta_followup ? 0 : x.alerta_followup === "AÇÃO ATRASADA" ? -1 : 1))
     .slice(0, 8);
-  const lostStage = "Perdido";
-  const wonStage = "Venda concluída";
+  const lostStages = new Set(["Perdido", ...data.relations.pipelines.map((p) => p.lost_stage)]);
+  const wonStages = new Set(["Venda concluída", ...data.relations.pipelines.map((p) => p.won_stage)]);
   const maxStage = Math.max(1, ...metrics.por_etapa.map((s) => s.quantidade));
 
   const ledger = [
@@ -117,7 +118,7 @@ function PainelPage() {
           </div>
           <ol className="mt-1">
             {metrics.por_etapa.map((stage) => {
-              const tone = stage.etapa === wonStage ? "bg-status-ok" : stage.etapa === lostStage ? "bg-muted-foreground/40" : "bg-primary";
+              const tone = wonStages.has(stage.etapa) ? "bg-status-ok" : lostStages.has(stage.etapa) ? "bg-muted-foreground/40" : "bg-primary";
               return (
                 <li key={stage.etapa} className="grid grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_2rem] sm:grid-cols-[minmax(0,13.5rem)_minmax(0,1fr)_2rem] items-center gap-3 py-[0.45rem] text-sm">
                   <span className="truncate text-foreground/85" title={stage.etapa}>{stage.etapa}</span>

@@ -1,6 +1,6 @@
 import { resizeImageFile } from "@/lib/image-upload";
 import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Loader2, UserCircle, X } from "lucide-react";
@@ -88,6 +88,10 @@ function ProfilePage() {
               <Label htmlFor="profile-email">E-mail de acesso</Label>
               <Input id="profile-email" value={userEmail} readOnly disabled />
             </div>
+            <p className="text-sm text-muted-foreground">
+              Senha de acesso:{" "}
+              <Link to="/redefinir-senha" className="font-medium text-primary hover:underline">alterar senha</Link>
+            </p>
             <Button type="submit">{busy ? <Loader2 aria-hidden="true" className="mr-2 h-4 w-4 animate-spin" /> : null}Salvar perfil</Button>
           </fieldset>
         </form>

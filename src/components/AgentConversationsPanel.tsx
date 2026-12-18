@@ -1,3 +1,4 @@
+import { todayIsoDate } from "@/lib/crm-constants";
 import {
   keepPreviousData,
   useQuery,
@@ -212,7 +213,7 @@ export function AgentConversationsPanel({ showTitle = true }: { showTitle?: bool
         toast.info("Nenhuma conversa para exportar com estes filtros.");
         return;
       }
-      const stamp = new Date().toISOString().slice(0, 10);
+      const stamp = todayIsoDate();
       downloadData(
         `conversas-do-agente-${stamp}.csv`,
         recordsToCsv(conversationsToSheet(result.rows, leadName)),
