@@ -23,6 +23,8 @@ export const conversationFilters = z.object({
   search: z.string().max(200).default(""),
   status: z.enum(CONVERSATION_STATUSES).optional(),
   lead_id: z.string().uuid().optional(),
+  from: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+  to: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
 });
 export type ConversationInput = z.infer<typeof conversationSchema>;
 export type AgentConversation = Database["public"]["Tables"]["crm_agent_conversations"]["Row"];
