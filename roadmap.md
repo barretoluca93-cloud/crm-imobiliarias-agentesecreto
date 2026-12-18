@@ -107,3 +107,14 @@
 - [x] Aceite obrigatório no cadastro, com versão e data gravadas nos metadados do usuário (privacy_policy_version, privacy_policy_accepted_at).
 - [x] Usuários antigos e novas versões da política: janela de aceite no próximo acesso.
 - [ ] Preencher razão social, CNPJ, encarregado (DPO) e e-mail de contato em src/lib/privacy-policy.ts.
+
+## Revisão antes do lançamento (18/12/2026)
+- [x] Datas no fuso de Brasília: "hoje", dias sem contato, alertas de follow-up, data de entrada e filtros dos relatórios não viram o dia às 21h.
+- [x] Leads na etapa de ganho ou perda do próprio funil (ex.: "Fechado") não recebem mais alerta de follow-up e contam em vendas/perdidos no painel e na API.
+- [x] Recuperação de senha: "Esqueci minha senha" no acesso, página /redefinir-senha e link "alterar senha" no Perfil.
+- [x] Novo lead não vem mais com "Padrão - 64 m²" (tipo de unidade de um empreendimento específico).
+- [x] API: paginação por offset exata, busca de leads sem filtro duplicado, UUIDs inválidos respondem 400, exportação CSV de conversas com muitos leads.
+- [x] Falha ao iniciar notificações de webhook não impede mais salvar o lead (a recuperação horária envia depois).
+- [x] Páginas de erro e 404 em português.
+- [ ] Opções padrão de "Tipo de unidade" criadas no cadastro ainda são do SkyTower ("Padrão - 64 m²", "Garden - térreo"): trocar no banco pelo Lovable.
+- [ ] Liberar /redefinir-senha nas URLs de redirecionamento do login (Lovable Cloud > Authentication) se o link de recuperação não abrir a página.

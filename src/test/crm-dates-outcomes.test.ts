@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { computeDashboardMetrics, computeFollowUpAlert, crmIsoDate, enrichLead, leadOutcome, todayIsoDate, type CrmLeadRow } from "@/lib/crm-constants";
+import {
+  computeDashboardMetrics,
+  computeFollowUpAlert,
+  crmIsoDate,
+  enrichLead,
+  leadOutcome,
+  todayIsoDate,
+  type CrmLeadRow,
+} from "@/lib/crm-constants";
 
 describe("datas no fuso de Brasília", () => {
   it("mantém o dia local depois das 21h (quando o UTC já virou o dia)", () => {
@@ -20,19 +28,50 @@ describe("etapas de ganho e perda do funil", () => {
 
   it("reconhece o ganho do próprio funil e o legado da planilha", () => {
     expect(leadOutcome({ etapa_funil: "Fechado", pipeline_id: "p1" }, pipelines)).toBe("won");
-    expect(leadOutcome({ etapa_funil: "Venda concluída", pipeline_id: null }, pipelines)).toBe("won");
+    expect(leadOutcome({ etapa_funil: "Venda concluída", pipeline_id: null }, pipelines)).toBe(
+      "won",
+    );
     expect(leadOutcome({ etapa_funil: "Perdido", pipeline_id: "p1" }, pipelines)).toBe("lost");
     expect(leadOutcome({ etapa_funil: "Qualificado", pipeline_id: "p1" }, pipelines)).toBeNull();
   });
 
   it("não cobra follow-up de lead fechado no funil", () => {
-    expect(computeFollowUpAlert({ ...base, etapa_funil: "Fechado", pipeline_id: "p1" }, "2026-12-18", pipelines)).toBe("Em dia");
-    expect(computeFollowUpAlert({ ...base, etapa_funil: "Qualificado", pipeline_id: "p1" }, "2026-12-18", pipelines)).toBe("AÇÃO ATRASADA");
+    expect(
+      computeFollowUpAlert(
+        { ...base, etapa_funil: "Fechado", pipeline_id: "p1" },
+        "2026-12-18",
+        pipelines,
+      ),
+    ).toBe("Em dia");
+    expect(
+      computeFollowUpAlert(
+        { ...base, etapa_funil: "Qualificado", pipeline_id: "p1" },
+        "2026-12-18",
+        pipelines,
+      ),
+    ).toBe("AÇÃO ATRASADA");
   });
 
   it("conta vendas e perdas pelas etapas do funil no painel", () => {
-    const lead = (etapa_funil: string) => enrichLead({ ...base, etapa_funil, pipeline_id: "p1", temperatura: "", visita_agendada: "Não", proposta_enviada: "Não", valor_proposta: null } as unknown as CrmLeadRow, "2026-12-18", pipelines);
-    const metrics = computeDashboardMetrics([lead("Fechado"), lead("Perdido"), lead("Qualificado")], ["Qualificado", "Fechado", "Perdido"], pipelines);
+    const lead = (etapa_funil: string) =>
+      enrichLead(
+        {
+          ...base,
+          etapa_funil,
+          pipeline_id: "p1",
+          temperatura: "",
+          visita_agendada: "Não",
+          proposta_enviada: "Não",
+          valor_proposta: null,
+        } as unknown as CrmLeadRow,
+        "2026-12-18",
+        pipelines,
+      );
+    const metrics = computeDashboardMetrics(
+      [lead("Fechado"), lead("Perdido"), lead("Qualificado")],
+      ["Qualificado", "Fechado", "Perdido"],
+      pipelines,
+    );
     expect(metrics.vendas_concluidas).toBe(1);
     expect(metrics.leads_perdidos).toBe(1);
   });

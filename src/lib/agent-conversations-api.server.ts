@@ -18,7 +18,12 @@ export async function agentConversationsApi(request: Request, id?: string) {
         const { limit: _limit, offset: _offset, ...exportFilters } = conversationFilters.parse(params);
         const result = await exportConversations(auth.db, auth.workspaceId, exportFilters);
         const leadIds = [...new Set(result.rows.map((r) => r.lead_id))];
-        const leads = leadIds.length ? await readAllPages((from, to) => auth.db.from("crm_leads").select("id,code,nome").eq("workspace_id", auth.workspaceId).in("id", leadIds.slice(0, 1000)).order("id").range(from, to)) : [];
+        // Look names up in small batches: a single filter with every ID can exceed the URL size limit.
+        const leads: { id: string; code: string | null; nome: string }[] = [];
+        for (let i = 0; i < leadIds.length; i += 150) {
+          const batch = leadIds.slice(i, i + 150);
+          leads.push(...await readAllPages((from, to) => auth.db.from("crm_leads").select("id,code,nome").eq("workspace_id", auth.workspaceId).in("id", batch).order("id").range(from, to)));
+        }
         const names = new Map(leads.map((l) => [l.id, `${l.code ? `${l.code} — ` : ""}${l.nome}`]));
         return new Response(recordsToCsv(conversationsToSheet(result.rows, (leadId) => names.get(leadId) ?? leadId)), {
           headers: { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": 'attachment; filename="conversas-do-agente.csv"', ...(result.truncated ? { "X-Truncated": "true" } : {}), ...API_CORS_HEADERS },
