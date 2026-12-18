@@ -1,23 +1,9 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { DEFINITIONS, type Resource } from "@/lib/operations";
 export const Route = createFileRoute('/api/public/v1/openapi')({ server: { handlers: {
   OPTIONS: async () => { const { apiOptionsResponse } = await import('@/lib/api-auth.server'); return apiOptionsResponse(); },
   GET: async ({ request }) => {
     const { apiJson } = await import('@/lib/api-auth.server');
-    const paths: Record<string, unknown> = {};
-    const security = [{ bearerAuth: [] }, { apiKey: [] }];
-    const response = { '200': { description: 'Resultado: data, count, total, limit, offset e has_more para coleções.' }, '400': { description: 'Dados inválidos' }, '401': { description: 'Chave ausente ou inválida' }, '403': { description: 'Chave desativada' }, '404': { description: 'Registro não encontrado' }, '409': { description: 'Conflito com um registro existente' }, '500': { description: 'Falha interna; tente novamente' } };
-    for (const resource of Object.keys(DEFINITIONS) as Resource[]) {
-      const definition = DEFINITIONS[resource];
-      const properties = Object.fromEntries(definition.fields.map((f) => [f.key, f.type === 'checkbox' ? { type: 'boolean' } : f.type === 'number' ? { type: 'number', minimum: 0 } : f.type === 'events' || f.type === 'stages' ? { type: 'array', items: { type: 'string' } } : { type: 'string', ...(f.type === 'date' ? { format: 'date' } : f.type === 'datetime-local' ? { format: 'date-time' } : {}), ...(f.options ? { enum: f.options } : {}), ...(f.lookup ? { format: 'uuid', nullable: !f.required } : {}) }]));
-      const schema = { type: 'object', properties, required: definition.fields.filter((f) => f.required).map((f) => f.key) };
-      const requestBody = { required: true, content: { 'application/json': { schema } } };
-      paths[`/${resource}`] = { get: { summary: `Consultar ${definition.title}`, security, parameters: ['limit','offset','search','status'].map((name) => ({ name, in: 'query', schema: ['limit','offset'].includes(name) ? { type:'integer', minimum: name === 'limit' ? 1 : 0, ...(name === 'limit' ? { maximum:1000 } : {}) } : { type:'string' } })), responses: response }, post: { summary: `Cadastrar ${definition.singular}`, security, requestBody, responses: { ...response, '201': { description:'Registro criado' } } } };
-      paths[`/${resource}/{id}`] = { parameters: [{ name:'id', in:'path', required:true, schema:{ type:'string',format:'uuid' } }], get:{ summary:'Consultar registro',security,responses:response }, patch:{ summary:'Atualizar campos informados',security,requestBody:{...requestBody,content:{'application/json':{schema:{...schema,required:[]}}}},responses:response }, delete:{ summary:'Excluir registro',security,responses:response } };
-    }
-    paths['/leads'] = { get: { summary:'Consultar leads por telefone, etapa, imóvel, corretor ou funil',security,parameters:['telefone','search','etapa','temperatura','broker_id','property_id','pipeline_id','limit','offset'].map((name)=>({name,in:'query',schema:{type:['limit','offset'].includes(name)?'integer':'string'}})),responses:response }, post:{summary:'Cadastrar lead ou lote de até 200 leads',security,requestBody:{required:true,content:{'application/json':{schema:{oneOf:[{type:'object',required:['nome'],properties:{nome:{type:'string'},whatsapp:{type:'string'},email:{type:'string'},origem_lead:{type:'string'},pipeline_id:{type:'string',format:'uuid'},property_id:{type:'string',format:'uuid'},broker_id:{type:'string',format:'uuid'},etapa_funil:{type:'string'},motivo_perda_pausa:{type:'string'}}},{type:'array',minItems:1,maxItems:200,items:{type:'object',required:['nome']}}]}}}},responses:response} };
-    paths['/leads/{id}'] = { parameters:[{name:'id',in:'path',required:true,schema:{type:'string'}}],get:{summary:'Consultar por UUID ou código',security,responses:response},patch:{summary:'Atualizar etapa e dados do lead; motivo obrigatório para perda',security,responses:response},delete:{summary:'Excluir lead',security,responses:response} };
-    for(const name of ['eventos','duplicados']) paths[`/${name}`]={get:{summary:name==='eventos'?'Consultar eventos desde since':'Consultar possíveis duplicados por telefone/e-mail',security,responses:response}};
-    return apiJson({openapi:'3.0.3',info:{title:'API CRM Digikasa',version:'1.1',description:'Cada chave acessa somente seu empreendimento. Sem quota de requisições imposta pelo CRM; uso sujeito à capacidade e custos do Lovable Cloud. Consultas paginadas até 1000 registros. Arquivos privados são gerenciados pela aplicação autenticada.'},servers:[{url:new URL('/api/public/v1',request.url).toString()}],components:{securitySchemes:{bearerAuth:{type:'http',scheme:'bearer'},apiKey:{type:'apiKey',in:'header',name:'X-API-Key'}}},paths});
+    const { buildOpenApiDocument } = await import('@/lib/openapi');
+    return apiJson(buildOpenApiDocument(new URL('/api/public/v1', request.url).toString()));
   },
 } } });

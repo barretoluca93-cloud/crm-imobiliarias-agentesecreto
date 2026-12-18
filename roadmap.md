@@ -80,7 +80,12 @@
 - [ ] Executar a recuperação horária: depende do próximo salvamento e, para execução agendada, de publicação.
 
 ## Relatórios de conversas do agente
-- [ ] Criar registros privados por empreendimento e lead, preservando exclusão LGPD e histórico.
+- [x] Criar registros privados por empreendimento e lead, preservando exclusão LGPD e histórico (exportação do empreendimento e do lead inclui as conversas).
 - [x] Adicionar tabela, detalhes e cadastro/edição nos Relatórios (aba "Conversas do agente").
-- [ ] Disponibilizar consulta, cadastro, edição e exclusão pela API documentada.
+- [x] Disponibilizar consulta, cadastro, edição e exclusão pela API documentada (Área da API e OpenAPI); PATCH altera só os campos enviados.
 - [ ] Verificar testes, permissões e interface; aplicar atualização de pacote obrigatória.
+
+## Quadro Kanban dos funis
+- [x] Mostrar os leads por etapa em colunas, com escolha do funil e busca.
+- [x] Mover leads arrastando ou pelo menu do cartão, pedindo motivo na etapa de perda e reservando a etapa de ganho ao Proprietário.
+- [x] Abrir e cadastrar leads pelo quadro; configuração dos funis na aba "Configurar funis".
