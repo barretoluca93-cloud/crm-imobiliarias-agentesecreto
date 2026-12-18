@@ -18,13 +18,15 @@ export async function requireConversationAccess(db: SupabaseClient<Database>, wo
   return access;
 }
 const summaryColumns = "id,workspace_id,lead_id,agent_name,external_id,occurred_at,channel,summary,initial_sentiment,final_sentiment,status,created_at,updated_at";
-export async function listConversations(db: SupabaseClient<Database>, workspaceId: string, filters: { limit: number; offset: number; search: string; status?: string; lead_id?: string }) {
+export async function listConversations(db: SupabaseClient<Database>, workspaceId: string, filters: { limit: number; offset: number; search: string; status?: string | undefined; lead_id?: string | undefined; from?: string | undefined; to?: string | undefined }) {
   const rows: ConversationSummary[] = [];
   let total = 0;
   while (rows.length < filters.limit) {
     let q = db.from("crm_agent_conversations").select(summaryColumns, { count: "exact" }).eq("workspace_id", workspaceId).order("occurred_at", { ascending: false }).order("id").range(filters.offset + rows.length, filters.offset + filters.limit - 1);
     if (filters.status) q = q.eq("status", filters.status);
     if (filters.lead_id) q = q.eq("lead_id", filters.lead_id);
+    if (filters.from) q = q.gte("occurred_at", `${filters.from}T00:00:00-03:00`);
+    if (filters.to) q = q.lte("occurred_at", `${filters.to}T23:59:59.999-03:00`);
     const clean = filters.search.replace(/[,()%."\\]/g, " ").trim();
     if (clean) q = q.or(`agent_name.ilike.%${clean}%,summary.ilike.%${clean}%,external_id.ilike.%${clean}%`);
     const { data, count, error } = await q;
@@ -43,7 +45,7 @@ export async function getConversation(db: SupabaseClient<Database>, workspaceId:
 }
 export async function saveConversation(db: SupabaseClient<Database>, workspaceId: string, raw: unknown, id?: string) {
   const payload = id ? conversationPatchSchema.parse(raw) : conversationSchema.parse(raw);
-  const q = id ? db.from("crm_agent_conversations").update(payload).eq("workspace_id", workspaceId).eq("id", id) : db.from("crm_agent_conversations").insert({ ...conversationSchema.parse(payload), workspace_id: workspaceId });
+  const q = id ? db.from("crm_agent_conversations").update(payload as Database["public"]["Tables"]["crm_agent_conversations"]["Update"]).eq("workspace_id", workspaceId).eq("id", id) : db.from("crm_agent_conversations").insert({ ...conversationSchema.parse(payload), workspace_id: workspaceId });
   const { data, error } = await q.select("*").maybeSingle();
   if (error) throw error;
   if (!data) throw new ConversationError("Conversa não encontrada.", 404);

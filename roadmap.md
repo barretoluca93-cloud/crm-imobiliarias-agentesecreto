@@ -81,6 +81,6 @@
 
 ## Relatórios de conversas do agente
 - [ ] Criar registros privados por empreendimento e lead, preservando exclusão LGPD e histórico.
-- [ ] Adicionar tabela, detalhes e cadastro/edição nos Relatórios.
+- [x] Adicionar tabela, detalhes e cadastro/edição nos Relatórios (aba "Conversas do agente").
 - [ ] Disponibilizar consulta, cadastro, edição e exclusão pela API documentada.
 - [ ] Verificar testes, permissões e interface; aplicar atualização de pacote obrigatória.
