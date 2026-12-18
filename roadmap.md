@@ -101,3 +101,9 @@
 - [x] Responder dúvidas do CRM e de vendas pela IA do Lovable, usando só dados não sensíveis (guia, contexto, funis, totais de leads, imóveis, atividades pendentes).
 - [x] Tela de conversa com sugestões, nova conversa e aviso do que o assistente vê.
 - [ ] Conferir respostas reais no preview com uma conta no plano Comando.
+
+## Política de Privacidade e LGPD
+- [x] Política pública em /politica-de-privacidade (dados, finalidades e bases legais, compartilhamento, retenção, segurança, direitos do titular, contato).
+- [x] Aceite obrigatório no cadastro, com versão e data gravadas nos metadados do usuário (privacy_policy_version, privacy_policy_accepted_at).
+- [x] Usuários antigos e novas versões da política: janela de aceite no próximo acesso.
+- [ ] Preencher razão social, CNPJ, encarregado (DPO) e e-mail de contato em src/lib/privacy-policy.ts.

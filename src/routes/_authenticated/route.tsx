@@ -20,6 +20,8 @@ import { accessQueryOptions, myProfileQueryOptions, workspacesQueryOptions } fro
 import { workspaceRoleLabel } from "@/lib/workspace-access";
 import { createWorkspaceFn, deleteWorkspaceFn, type CrmWorkspace } from "@/lib/workspaces.functions";
 import { storeWorkspaceId } from "@/lib/workspace-selection";
+import { hasAcceptedCurrentPolicy, PRIVACY_POLICY_PATH } from "@/lib/privacy-policy";
+import { PrivacyConsentGate } from "@/components/PrivacyConsentGate";
 import logoMark from "@/assets/digikasa-mark.png.asset.json";
 
 export const Route = createFileRoute("/_authenticated")({
@@ -29,7 +31,7 @@ export const Route = createFileRoute("/_authenticated")({
     if (!data.user) {
       throw redirect({ to: "/auth" });
     }
-    return { userEmail: data.user.email ?? "", userId: data.user.id };
+    return { userEmail: data.user.email ?? "", userId: data.user.id, privacyAccepted: hasAcceptedCurrentPolicy(data.user.user_metadata) };
   },
   component: AuthenticatedLayout,
 });
@@ -63,7 +65,7 @@ function AuthenticatedLayout() {
 }
 
 function AuthenticatedLayoutContent() {
-  const { queryClient, userEmail, userId } = Route.useRouteContext();
+  const { queryClient, userEmail, userId, privacyAccepted } = Route.useRouteContext();
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const { workspaceId, workspace, workspaces, selectWorkspace } = useWorkspace();
@@ -236,6 +238,7 @@ function AuthenticatedLayoutContent() {
           <LogOut className="h-4 w-4 shrink-0" />
           Sair
         </Button>
+        <Link to={PRIVACY_POLICY_PATH} target="_blank" className="mt-2 block px-3 text-[11px] text-sidebar-foreground/50 hover:text-sidebar-foreground hover:underline">Política de Privacidade</Link>
       </div>
     </div>
   );
@@ -281,6 +284,8 @@ function AuthenticatedLayoutContent() {
           </form>
         </DialogContent>
       </Dialog>
+
+      <PrivacyConsentGate accepted={privacyAccepted} onSignOut={() => void handleSignOut()} />
 
       <WorkspacePropertiesDialog open={propertiesOpen} onOpenChange={setPropertiesOpen} workspaceName={workspace.name} />
 
