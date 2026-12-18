@@ -135,9 +135,9 @@ function AuthenticatedLayoutContent() {
   const navContent = (
     <div className="flex h-full flex-col bg-sidebar text-sidebar-foreground">
       <div className="flex items-center gap-2.5 border-b border-sidebar-border px-4 py-4">
-        <img src={workspace.brand_logo || logoMark.url} alt={workspace.company_name || "Digikasa"} className="h-9 w-9 shrink-0 object-contain" />
+        <img src={workspace.brand_logo || logoMark.url} alt={workspace.company_name || "Agente Secreto"} className="h-9 w-9 shrink-0 object-contain" />
         <div className="min-w-0">
-          <p className="truncate text-sm font-semibold">{workspace.company_name || "CRM Digikasa"}</p>
+          <p className="truncate text-sm font-semibold">{workspace.company_name || "Agente Secreto CRM"}</p>
           <p className="truncate text-[11px] text-sidebar-foreground/70">{workspace.name}</p>
         </div>
       </div>
@@ -251,8 +251,8 @@ function AuthenticatedLayoutContent() {
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex items-center justify-between border-b border-border bg-card px-4 py-3 md:hidden">
           <div className="flex items-center gap-2">
-            <img src={workspace.brand_logo || logoMark.url} alt={workspace.company_name || "Digikasa"} className="h-6 w-6 object-contain" />
-            <span className="text-sm font-semibold">{workspace.company_name || "CRM Digikasa"}</span>
+            <img src={workspace.brand_logo || logoMark.url} alt={workspace.company_name || "Agente Secreto"} className="h-6 w-6 object-contain" />
+            <span className="text-sm font-semibold">{workspace.company_name || "Agente Secreto CRM"}</span>
           </div>
           <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
             <SheetTrigger asChild>
@@ -294,7 +294,7 @@ function AuthenticatedLayoutContent() {
           <DialogHeader>
             <DialogTitle>Adicionar empreendimento</DialogTitle>
             <DialogDescription>
-              Crie uma nova conta do {workspace.company_name || "CRM Digikasa"}. Leads, listas, contexto, usuários e chaves de API serão independentes dos outros empreendimentos.
+              Crie uma nova conta do {workspace.company_name || "Agente Secreto CRM"}. Leads, listas, contexto, usuários e chaves de API serão independentes dos outros empreendimentos.
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={(event) => void handleCreateWorkspace(event)} className="space-y-4">

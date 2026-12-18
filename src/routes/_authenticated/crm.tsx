@@ -11,9 +11,9 @@ import { getOptionLabels, loadSelectedWorkspace, workspaceQueryOptions } from "@
 export const Route = createFileRoute("/_authenticated/crm")({
   head: () => ({
     meta: [
-      { title: "Painel por Empreendimento — CRM Digikasa" },
+      { title: "Painel por Empreendimento — Agente Secreto CRM" },
       { name: "description", content: "Indicadores automáticos de vendas, funil e follow-ups do empreendimento selecionado." },
-      { property: "og:title", content: "Painel por Empreendimento — CRM Digikasa" },
+      { property: "og:title", content: "Painel por Empreendimento — Agente Secreto CRM" },
       { property: "og:description", content: "Indicadores automáticos de vendas, funil e follow-ups do empreendimento selecionado." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

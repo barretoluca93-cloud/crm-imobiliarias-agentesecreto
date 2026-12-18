@@ -262,7 +262,7 @@ export function buildOpenApiDocument(serverUrl: string) {
   return {
     openapi: "3.0.3",
     info: {
-      title: "API CRM Digikasa",
+      title: "API Agente Secreto CRM",
       version: "1.2",
       description:
         "Cada chave acessa somente seu empreendimento. Sem quota de requisições imposta pelo CRM; uso sujeito à capacidade e custos do Lovable Cloud. Consultas paginadas até 1000 registros. Arquivos privados são gerenciados pela aplicação autenticada.",

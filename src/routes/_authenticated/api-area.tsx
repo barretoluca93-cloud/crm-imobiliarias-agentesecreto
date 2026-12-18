@@ -19,9 +19,9 @@ import { accessQueryOptions, apiKeysQueryOptions, resolveSelectedWorkspace } fro
 export const Route = createFileRoute("/_authenticated/api-area")({
   head: () => ({
     meta: [
-      { title: "API por Empreendimento — CRM Digikasa" },
+      { title: "API por Empreendimento — Agente Secreto CRM" },
       { name: "description", content: "Chaves de API, documentação REST e testador ao vivo." },
-      { property: "og:title", content: "API por Empreendimento — CRM Digikasa" },
+      { property: "og:title", content: "API por Empreendimento — Agente Secreto CRM" },
       { property: "og:description", content: "Chaves de API, documentação REST e testador ao vivo." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

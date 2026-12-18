@@ -16,9 +16,9 @@ import { loadSelectedWorkspace, workspaceQueryOptions } from "@/lib/crm-queries"
 export const Route = createFileRoute("/_authenticated/contexto")({
   head: () => ({
     meta: [
-      { title: "Contexto do Empreendimento & Guia — CRM Digikasa" },
+      { title: "Contexto do Empreendimento & Guia — Agente Secreto CRM" },
       { name: "description", content: "Referência comercial independente de cada empreendimento e guia rápido de operação." },
-      { property: "og:title", content: "Contexto do Empreendimento & Guia — CRM Digikasa" },
+      { property: "og:title", content: "Contexto do Empreendimento & Guia — Agente Secreto CRM" },
       { property: "og:description", content: "Referência comercial independente de cada empreendimento e guia rápido de operação." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

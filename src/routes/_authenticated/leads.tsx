@@ -27,10 +27,10 @@ export const Route = createFileRoute("/_authenticated/leads")({
   validateSearch: z.object({ aba: z.string().optional() }),
   head: () => ({
     meta: [
-      { title: "Leads por Empreendimento — CRM Digikasa" },
-      { name: "description", content: "Gestão completa e independente dos leads de cada empreendimento Digikasa." },
-      { property: "og:title", content: "Leads por Empreendimento — CRM Digikasa" },
-      { property: "og:description", content: "Gestão completa e independente dos leads de cada empreendimento Digikasa." },
+      { title: "Leads por Empreendimento — Agente Secreto CRM" },
+      { name: "description", content: "Gestão completa e independente dos leads de cada empreendimento." },
+      { property: "og:title", content: "Leads por Empreendimento — Agente Secreto CRM" },
+      { property: "og:description", content: "Gestão completa e independente dos leads de cada empreendimento." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],

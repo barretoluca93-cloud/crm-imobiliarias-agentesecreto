@@ -24,9 +24,9 @@ import { type WorkspaceMemberRole } from "@/lib/workspace-access";
 export const Route = createFileRoute("/_authenticated/usuarios")({
   head: () => ({
     meta: [
-      { title: "Usuários, Corretores e Permissões — CRM Digikasa" },
+      { title: "Usuários, Corretores e Permissões — Agente Secreto CRM" },
       { name: "description", content: "Cadastre usuários, identifique corretores e gerencie permissões e distribuição em cada empreendimento." },
-      { property: "og:title", content: "Usuários, Corretores e Permissões — CRM Digikasa" },
+      { property: "og:title", content: "Usuários, Corretores e Permissões — Agente Secreto CRM" },
       { property: "og:description", content: "Cadastre usuários, identifique corretores e gerencie permissões e distribuição em cada empreendimento." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

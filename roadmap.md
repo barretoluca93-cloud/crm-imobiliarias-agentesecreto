@@ -116,5 +116,6 @@
 - [x] API: paginação por offset exata, busca de leads sem filtro duplicado, UUIDs inválidos respondem 400, exportação CSV de conversas com muitos leads.
 - [x] Falha ao iniciar notificações de webhook não impede mais salvar o lead (a recuperação horária envia depois).
 - [x] Páginas de erro e 404 em português.
-- [ ] Opções padrão de "Tipo de unidade" criadas no cadastro ainda são do SkyTower ("Padrão - 64 m²", "Garden - térreo"): trocar no banco pelo Lovable.
+- [x] Nome "CRM Digikasa" trocado por "Agente Secreto CRM" nas abas, no menu e na documentação da API (os cabeçalhos X-Digikasa-* dos webhooks ficaram iguais para não quebrar integrações).
+- [ ] Opções padrão de "Tipo de unidade" criadas no cadastro ainda são do SkyTower ("Padrão - 64 m²", "Garden - térreo"): trocar no banco pelo Lovable (a lista reserva do app já é genérica).
 - [ ] Liberar /redefinir-senha nas URLs de redirecionamento do login (Lovable Cloud > Authentication) se o link de recuperação não abrir a página.

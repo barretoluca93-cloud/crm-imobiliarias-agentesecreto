@@ -1,7 +1,7 @@
 import { useEffect } from "react";
 import { brandCssVars, fontStack, loadBrandFont } from "@/lib/branding";
 
-const DEFAULT_NAME = "CRM Digikasa";
+const DEFAULT_NAME = "Agente Secreto CRM";
 
 type Branding = { company_name: string | null; brand_primary: string | null; brand_accent: string | null; brand_font: string | null; brand_logo: string | null };
 

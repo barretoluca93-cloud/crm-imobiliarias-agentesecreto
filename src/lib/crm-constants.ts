@@ -94,7 +94,7 @@ export type ListCategoryKey = (typeof LIST_CATEGORIES)[number]["key"];
 export const DEFAULT_LISTS: Record<ListCategoryKey, readonly string[]> = {
   origem_lead: ["WhatsApp", "Instagram", "Facebook", "Portal imobiliário", "Indicação", "Site", "Anúncio pago", "Outro"],
   interesse_principal: ["Morar", "Investir", "Conhecendo opções", "Ainda não definido"],
-  tipo_unidade: ["Padrão - 64 m²", "Garden - térreo", "Ainda não definido"],
+  tipo_unidade: ["Apartamento", "Casa", "Cobertura", "Studio", "Terreno", "Sala comercial", "Ainda não definido"],
   finalidade: ["Moradia própria", "Moradia com família", "Investimento", "Outro", "Ainda não definido"],
   faixa_renda: ["Até R$ 5.000", "R$ 5.001 a R$ 8.000", "R$ 8.001 a R$ 10.000", "Acima de R$ 10.000", "Prefere não informar"],
   forma_pagamento: ["Financiamento", "Financiamento + FGTS", "Recursos próprios", "A combinar", "Ainda não definido"],

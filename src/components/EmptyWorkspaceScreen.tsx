@@ -34,7 +34,7 @@ export function EmptyWorkspaceScreen() {
   return (
     <main className="min-h-screen bg-background px-6 py-12 text-foreground">
       <div className="mx-auto max-w-md space-y-6">
-        <img src={logo.url} alt="Digikasa" className="h-12 w-12" />
+        <img src={logo.url} alt="Agente Secreto" className="h-12 w-12" />
         <h1 className="text-2xl font-semibold">Nenhum empreendimento disponível</h1>
         <form onSubmit={(event) => void create(event)} className="space-y-4">
           <Label htmlFor="first-workspace-name">Nome do empreendimento</Label>
