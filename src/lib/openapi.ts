@@ -225,9 +225,9 @@ export function buildOpenApiDocument(serverUrl: string) {
   ];
   paths["/conversas"] = {
     get: {
-      summary: "Consultar conversas do agente (sem o texto completo; use /conversas/{id})",
+      summary: "Consultar conversas do agente (sem o texto completo; use /conversas/{id}). Com formato=csv, devolve a planilha completa (até 10.000 linhas, ignorando limit e offset).",
       security,
-      parameters: conversationFilters,
+      parameters: [...conversationFilters, { name: "formato", in: "query", description: "Use csv para baixar a planilha com todas as colunas, inclusive a conversa completa.", schema: { type: "string", enum: ["csv"] } }],
       responses: planResponse,
     },
     post: {

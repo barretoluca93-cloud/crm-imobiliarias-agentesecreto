@@ -83,7 +83,8 @@
 - [x] Criar registros privados por empreendimento e lead, preservando exclusão LGPD e histórico (exportação do empreendimento e do lead inclui as conversas).
 - [x] Adicionar tabela, detalhes e cadastro/edição nos Relatórios (aba "Conversas do agente").
 - [x] Disponibilizar consulta, cadastro, edição e exclusão pela API documentada (Área da API e OpenAPI); PATCH altera só os campos enviados.
-- [ ] Verificar testes, permissões e interface; aplicar atualização de pacote obrigatória.
+- [x] Verificar testes, permissões e interface.
+- [x] Item próprio "Conversas do agente" no menu, planilha com todas as colunas, linhas por página e exportação CSV completa (app e API com formato=csv).
 
 ## Quadro Kanban dos funis
 - [x] Mostrar os leads por etapa em colunas, com escolha do funil e busca.

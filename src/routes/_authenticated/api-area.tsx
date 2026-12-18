@@ -66,7 +66,7 @@ const ENDPOINTS = [
   { method: "GET", path: "/api/public/v1/consentimentos", desc: "Consentimentos: lead_id, purpose, legal_basis, status e evidence; CRUD completo" },
   { method: "GET", path: "/api/public/v1/solicitacoes", desc: "Solicitações LGPD: lead_id, request_type, status, details, resolution, received_on e due_on; CRUD completo" },
   { method: "GET", path: "/api/public/v1/webhooks", desc: "Destinos assinados: name, url, events e active; CRUD completo; segredo retornado somente na criação" },
-  { method: "GET", path: "/api/public/v1/conversas", desc: "Conversas do agente (planos Agente e Comando): filtros search, status, lead_id, from e to (AAAA-MM-DD), limit (até 100) e offset; a lista traz o resumo, sem o texto completo" },
+  { method: "GET", path: "/api/public/v1/conversas", desc: "Conversas do agente (planos Agente e Comando): filtros search, status, lead_id, from e to (AAAA-MM-DD), limit (até 100) e offset; a lista traz o resumo, sem o texto completo. Com formato=csv baixa a planilha completa (até 10.000 conversas)" },
   { method: "POST", path: "/api/public/v1/conversas", desc: "Registrar conversa do agente: lead_id, agent_name, occurred_at (ISO 8601 com fuso) e conversation obrigatórios; external_id único evita duplicar a mesma conversa" },
   { method: "GET", path: "/api/public/v1/conversas/{uuid}", desc: "Consultar conversa completa, com dicas de melhoria e resolução; PATCH altera só os campos informados e DELETE exclui" },
   { method: "GET", path: "/api/public/v1/eventos", desc: "Eventos sem dados pessoais; filtros since (ISO 8601), limit e offset; para automações e n8n próprio" },

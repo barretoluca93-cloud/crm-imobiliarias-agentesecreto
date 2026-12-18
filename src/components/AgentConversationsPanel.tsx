@@ -5,7 +5,16 @@ import {
   useSuspenseQuery,
 } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { ChevronLeft, ChevronRight, Eye, Pencil, Plus, Search, Trash2 } from "lucide-react";
+import {
+  ChevronLeft,
+  ChevronRight,
+  Download,
+  Eye,
+  Pencil,
+  Plus,
+  Search,
+  Trash2,
+} from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { useWorkspace } from "@/components/WorkspaceProvider";
@@ -27,30 +36,26 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
 import {
   CONVERSATION_STATUSES,
+  conversationsToSheet,
   type AgentConversation,
   type ConversationInput,
+  type ConversationSheetRow,
   type ConversationSummary,
 } from "@/lib/agent-conversations";
 import {
   deleteAgentConversationFn,
+  exportAgentConversationsFn,
   getAgentConversationFn,
   listAgentConversationsFn,
   saveAgentConversationFn,
 } from "@/lib/agent-conversations.functions";
 import { workspaceQueryOptions } from "@/lib/crm-queries";
+import { downloadData, recordsToCsv } from "@/lib/export-data";
 
-const PAGE_SIZE = 25;
+const PAGE_SIZES = [25, 50, 100] as const;
 type Status = (typeof CONVERSATION_STATUSES)[number];
 type Filters = { search: string; status: string; leadId: string; from: string; to: string };
 type Draft = Omit<ConversationInput, "external_id" | "occurred_at" | "status"> & {
@@ -58,6 +63,20 @@ type Draft = Omit<ConversationInput, "external_id" | "occurred_at" | "status"> &
   occurred_at: string;
   status: Status;
 };
+
+const SHEET_HEADERS = [
+  "Data",
+  "Lead",
+  "Agente",
+  "Canal",
+  "ID externo",
+  "Resumo",
+  "Sentimento inicial",
+  "Sentimento final",
+  "Dicas de melhoria",
+  "Resolução",
+  "Status",
+] as const;
 
 const emptyFilters: Filters = { search: "", status: "ALL", leadId: "ALL", from: "", to: "" };
 const formatDate = (value: string) =>
@@ -95,20 +114,23 @@ export function AgentConversationsPanel() {
   };
   const [filters, setFilters] = useState<Filters>(emptyFilters),
     [searchDraft, setSearchDraft] = useState(""),
-    [page, setPage] = useState(1);
+    [page, setPage] = useState(1),
+    [pageSize, setPageSize] = useState<number>(25),
+    [exporting, setExporting] = useState(false);
   const list = useServerFn(listAgentConversationsFn),
     getOne = useServerFn(getAgentConversationFn),
     save = useServerFn(saveAgentConversationFn),
-    remove = useServerFn(deleteAgentConversationFn);
+    remove = useServerFn(deleteAgentConversationFn),
+    exportAll = useServerFn(exportAgentConversationsFn);
   const { data, isPending, isError, error, isFetching } = useQuery({
-    queryKey: ["crm", "agent-conversations", workspaceId, filters, page],
+    queryKey: ["crm", "agent-conversations", workspaceId, filters, page, pageSize],
     placeholderData: keepPreviousData,
     queryFn: () =>
       list({
         data: {
           workspaceId,
-          limit: PAGE_SIZE,
-          offset: (page - 1) * PAGE_SIZE,
+          limit: pageSize,
+          offset: (page - 1) * pageSize,
           search: filters.search,
           ...(filters.status !== "ALL" ? { status: filters.status as Status } : {}),
           ...(filters.leadId !== "ALL" ? { lead_id: filters.leadId } : {}),
@@ -173,6 +195,40 @@ export function AgentConversationsPanel() {
       setBusy(false);
     }
   }
+  async function exportSheet() {
+    setExporting(true);
+    try {
+      const result = await exportAll({
+        data: {
+          workspaceId,
+          search: filters.search,
+          ...(filters.status !== "ALL" ? { status: filters.status as Status } : {}),
+          ...(filters.leadId !== "ALL" ? { lead_id: filters.leadId } : {}),
+          ...(filters.from ? { from: filters.from } : {}),
+          ...(filters.to ? { to: filters.to } : {}),
+        },
+      });
+      if (result.rows.length === 0) {
+        toast.info("Nenhuma conversa para exportar com estes filtros.");
+        return;
+      }
+      const stamp = new Date().toISOString().slice(0, 10);
+      downloadData(
+        `conversas-do-agente-${stamp}.csv`,
+        recordsToCsv(conversationsToSheet(result.rows, leadName)),
+        "text/csv;charset=utf-8",
+      );
+      toast.success(
+        result.truncated
+          ? `Exportadas as primeiras ${result.rows.length} conversas.`
+          : `${result.rows.length} conversa${result.rows.length === 1 ? "" : "s"} exportada${result.rows.length === 1 ? "" : "s"}.`,
+      );
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Não foi possível exportar.");
+    } finally {
+      setExporting(false);
+    }
+  }
   async function destroy(row: ConversationSummary) {
     if (!confirm("Excluir esta conversa? Esta ação não pode ser desfeita.")) return;
     setBusy(true);
@@ -187,7 +243,7 @@ export function AgentConversationsPanel() {
     }
   }
 
-  const rows = data?.rows ?? [],
+  const rows = (data?.rows ?? []) as ConversationSheetRow[],
     total = data?.total ?? 0,
     access = data?.access;
   const counts = CONVERSATION_STATUSES.map((status) => ({
@@ -207,12 +263,22 @@ export function AgentConversationsPanel() {
               : `${total} conversa${total === 1 ? "" : "s"}${hasFilters ? " com estes filtros" : ""}`}
           </p>
         </div>
-        {access?.canEdit ? (
-          <Button onClick={() => void edit(null)}>
-            <Plus className="mr-2 h-4 w-4" />
-            Registrar conversa
+        <div className="flex flex-wrap gap-2">
+          <Button
+            variant="outline"
+            disabled={exporting || total === 0}
+            onClick={() => void exportSheet()}
+          >
+            <Download className="mr-2 h-4 w-4" />
+            {exporting ? "Exportando..." : "Exportar planilha (CSV)"}
           </Button>
-        ) : null}
+          {access?.canEdit ? (
+            <Button onClick={() => void edit(null)}>
+              <Plus className="mr-2 h-4 w-4" />
+              Registrar conversa
+            </Button>
+          ) : null}
+        </div>
       </header>
       <div className="flex flex-wrap items-end gap-3">
         <form
@@ -316,64 +382,84 @@ export function AgentConversationsPanel() {
         </p>
       ) : null}
       <div
-        className={`overflow-x-auto rounded-lg border border-border bg-card ${isFetching && !isPending ? "opacity-70" : ""}`}
+        className={`max-h-[70vh] overflow-auto rounded-lg border border-border bg-card ${isFetching && !isPending ? "opacity-70" : ""}`}
       >
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead className="whitespace-nowrap">Data</TableHead>
-              <TableHead>Lead</TableHead>
-              <TableHead>Agente</TableHead>
-              <TableHead>Canal</TableHead>
-              <TableHead>Resumo</TableHead>
-              <TableHead className="whitespace-nowrap">Sentimento</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead className="text-right">Ações</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
+        <table className="crm-sheet w-full min-w-[1400px] border-collapse text-sm">
+          <thead className="sticky top-0 z-10 bg-muted">
+            <tr>
+              <th className="w-10 text-center">#</th>
+              {SHEET_HEADERS.map((h) => (
+                <th key={h}>{h}</th>
+              ))}
+              <th className="text-right">Ações</th>
+            </tr>
+          </thead>
+          <tbody>
             {!isPending && rows.length === 0 ? (
-              <TableRow>
-                <TableCell colSpan={8} className="py-14 text-center text-muted-foreground">
+              <tr>
+                <td
+                  colSpan={SHEET_HEADERS.length + 2}
+                  className="py-14 text-center text-muted-foreground"
+                >
                   {hasFilters
                     ? "Nenhuma conversa encontrada com estes filtros."
-                    : "Nenhuma conversa registrada ainda."}
-                </TableCell>
-              </TableRow>
+                    : "Nenhuma conversa registrada ainda. Registre pelo botão acima ou envie pela API (POST /api/public/v1/conversas)."}
+                </td>
+              </tr>
             ) : (
-              rows.map((row) => (
-                <TableRow key={row.id}>
-                  <TableCell className="whitespace-nowrap text-sm">
-                    {formatDate(row.occurred_at)}
-                  </TableCell>
-                  <TableCell className="max-w-48 text-sm">
+              rows.map((row, index) => (
+                <tr
+                  key={row.id}
+                  className="cursor-pointer hover:bg-muted/40"
+                  onDoubleClick={() => void open(row)}
+                >
+                  <td className="text-center text-xs text-muted-foreground">
+                    {(page - 1) * pageSize + index + 1}
+                  </td>
+                  <td className="whitespace-nowrap">{formatDate(row.occurred_at)}</td>
+                  <td className="max-w-52">
                     <span className="block truncate" title={leadName(row.lead_id)}>
                       {leadName(row.lead_id)}
                     </span>
-                  </TableCell>
-                  <TableCell className="max-w-40 text-sm">
+                  </td>
+                  <td className="max-w-40">
                     <span className="block truncate" title={row.agent_name}>
                       {row.agent_name}
                     </span>
-                  </TableCell>
-                  <TableCell className="text-sm">{row.channel || "—"}</TableCell>
-                  <TableCell className="max-w-96 text-sm">
-                    <span className="line-clamp-2" title={row.summary}>
-                      {row.summary || <span className="text-muted-foreground">Sem resumo</span>}
+                  </td>
+                  <td>{row.channel || "—"}</td>
+                  <td className="max-w-36">
+                    <span className="block truncate" title={row.external_id ?? ""}>
+                      {row.external_id || "—"}
                     </span>
-                  </TableCell>
-                  <TableCell className="whitespace-nowrap text-sm">
-                    {row.initial_sentiment} → {row.final_sentiment}
-                  </TableCell>
-                  <TableCell>
+                  </td>
+                  <td className="min-w-64 max-w-96">
+                    <span className="line-clamp-2" title={row.summary}>
+                      {row.summary || "—"}
+                    </span>
+                  </td>
+                  <td className="whitespace-nowrap">{row.initial_sentiment}</td>
+                  <td className="whitespace-nowrap">{row.final_sentiment}</td>
+                  <td className="min-w-48 max-w-72">
+                    <span className="line-clamp-2" title={row.improvement_tips}>
+                      {row.improvement_tips || "—"}
+                    </span>
+                  </td>
+                  <td className="min-w-48 max-w-72">
+                    <span className="line-clamp-2" title={row.resolution}>
+                      {row.resolution || "—"}
+                    </span>
+                  </td>
+                  <td>
                     <Badge variant={statusVariant(row.status)}>{row.status}</Badge>
-                  </TableCell>
-                  <TableCell className="whitespace-nowrap text-right">
+                  </td>
+                  <td className="whitespace-nowrap text-right">
                     <Button
                       variant="ghost"
                       size="icon"
+                      className="h-7 w-7"
                       aria-label="Ver conversa"
-                      title="Ver conversa"
+                      title="Ver conversa completa"
                       onClick={() => void open(row)}
                     >
                       <Eye className="h-4 w-4" />
@@ -382,6 +468,7 @@ export function AgentConversationsPanel() {
                       <Button
                         variant="ghost"
                         size="icon"
+                        className="h-7 w-7"
                         aria-label="Editar conversa"
                         title="Editar"
                         onClick={() => void edit(row)}
@@ -393,6 +480,7 @@ export function AgentConversationsPanel() {
                       <Button
                         variant="ghost"
                         size="icon"
+                        className="h-7 w-7"
                         disabled={busy}
                         aria-label="Excluir conversa"
                         title="Excluir"
@@ -401,16 +489,34 @@ export function AgentConversationsPanel() {
                         <Trash2 className="h-4 w-4 text-destructive" />
                       </Button>
                     ) : null}
-                  </TableCell>
-                </TableRow>
+                  </td>
+                </tr>
               ))
             )}
-          </TableBody>
-        </Table>
+          </tbody>
+        </table>
       </div>
-      <div className="flex items-center justify-end gap-3">
+      <div className="flex flex-wrap items-center justify-end gap-3">
+        <Select
+          value={String(pageSize)}
+          onValueChange={(v) => {
+            setPageSize(Number(v));
+            setPage(1);
+          }}
+        >
+          <SelectTrigger className="h-8 w-36" aria-label="Linhas por página">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            {PAGE_SIZES.map((n) => (
+              <SelectItem key={n} value={String(n)}>
+                {n} por página
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
         <span className="text-xs text-muted-foreground">
-          Página {page} de {Math.max(1, Math.ceil(total / PAGE_SIZE))}
+          Página {page} de {Math.max(1, Math.ceil(total / pageSize))}
         </span>
         <Button
           variant="outline"

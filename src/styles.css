@@ -185,6 +185,21 @@
   font-weight: 600;
 }
 
+/* Planilhas (ex.: Conversas do agente): grade com bordas em todas as células. */
+.crm-sheet th,
+.crm-sheet td {
+  border: 1px solid var(--border);
+  padding: 0.4rem 0.6rem;
+  vertical-align: top;
+  text-align: left;
+}
+.crm-sheet th {
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--muted-foreground);
+}
+
 .crm-badge-ok {
   background-color: var(--status-ok-bg);
   color: var(--status-ok);
