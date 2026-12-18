@@ -94,3 +94,9 @@
 - [x] Visões de mês e semana em Atividades, com navegação e destaque de hoje; lista mantida como alternativa.
 - [x] Abrir atividade pelo calendário e criar nova atividade clicando no dia (horário sugerido).
 - [ ] Sincronizar com Google Calendar: depende de autorização.
+
+## Assistente de IA
+- [x] Liberar somente no plano Comando, com conferência do plano no servidor.
+- [x] Responder dúvidas do CRM e de vendas pela IA do Lovable, usando só dados não sensíveis (guia, contexto, funis, totais de leads, imóveis, atividades pendentes).
+- [x] Tela de conversa com sugestões, nova conversa e aviso do que o assistente vê.
+- [ ] Conferir respostas reais no preview com uma conta no plano Comando.

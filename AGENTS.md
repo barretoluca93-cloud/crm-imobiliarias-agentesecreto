@@ -51,7 +51,7 @@ use the editor.
 - Public API keys act only while their creator is still a workspace owner, because API writes use elevated access that skips owner-only database guards.
 
 - Commercial reports and their CSV export cover leads, response time, visits and closings only; keep legacy proposals/goals available through the API and privacy export without loading them in insights, since their standalone screens were removed.
-- The authenticated /agente page is a preparation surface only; do not infer AI activation, add model calls, or load CRM records there until agent configuration and approved non-sensitive access are explicitly requested.
+- The /agente Assistant is Comando-only (checked server-side via the owner plan with crm_account_plan) and calls the Lovable AI gateway from server code only. Its context is built in src/lib/assistant.server.ts from non-sensitive columns only: guide, workspace context, pipelines, aggregated lead counts, property catalog and pending-activity counts. Never add lead/broker names, contacts, histories, conversations, files, keys or payment data to it, and keep it read-only.
 
 - Scope Agente Secreto branding to AuthScreen via .agente-secreto-login variables and /auth head metadata; preserve all authenticated CRM styles and the default CRM favicon. The login UI exposes delivered email/password credentials only; do not treat hidden signup UI as a server-side signup restriction.
 

@@ -25,13 +25,13 @@ export const PLANS: PlanDefinition[] = [
   },
   {
     id: "agente", name: "Agente", tag: "Mais escolhido", price: "R$ 97/mês", summary: "Para quem já vende e precisa de equipe.",
-    limits: { workspaces: 3, leads: 1000, users: 5 }, reports: "basic", aiAssistant: "standard",
-    features: ["Até 3 empreendimentos", "Até 1.000 leads", "Até 5 usuários", "Funil completo, histórico e exportação", "API com limite mensal", "Relatórios básicos", "Assistente IA com funis personalizados", "Assistente consulta seus leads e funis"],
+    limits: { workspaces: 3, leads: 1000, users: 5 }, reports: "basic", aiAssistant: "none",
+    features: ["Até 3 empreendimentos", "Até 1.000 leads", "Até 5 usuários", "Funil completo, histórico e exportação", "API com limite mensal", "Relatórios básicos"],
   },
   {
     id: "comando", name: "Comando", tag: "Operação completa", price: "R$ 297/mês", summary: "Para operações grandes e integradas.",
     limits: { workspaces: null, leads: null, users: null }, reports: "advanced", aiAssistant: "extended",
-    features: ["Empreendimentos e leads ilimitados", "Equipes ilimitadas, com permissões", "API REST ilimitada", "Integração com agente de IA (WhatsApp)", "Relatórios avançados", "Assistente IA com uso ampliado", "Assistente com acesso amplo ao CRM", "Suporte prioritário"],
+    features: ["Empreendimentos e leads ilimitados", "Equipes ilimitadas, com permissões", "API REST ilimitada", "Integração com agente de IA (WhatsApp)", "Relatórios avançados", "Assistente IA especialista em vendas", "Assistente tira dúvidas do CRM com dados não sensíveis", "Suporte prioritário"],
   },
 ];
 
