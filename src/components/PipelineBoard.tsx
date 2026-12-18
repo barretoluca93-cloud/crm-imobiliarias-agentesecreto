@@ -35,7 +35,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { enrichLead, type CrmLeadRow, type EnrichedLead } from "@/lib/crm-constants";
 import { createLeadFn, updateLeadFn } from "@/lib/crm.functions";
 import { getOptionLabels, workspaceQueryOptions } from "@/lib/crm-queries";
-import { alertBadgeClass, tempBadgeClass } from "@/lib/lead-badges";
+import { alertBadgeClass, alertLabel, tempBadgeClass } from "@/lib/lead-badges";
 import { buildLeadPayload } from "@/lib/lead-payload";
 import {
   boardStages,
@@ -252,18 +252,14 @@ export function PipelineBoard() {
         <div className="flex gap-3 overflow-x-auto pb-3" role="list" aria-label="Etapas do funil">
           {columns.map((column) => {
             const tone =
-              column.stage === won
-                ? "border-t-[color:var(--status-ok)]"
-                : column.stage === lost
-                  ? "border-t-[color:var(--status-danger)]"
-                  : "border-t-primary";
+              column.stage === won ? "bg-status-ok" : column.stage === lost ? "bg-status-danger" : "bg-primary";
             const droppable = canEdit && !column.isExtra;
             return (
               <section
                 key={column.stage}
                 role="listitem"
                 aria-label={`${column.stage}, ${column.leads.length} leads`}
-                className={`flex max-h-[calc(100vh-17rem)] min-h-64 w-72 shrink-0 flex-col rounded-lg border border-t-4 bg-muted/40 ${tone} ${dragOver === column.stage ? "ring-2 ring-ring" : ""}`}
+                className={`flex max-h-[calc(100vh-15rem)] min-h-64 w-72 shrink-0 flex-col rounded-lg bg-muted/70 ${dragOver === column.stage ? "ring-2 ring-ring" : ""}`}
                 onDragOver={
                   droppable
                     ? (e) => {
@@ -279,13 +275,12 @@ export function PipelineBoard() {
                 }
                 onDrop={droppable ? (e) => onDrop(e, column.stage) : undefined}
               >
-                <header className="flex items-center justify-between gap-2 px-3 py-2.5">
+                <header className="flex items-center gap-2 px-3 pb-2 pt-3">
+                  <span aria-hidden="true" className={`h-2 w-2 shrink-0 rounded-full ${column.isExtra ? "bg-muted-foreground/50" : tone}`} />
                   <h2 className="truncate text-sm font-semibold" title={column.stage}>
                     {column.stage}
                   </h2>
-                  <Badge variant="secondary" className="shrink-0">
-                    {column.leads.length}
-                  </Badge>
+                  <span className="crm-num ml-auto shrink-0 text-sm text-muted-foreground">{column.leads.length}</span>
                 </header>
                 <div className="flex-1 space-y-2 overflow-y-auto px-2 pb-2">
                   {column.leads.length === 0 ? (
@@ -302,7 +297,7 @@ export function PipelineBoard() {
                         e.dataTransfer.effectAllowed = "move";
                       }}
                       onDragEnd={() => setDragOver(null)}
-                      className={`group rounded-md border border-border bg-card p-3 text-sm shadow-sm ${canEdit ? "cursor-grab active:cursor-grabbing" : ""}`}
+                      className={`group rounded-md border border-border bg-card p-3 text-sm transition-colors hover:border-primary/40 ${canEdit ? "cursor-grab active:cursor-grabbing" : ""}`}
                     >
                       <div className="flex items-start gap-1.5">
                         {canEdit ? (
@@ -319,10 +314,10 @@ export function PipelineBoard() {
                             setFormOpen(true);
                           }}
                         >
-                          <span className="block text-[11px] text-muted-foreground">
+                          <span className="crm-num block text-[11px] text-muted-foreground">
                             {lead.code}
                           </span>
-                          <span className="block break-words font-medium leading-snug hover:underline">
+                          <span className="block break-words font-semibold leading-snug hover:underline">
                             {lead.nome}
                           </span>
                         </button>
@@ -368,7 +363,7 @@ export function PipelineBoard() {
                             variant="outline"
                             className={`border-transparent text-[11px] ${alertBadgeClass(lead.alerta_followup)}`}
                           >
-                            {lead.alerta_followup}
+                            {alertLabel(lead.alerta_followup)}
                           </Badge>
                         ) : null}
                         {column.isExtra ? (

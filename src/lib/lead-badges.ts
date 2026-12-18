@@ -11,3 +11,10 @@ export function tempBadgeClass(temp: string): string {
   if (temp === "Morno") return "crm-badge-warn";
   return "crm-badge-cold";
 }
+
+/** Rótulo exibido do alerta (o valor salvo continua o mesmo). */
+export function alertLabel(alert: FollowUpAlert): string {
+  if (alert === "AÇÃO ATRASADA") return "Ação atrasada";
+  if (alert === "RETOMAR CONTATO") return "Retomar contato";
+  return alert;
+}

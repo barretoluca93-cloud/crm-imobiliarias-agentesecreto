@@ -72,7 +72,7 @@ function PlanPage() {
       {isError ? <p className="text-sm text-destructive">Não foi possível carregar o plano.</p> : null}
       {data ? (
         <section aria-labelledby="current-plan" className="rounded-lg bg-accent p-6">
-          <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Plano atual</p>
+          <p className="text-sm font-medium text-muted-foreground">Plano atual</p>
           <h2 id="current-plan" className="mt-1 text-2xl font-semibold">{current.name} · {current.price}</h2>
           {data.usage ? <dl className="mt-5 grid gap-4 sm:grid-cols-3">
             {USAGE.map(({ key, label }) => {
@@ -114,7 +114,7 @@ function PlanPage() {
         {PLANS.map((plan) => (
           <article key={plan.id} className={`rounded-lg border bg-card p-6 ${plan.id === current.id && data ? "border-primary ring-1 ring-primary" : "border-border"}`}>
             <div className="flex items-center justify-between gap-2">
-              <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{plan.tag}</p>
+              <p className="text-sm font-medium text-muted-foreground">{plan.tag}</p>
               {plan.id === current.id && data ? <Badge>Seu plano</Badge> : null}
             </div>
             <h2 className="mt-2 text-xl font-semibold">{plan.name}</h2>

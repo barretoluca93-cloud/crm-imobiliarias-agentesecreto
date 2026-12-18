@@ -21,13 +21,13 @@ function ConversationsPage() {
   return (
     <PlanGate allowed={canUseReports} feature="Conversas do agente">
       <div className="mx-auto max-w-[1600px] space-y-5">
-        <header className="border-b border-border pb-4">
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brand-bronze">
+        <header>
+          <p className="crm-kicker">
             {workspace.name}
           </p>
-          <h1 className="mt-1 text-3xl font-semibold">Relatório de conversas do agente</h1>
+          <h1 className="mt-1 text-3xl font-semibold">Conversas do agente</h1>
         </header>
-        <AgentConversationsPanel />
+        <AgentConversationsPanel showTitle={false} />
       </div>
     </PlanGate>
   );

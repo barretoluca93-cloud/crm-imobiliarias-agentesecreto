@@ -137,7 +137,7 @@ export function ActivityCalendar({
           {WEEKDAY_LABELS.map((label) => (
             <div
               key={label}
-              className="border-b border-border px-2 py-2 text-xs font-semibold uppercase tracking-wide text-muted-foreground"
+              className="border-b border-border px-2 py-2 text-xs font-medium text-muted-foreground"
             >
               {label}
             </div>

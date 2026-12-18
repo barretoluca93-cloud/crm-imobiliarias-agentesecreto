@@ -62,8 +62,8 @@ function ContextoPage() {
   return (
     <div className="mx-auto max-w-5xl space-y-6">
       <div className="border-b border-border pb-4">
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brand-bronze">Referência Comercial</p>
-        <h1 className="font-serif text-3xl tracking-tight text-foreground">Contexto {workspace.name} & Como Usar</h1>
+        <p className="crm-kicker">{workspace.name}</p>
+        <h1 className="text-3xl font-semibold text-foreground">Contexto e guia</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           Informações oficiais do empreendimento (editáveis também via <code className="font-mono text-xs">/api/public/v1/contexto</code>) e guia operacional.
         </p>
@@ -75,13 +75,12 @@ function ContextoPage() {
           <TabsTrigger value="guia">Como usar</TabsTrigger>
         </TabsList>
 
-        <TabsContent value="contexto" className="mt-4 space-y-3">
+        <TabsContent value="contexto" className="mt-4 divide-y divide-border border-y border-border">
           {data.contextItems.map((item) => {
             const currentVal = edits[item.field_key] ?? item.value;
             const dirty = edits[item.field_key] !== undefined && edits[item.field_key] !== item.value;
             return (
-              <Card key={item.id}>
-                <CardContent className="flex flex-col gap-3 p-4 sm:flex-row sm:items-start">
+              <div key={item.id} className="flex flex-col gap-3 py-4 sm:flex-row sm:items-start">
                   <div className="w-full shrink-0 sm:w-52">
                     <p className="text-sm font-semibold text-foreground">{item.label}</p>
                     <p className="font-mono text-[11px] text-muted-foreground">{item.field_key}</p>
@@ -105,22 +104,17 @@ function ContextoPage() {
                       Salvar
                     </Button>
                   ) : null}
-                </CardContent>
-              </Card>
+              </div>
             );
           })}
         </TabsContent>
 
-        <TabsContent value="guia" className="mt-4 grid gap-3 sm:grid-cols-2">
+        <TabsContent value="guia" className="mt-4 grid gap-x-10 gap-y-6 sm:grid-cols-2">
           {HOW_TO_USE_ITEMS.map((item) => (
-            <Card key={item.title}>
-              <CardHeader className="pb-2">
-                <CardTitle className="text-sm font-semibold">{item.title}</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <CardDescription className="text-sm leading-relaxed text-foreground/85">{item.text}</CardDescription>
-              </CardContent>
-            </Card>
+            <section key={item.title} className="border-t border-border pt-3">
+              <h3 className="text-sm font-semibold">{item.title}</h3>
+              <p className="mt-1.5 max-w-prose text-sm leading-relaxed text-foreground/85">{item.text}</p>
+            </section>
           ))}
         </TabsContent>
       </Tabs>

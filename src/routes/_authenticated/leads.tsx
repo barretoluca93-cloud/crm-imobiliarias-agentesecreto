@@ -11,7 +11,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { duplicateLeadIds } from "@/lib/crm-insights";
 import { buildLeadPayload } from "@/lib/lead-payload";
-import { alertBadgeClass, tempBadgeClass } from "@/lib/lead-badges";
+import { alertBadgeClass, alertLabel, tempBadgeClass } from "@/lib/lead-badges";
 import { useWorkspace } from "@/components/WorkspaceProvider";
 import { LeadFormDialog, type LeadFormValues } from "@/components/LeadFormDialog";
 import { Badge } from "@/components/ui/badge";
@@ -117,7 +117,7 @@ function InlineCustomCell({
 function LeadsPage() {
   const { aba } = Route.useSearch();
   const queryClient = useQueryClient();
-  const { workspaceId } = useWorkspace();
+  const { workspaceId, workspace } = useWorkspace();
   const { data } = useSuspenseQuery(workspaceQueryOptions(workspaceId));
   const createLead = useServerFn(createLeadFn);
   const updateLead = useServerFn(updateLeadFn);
@@ -260,10 +260,10 @@ function LeadsPage() {
 
   return (
     <div className="mx-auto max-w-[1600px] space-y-5">
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-4">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brand-bronze">CRM - Leads</p>
-          <h1 className="font-serif text-3xl tracking-tight text-foreground">Base de Interessados</h1>
+          <p className="crm-kicker">{workspace.name}</p>
+          <h1 className="text-3xl font-semibold text-foreground">Leads</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             {filtered.length} de {enriched.length} leads exibidos.
           </p>
@@ -420,10 +420,10 @@ function LeadsPage() {
             ) : (
               filtered.map((lead) => (
                 <TableRow key={lead.id} className="text-xs">
-                  <TableCell className="font-mono font-medium whitespace-nowrap">{lead.code}</TableCell>
+                  <TableCell className="crm-num font-medium whitespace-nowrap text-muted-foreground">{lead.code}</TableCell>
                   <TableCell className="whitespace-nowrap text-muted-foreground">{lead.data_entrada}</TableCell>
-                  <TableCell className="font-medium">{lead.nome}{duplicateIds.has(lead.id) ? <Badge variant="outline" className="ml-2 text-status-warn">Duplicado</Badge> : null}{lead.email ? <Button asChild variant="ghost" size="icon" className="ml-1 h-6 w-6"><a href={`mailto:${lead.email}`} aria-label={`Enviar e-mail para ${lead.nome}`} title="Enviar e-mail"><Mail className="h-3 w-3" /></a></Button> : null}{data.access.isOwner ? <Button variant="ghost" size="icon" className="ml-1 h-6 w-6" aria-label={`Histórico de ${lead.nome}`} title="Histórico de alterações" onClick={() => setAuditId(lead.id)}><History className="h-3 w-3" /></Button> : null}</TableCell>
-                  <TableCell className="whitespace-nowrap font-mono">{lead.whatsapp || "—"}</TableCell>
+                  <TableCell className="whitespace-nowrap py-1.5 text-sm font-medium"><div className="flex items-center gap-0.5"><span className="mr-1">{lead.nome}</span>{duplicateIds.has(lead.id) ? <Badge variant="outline" className="ml-2 text-status-warn">Duplicado</Badge> : null}{lead.email ? <Button asChild variant="ghost" size="icon" className="h-6 w-6 text-muted-foreground"><a href={`mailto:${lead.email}`} aria-label={`Enviar e-mail para ${lead.nome}`} title="Enviar e-mail"><Mail className="h-3 w-3" /></a></Button> : null}{data.access.isOwner ? <Button variant="ghost" size="icon" className="h-6 w-6 text-muted-foreground" aria-label={`Histórico de ${lead.nome}`} title="Histórico de alterações" onClick={() => setAuditId(lead.id)}><History className="h-3 w-3" /></Button> : null}</div></TableCell>
+                  <TableCell className="whitespace-nowrap crm-num">{lead.whatsapp || "—"}</TableCell>
                   {showAllCols ? <TableCell className="whitespace-nowrap">{lead.email || "—"}</TableCell> : null}
                   <TableCell className="whitespace-nowrap">{lead.origem_lead || "—"}</TableCell>
                   {showAllCols ? <TableCell className="whitespace-nowrap">{lead.campanha_anuncio || "—"}</TableCell> : null}
@@ -440,7 +440,7 @@ function LeadsPage() {
                   ) : null}
                   <TableCell>
                     <Select value={lead.etapa_funil} disabled={!canEdit} onValueChange={(v) => void handleQuickStage(lead.id, v)}>
-                      <SelectTrigger className="h-7 text-xs">
+                      <SelectTrigger className="h-7 min-w-44 border-transparent bg-transparent px-2 text-xs shadow-none hover:border-border focus-visible:border-ring">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -469,19 +469,19 @@ function LeadsPage() {
                       <TableCell className="whitespace-nowrap">{lead.visita_agendada}</TableCell>
                       <TableCell className="whitespace-nowrap">{lead.data_visita ?? "—"}</TableCell>
                       <TableCell className="whitespace-nowrap">{lead.proposta_enviada}</TableCell>
-                      <TableCell className="whitespace-nowrap font-mono">
+                      <TableCell className="whitespace-nowrap crm-num">
                         {lead.valor_proposta !== null ? `R$ ${lead.valor_proposta.toLocaleString("pt-BR")}` : "—"}
                       </TableCell>
                       <TableCell className="whitespace-nowrap">{lead.motivo_perda_pausa || "—"}</TableCell>
                     </>
                   ) : null}
                   {showAllCols ? <TableCell className="whitespace-nowrap">{new Date(lead.updated_at).toLocaleString("pt-BR")}</TableCell> : null}
-                  <TableCell className="font-mono text-center">
+                  <TableCell className="crm-num text-center">
                     {lead.dias_sem_contato !== null ? `${lead.dias_sem_contato}d` : "—"}
                   </TableCell>
                   <TableCell>
                     <Badge variant="outline" className={`border-0 text-[11px] whitespace-nowrap ${alertBadgeClass(lead.alerta_followup)}`}>
-                      {lead.alerta_followup}
+                      {alertLabel(lead.alerta_followup)}
                     </Badge>
                   </TableCell>
                   {leadColumns.map((col) => (

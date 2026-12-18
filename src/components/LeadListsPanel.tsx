@@ -54,7 +54,7 @@ export function LeadListsPanel({ embedded = false }: { embedded?: boolean }) {
   return (
     <div className="mx-auto max-w-7xl space-y-6">
       {!embedded ? <div className="border-b border-border pb-4">
-        <h1 className="font-serif text-3xl tracking-tight text-foreground">Listas de Leads</h1>
+        <h1 className="text-3xl font-semibold text-foreground">Listas de Leads</h1>
         <p className="mt-1 text-sm text-muted-foreground">
           Personalize as opções dos campos de qualificação, origem e acompanhamento dos leads deste empreendimento.
         </p>

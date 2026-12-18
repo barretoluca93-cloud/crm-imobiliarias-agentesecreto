@@ -104,7 +104,7 @@ function toDraft(row: AgentConversation | null): Draft {
 const statusVariant = (status: string) =>
   status === "Resolvida" ? "default" : status === "Encaminhada" ? "secondary" : "outline";
 
-export function AgentConversationsPanel() {
+export function AgentConversationsPanel({ showTitle = true }: { showTitle?: boolean }) {
   const { workspaceId } = useWorkspace();
   const queryClient = useQueryClient();
   const { data: base } = useSuspenseQuery(workspaceQueryOptions(workspaceId));
@@ -256,7 +256,7 @@ export function AgentConversationsPanel() {
     <div className="space-y-5">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 className="text-lg font-semibold">Conversas do agente</h2>
+          {showTitle ? <h2 className="text-lg font-semibold">Conversas do agente</h2> : null}
           <p className="mt-1 text-sm text-muted-foreground">
             {isPending
               ? "Carregando..."
@@ -574,14 +574,14 @@ export function AgentConversationsPanel() {
                 ["Dicas de melhoria", viewing.improvement_tips],
               ].map(([label, value]) => (
                 <section key={label}>
-                  <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                  <h3 className="text-sm font-semibold text-muted-foreground">
                     {label}
                   </h3>
                   <p className="mt-1 whitespace-pre-wrap break-words text-sm">{value || "—"}</p>
                 </section>
               ))}
               <section>
-                <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                <h3 className="text-sm font-semibold text-muted-foreground">
                   Conversa completa
                 </h3>
                 <pre className="mt-2 max-h-96 overflow-y-auto whitespace-pre-wrap break-words rounded-md border border-border bg-muted/40 p-3 font-sans text-sm">
