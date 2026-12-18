@@ -89,3 +89,8 @@
 - [x] Mostrar os leads por etapa em colunas, com escolha do funil e busca.
 - [x] Mover leads arrastando ou pelo menu do cartão, pedindo motivo na etapa de perda e reservando a etapa de ganho ao Proprietário.
 - [x] Abrir e cadastrar leads pelo quadro; configuração dos funis na aba "Configurar funis".
+
+## Calendário da Agenda
+- [x] Visões de mês e semana em Atividades, com navegação e destaque de hoje; lista mantida como alternativa.
+- [x] Abrir atividade pelo calendário e criar nova atividade clicando no dia (horário sugerido).
+- [ ] Sincronizar com Google Calendar: depende de autorização.
