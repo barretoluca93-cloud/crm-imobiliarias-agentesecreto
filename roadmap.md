@@ -119,3 +119,8 @@
 - [x] Nome "CRM Digikasa" trocado por "Agente Secreto CRM" nas abas, no menu e na documentação da API (os cabeçalhos X-Digikasa-* dos webhooks ficaram iguais para não quebrar integrações).
 - [ ] Opções padrão de "Tipo de unidade" criadas no cadastro ainda são do SkyTower ("Padrão - 64 m²", "Garden - térreo"): trocar no banco pelo Lovable (a lista reserva do app já é genérica).
 - [ ] Liberar /redefinir-senha nas URLs de redirecionamento do login (Lovable Cloud > Authentication) se o link de recuperação não abrir a página.
+
+## Segurança selecionada de 19/12
+- [x] Bloquear concessão do novo plano antes da cobrança aprovada no novo valor.
+- [x] Impedir papéis de mensagens falsificados enviados ao Assistente.
+- [x] Verificar testes e compilação e atualizar os dois achados selecionados.

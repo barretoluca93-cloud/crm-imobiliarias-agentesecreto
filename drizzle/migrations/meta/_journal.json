@@ -253,6 +253,13 @@
       "when": 1797564708109,
       "tag": "0035_agent_conversation_reports",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1797647131630,
+      "tag": "0036_defer_subscription_plan_change_until_payment",
+      "breakpoints": true
     }
   ]
 }

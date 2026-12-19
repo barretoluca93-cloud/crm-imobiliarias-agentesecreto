@@ -766,6 +766,7 @@ export type Database = {
           mp_preapproval_id: string | null
           paid_until: string | null
           plan: string
+          plan_change_at: string | null
           status: string
           updated_at: string
           user_id: string
@@ -780,6 +781,7 @@ export type Database = {
           mp_preapproval_id?: string | null
           paid_until?: string | null
           plan: string
+          plan_change_at?: string | null
           status?: string
           updated_at?: string
           user_id: string
@@ -793,6 +795,7 @@ export type Database = {
           mp_preapproval_id?: string | null
           paid_until?: string | null
           plan?: string
+          plan_change_at?: string | null
           status?: string
           updated_at?: string
           user_id?: string
@@ -1369,6 +1372,16 @@ export type Database = {
       }
       crm_can_manage_global_owners: {
         Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      crm_confirm_subscription_plan_change: {
+        Args: {
+          _changed_at: string
+          _id: string
+          _mp_id: string
+          _paid_until: string
+          _plan: string
+        }
         Returns: boolean
       }
       crm_erase_lead: {

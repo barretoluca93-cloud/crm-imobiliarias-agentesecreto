@@ -14,7 +14,7 @@ export type AssistantMessage = z.infer<typeof assistantMessageSchema>;
 export const assistantRequestSchema = z.object({
   workspaceId: z.string().uuid(),
   messages: z
-    .array(assistantMessageSchema)
+    .array(assistantMessageSchema.extend({ role: z.literal("user") }))
     .min(1)
     .max(ASSISTANT_MAX_MESSAGES)
     .refine((list) => list[list.length - 1]?.role === "user", "A última mensagem deve ser sua."),

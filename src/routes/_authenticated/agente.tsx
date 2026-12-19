@@ -72,7 +72,7 @@ function AssistantChat() {
     setError("");
     setPending(true);
     try {
-      const { reply } = await ask({ data: { workspaceId, messages: trimHistory(next) } });
+      const { reply } = await ask({ data: { workspaceId, messages: trimHistory(next.filter((message) => message.role === "user")) } });
       setMessages((current) => [...current, { role: "assistant", content: reply }]);
     } catch (err) {
       setError(

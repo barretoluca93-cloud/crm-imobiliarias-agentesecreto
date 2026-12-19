@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "sdkVersion": "0.0.0-dev.76",
+  "sdkVersion": "1.1.0",
   "workflowId": "billing-recovery",
   "description": "Confere assinaturas e recupera atualizações não recebidas do Mercado Pago.",
   "workflowVersion": "v1",

@@ -49,7 +49,7 @@ function PlanPage() {
     void invalidate();
   } });
   const cancellation = useMutation({ mutationFn: cancel, onSuccess: () => { setNotice("Renovação cancelada. Seu acesso permanece até o fim do período informado."); void invalidate(); } });
-  const switching = useMutation({ mutationFn: changePlan, onSuccess: () => { setNotice("Plano alterado. A próxima cobrança mensal já usa o novo valor."); void invalidate(); } });
+  const switching = useMutation({ mutationFn: changePlan, onSuccess: () => { setNotice("Mudança solicitada. O novo plano será liberado após uma cobrança aprovada no novo valor."); void invalidate(); } });
   const checkedReturn = useRef<string | null>(null);
   useEffect(() => {
     if (preapproval_id && /^[A-Za-z0-9]{1,64}$/.test(preapproval_id) && billing?.isOwner && checkedReturn.current !== preapproval_id) {
@@ -97,6 +97,7 @@ function PlanPage() {
         {billingError ? <p className="text-sm text-destructive">Não foi possível carregar a assinatura. Atualize a página para tentar novamente.</p> : !billing ? <p className="text-sm text-muted-foreground">Carregando assinatura…</p> : !billing.isOwner ? <p className="text-sm text-muted-foreground">Somente o titular da conta pode contratar e gerenciar a assinatura.</p> : sub ? (
           <div className="space-y-3">
             <p className="text-sm font-medium">{getPlan(sub.plan).name} · {billingStatusLabel(sub.status)}</p>
+            {sub.changePending ? <p className="text-sm text-muted-foreground">Mudança pendente: o plano atual permanece até uma cobrança aprovada no novo valor. Se a solicitação falhou, use novamente o botão do plano escolhido para tentar concluir.</p> : null}
             {sub.paidUntil ? <p className="text-sm text-muted-foreground">Período informado pelo Mercado Pago: até {new Date(sub.paidUntil).toLocaleDateString("pt-BR")}. Ao cancelar, você mantém o acesso até essa data.</p> : null}
             <div className="flex flex-wrap gap-2">
               {sub.status === "pending" ? <Button disabled={busy} onClick={() => setChosen(sub.plan)}>Continuar contratação</Button> : null}
@@ -125,7 +126,7 @@ function PlanPage() {
                 <li key={f} className="flex gap-2"><Check aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-primary" />{f}</li>
               ))}
             </ul>
-            {plan.id !== "recruta" && billing?.isOwner && canSwitch && sub ? (sub.plan === plan.id ? <Button className="mt-5 w-full" variant="outline" disabled>Plano da assinatura</Button> : <Button className="mt-5 w-full" disabled={busy} onClick={() => setSwitchTo(plan.id as PaidPlanId)}>Mudar para {plan.name}</Button>) : plan.id === "recruta" && billing?.isOwner && canSwitch ? <Button className="mt-5 w-full" variant="outline" disabled={busy} onClick={() => setCancelOpen(true)}>Voltar ao Recruta</Button> : plan.id !== "recruta" && billing?.isOwner ? <Button className="mt-5 w-full" disabled={busy || hasOpenSubscription} onClick={() => setChosen(plan.id as PaidPlanId)}>Assinar {plan.name}</Button> : null}
+            {plan.id !== "recruta" && billing?.isOwner && canSwitch && sub ? (sub.plan === plan.id && !sub.changePending ? <Button className="mt-5 w-full" variant="outline" disabled>Plano da assinatura</Button> : <Button className="mt-5 w-full" disabled={busy} onClick={() => setSwitchTo(plan.id as PaidPlanId)}>Mudar para {plan.name}</Button>) : plan.id === "recruta" && billing?.isOwner && canSwitch ? <Button className="mt-5 w-full" variant="outline" disabled={busy} onClick={() => setCancelOpen(true)}>Voltar ao Recruta</Button> : plan.id !== "recruta" && billing?.isOwner ? <Button className="mt-5 w-full" disabled={busy || hasOpenSubscription} onClick={() => setChosen(plan.id as PaidPlanId)}>Assinar {plan.name}</Button> : null}
           </article>
         ))}
       </section>
@@ -145,7 +146,7 @@ function PlanPage() {
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Mudar para o plano {getPlan(switchTo).name}?</AlertDialogTitle>
-            <AlertDialogDescription>A assinatura no Mercado Pago passa a cobrar {getPlan(switchTo).price} nas próximas renovações, no mesmo cartão. Esta é uma cobrança real. O novo plano vale assim que o Mercado Pago confirmar a mudança.</AlertDialogDescription>
+            <AlertDialogDescription>A assinatura no Mercado Pago passa a cobrar {getPlan(switchTo).price} nas próximas renovações, no mesmo cartão. Esta é uma cobrança real. O plano atual permanece até o Mercado Pago confirmar uma cobrança aprovada no novo valor.</AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Voltar</AlertDialogCancel>

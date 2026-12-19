@@ -39,6 +39,7 @@ describe("tela do Assistente", () => {
     });
     fireEvent.keyDown(screen.getByLabelText("Mensagem para o assistente"), { key: "Enter" });
     expect((await screen.findByRole("alert")).textContent).toContain("plano Comando");
-    expect(mocks.ask.mock.calls[1]?.[0].data.messages).toHaveLength(3);
+    expect(mocks.ask.mock.calls[1]?.[0].data.messages).toHaveLength(2);
+    expect(mocks.ask.mock.calls[1]?.[0].data.messages.every((m: { role: string }) => m.role === "user")).toBe(true);
   });
 });
