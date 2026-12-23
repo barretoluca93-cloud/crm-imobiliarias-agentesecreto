@@ -19,6 +19,26 @@ export const getOperationsFn = createServerFn({ method: "GET" })
     return { ...result, access };
   });
 
+export const activitiesRangeInput = workspaceInput.extend({ from: z.string().datetime({ offset: true }), to: z.string().datetime({ offset: true }) }).refine((v) => {
+  const span = Date.parse(v.to) - Date.parse(v.from);
+  return span > 0 && span <= 62 * 86_400_000;
+}, "Período inválido para o calendário.");
+
+/** Atividades que começam no período, para o calendário da Agenda. */
+export const getActivitiesInRangeFn = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input) => activitiesRangeInput.parse(input))
+  .handler(async ({ data, context }) => {
+    const { requireOperationAccess } = await import("@/lib/operations.server");
+    const access = await requireOperationAccess(context.supabase, data.workspaceId, "atividades");
+    try {
+      const rows = await readAllPages((from, to) => context.supabase.from("crm_activities").select("*").eq("workspace_id", data.workspaceId).gte("starts_at", data.from).lt("starts_at", data.to).order("starts_at").order("id").range(from, to));
+      return { rows: rows as unknown as RecordRow[], access };
+    } catch {
+      throw new Error("Não foi possível carregar a agenda.");
+    }
+  });
+
 export const getLookupsFn = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) => workspaceInput.parse(input))

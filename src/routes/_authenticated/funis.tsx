@@ -33,11 +33,11 @@ function FunnelsPage() {
   const { workspace } = useWorkspace();
   return (
     <div className="mx-auto max-w-[1500px] space-y-5">
-      <header className="border-b border-border pb-4">
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brand-bronze">
+      <header>
+        <p className="crm-kicker">
           {workspace.name}
         </p>
-        <h1 className="mt-1 text-3xl font-semibold">Funis Comerciais</h1>
+        <h1 className="mt-1 text-3xl font-semibold">Funis</h1>
       </header>
       <Tabs
         value={aba}

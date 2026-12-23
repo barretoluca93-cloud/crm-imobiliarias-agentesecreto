@@ -1,7 +1,7 @@
 import { useQuery, useSuspenseQuery } from "@tanstack/react-query";
 import { createFileRoute, Link, Outlet, redirect, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
-import { BarChart3, BookOpen, Bot, Crown, Building2, CalendarDays, GitBranch, KeyRound, LayoutDashboard, LogOut, Menu, UserCircle, History, Plus, ShieldCheck, Trash2, UserCog, Users, Workflow } from "lucide-react";
+import { BarChart3, MessagesSquare, BookOpen, Bot, Crown, Building2, CalendarDays, GitBranch, KeyRound, LayoutDashboard, LogOut, Menu, UserCircle, History, Plus, ShieldCheck, Trash2, UserCog, Users, Workflow } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { useWorkspaceBranding } from "@/hooks/use-workspace-branding";
 import { BrandingOnboarding } from "@/components/BrandingOnboarding";
@@ -20,6 +20,8 @@ import { accessQueryOptions, myProfileQueryOptions, workspacesQueryOptions } fro
 import { workspaceRoleLabel } from "@/lib/workspace-access";
 import { createWorkspaceFn, deleteWorkspaceFn, type CrmWorkspace } from "@/lib/workspaces.functions";
 import { storeWorkspaceId } from "@/lib/workspace-selection";
+import { hasAcceptedCurrentPolicy, PRIVACY_POLICY_PATH } from "@/lib/privacy-policy";
+import { PrivacyConsentGate } from "@/components/PrivacyConsentGate";
 import logoMark from "@/assets/digikasa-mark.png.asset.json";
 
 export const Route = createFileRoute("/_authenticated")({
@@ -29,26 +31,28 @@ export const Route = createFileRoute("/_authenticated")({
     if (!data.user) {
       throw redirect({ to: "/auth" });
     }
-    return { userEmail: data.user.email ?? "", userId: data.user.id };
+    return { userEmail: data.user.email ?? "", userId: data.user.id, privacyAccepted: hasAcceptedCurrentPolicy(data.user.user_metadata) };
   },
   component: AuthenticatedLayout,
 });
 
 const NAV_ITEMS = [
-  { to: "/crm" as const, label: "Painel", icon: LayoutDashboard },
-  { to: "/leads" as const, label: "Leads", icon: Users },
-  { to: "/funis" as const, label: "Funis", icon: GitBranch },
-  { to: "/agenda" as const, label: "Atividades", icon: CalendarDays },
-  { to: "/relatorios" as const, label: "Relatórios", icon: BarChart3 },
-  { to: "/agente" as const, label: "Assistente", icon: Bot },
-  { to: "/plano" as const, label: "Planos", icon: Crown },
-  { to: "/contexto" as const, label: "Contexto & Guia", icon: BookOpen },
-  { to: "/usuarios" as const, label: "Corretores\n", icon: UserCog, ownerOnly: true },
-  { to: "/api-area" as const, label: "Área de API", icon: KeyRound, ownerOnly: true },
-  { to: "/integracoes" as const, label: "Integrações", icon: Workflow, ownerOnly: true },
-  { to: "/historico" as const, label: "Histórico", icon: History, ownerOnly: true },
-  { to: "/privacidade" as const, label: "Privacidade & LGPD", icon: ShieldCheck, ownerOnly: true },
+  { to: "/crm" as const, label: "Painel", icon: LayoutDashboard, group: "Vendas" },
+  { to: "/leads" as const, label: "Leads", icon: Users, group: "Vendas" },
+  { to: "/funis" as const, label: "Funis", icon: GitBranch, group: "Vendas" },
+  { to: "/agenda" as const, label: "Atividades", icon: CalendarDays, group: "Vendas" },
+  { to: "/relatorios" as const, label: "Relatórios", icon: BarChart3, group: "Acompanhamento" },
+  { to: "/conversas" as const, label: "Conversas do agente", icon: MessagesSquare, group: "Acompanhamento" },
+  { to: "/agente" as const, label: "Assistente", icon: Bot, group: "Acompanhamento" },
+  { to: "/contexto" as const, label: "Contexto & Guia", icon: BookOpen, group: "Conta" },
+  { to: "/plano" as const, label: "Planos", icon: Crown, group: "Conta" },
+  { to: "/usuarios" as const, label: "Corretores", icon: UserCog, ownerOnly: true, group: "Administração" },
+  { to: "/api-area" as const, label: "Área de API", icon: KeyRound, ownerOnly: true, group: "Administração" },
+  { to: "/integracoes" as const, label: "Integrações", icon: Workflow, ownerOnly: true, group: "Administração" },
+  { to: "/historico" as const, label: "Histórico", icon: History, ownerOnly: true, group: "Administração" },
+  { to: "/privacidade" as const, label: "Privacidade & LGPD", icon: ShieldCheck, ownerOnly: true, group: "Administração" },
 ];
+const NAV_GROUPS = ["Vendas", "Acompanhamento", "Conta", "Administração"] as const;
 
 function AuthenticatedLayout() {
   const { data: workspaces } = useSuspenseQuery(workspacesQueryOptions);
@@ -61,7 +65,7 @@ function AuthenticatedLayout() {
 }
 
 function AuthenticatedLayoutContent() {
-  const { queryClient, userEmail, userId } = Route.useRouteContext();
+  const { queryClient, userEmail, userId, privacyAccepted } = Route.useRouteContext();
   const navigate = useNavigate();
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const { workspaceId, workspace, workspaces, selectWorkspace } = useWorkspace();
@@ -131,16 +135,16 @@ function AuthenticatedLayoutContent() {
   const navContent = (
     <div className="flex h-full flex-col bg-sidebar text-sidebar-foreground">
       <div className="flex items-center gap-2.5 border-b border-sidebar-border px-4 py-4">
-        <img src={workspace.brand_logo || logoMark.url} alt={workspace.company_name || "Digikasa"} className="h-9 w-9 shrink-0 object-contain" />
+        <img src={workspace.brand_logo || logoMark.url} alt={workspace.company_name || "Agente Secreto"} className="h-9 w-9 shrink-0 object-contain" />
         <div className="min-w-0">
-          <p className="truncate text-sm font-semibold">{workspace.company_name || "CRM Digikasa"}</p>
+          <p className="truncate text-sm font-semibold">{workspace.company_name || "Agente Secreto CRM"}</p>
           <p className="truncate text-[11px] text-sidebar-foreground/70">{workspace.name}</p>
         </div>
       </div>
 
       <div className="border-b border-sidebar-border px-2.5 py-3">
         <div className="mb-1.5 flex items-center justify-between px-1">
-          <span className="text-[10px] font-semibold uppercase tracking-[0.14em] text-sidebar-foreground/60">Empreendimento</span>
+          <span className="text-[11px] font-medium text-sidebar-foreground/45">Empreendimento</span>
           <div className="flex items-center gap-1">
           {access?.isOwner ? (
             <Button variant="ghost" size="icon" className="h-6 w-6 text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground" aria-label="Remover empreendimento" title="Remover empreendimento" onClick={() => { setConfirmationName(""); setRemoveTarget(workspace); }}>
@@ -160,7 +164,7 @@ function AuthenticatedLayoutContent() {
           </div>
         </div>
         <Select value={workspaceId} onValueChange={selectWorkspace}>
-          <SelectTrigger aria-label="Selecionar empreendimento" className="h-9 border-sidebar-border bg-sidebar text-xs text-sidebar-foreground">
+          <SelectTrigger aria-label="Selecionar empreendimento" className="h-10 border-sidebar-border bg-sidebar-foreground/[0.06] text-sm font-semibold text-sidebar-foreground">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -172,7 +176,7 @@ function AuthenticatedLayoutContent() {
         <Button
           variant="outline"
           size="sm"
-          className="mt-2 w-full justify-start border-sidebar-border bg-sidebar text-xs text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+          className="mt-1.5 w-full justify-start border-0 bg-transparent px-2 text-xs text-sidebar-foreground/70 hover:bg-sidebar-foreground/[0.08] hover:text-sidebar-foreground"
           onClick={() => { setMobileOpen(false); setPropertiesOpen(true); }}
         >
           <Building2 className="mr-2 h-4 w-4" />
@@ -180,23 +184,29 @@ function AuthenticatedLayoutContent() {
         </Button>
       </div>
 
-      <nav className="min-h-0 flex-1 space-y-1 overflow-y-auto px-2.5 py-4" aria-label="Navegação principal">
-        {visibleNavItems.map(({ to, label, icon: Icon }) => {
-          const active = pathname === to;
+      <nav className="min-h-0 flex-1 overflow-y-auto px-2.5 py-3" aria-label="Navegação principal">
+        {NAV_GROUPS.map((group) => {
+          const items = visibleNavItems.filter((item) => item.group === group);
+          if (items.length === 0) return null;
           return (
-            <Link
-              key={to}
-              to={to}
-              onClick={() => setMobileOpen(false)}
-              className={`flex items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium transition-colors ${
-                active
-                  ? "bg-sidebar-accent text-sidebar-accent-foreground"
-                  : "text-sidebar-foreground/75 hover:bg-sidebar-accent/60 hover:text-sidebar-accent-foreground"
-              }`}
-            >
-              <Icon className="h-4 w-4 shrink-0" />
-              <span>{label}</span>
-            </Link>
+            <div key={group} className="crm-nav-group">
+              <p className="px-3 pb-1 pt-3 text-[11px] font-medium text-sidebar-foreground/45">{group}</p>
+              {items.map(({ to, label, icon: Icon }) => {
+                const active = pathname === to;
+                return (
+                  <Link
+                    key={to}
+                    to={to}
+                    onClick={() => setMobileOpen(false)}
+                    aria-current={active ? "page" : undefined}
+                    className={`crm-nav-link ${active ? "crm-nav-link-active" : ""}`}
+                  >
+                    <Icon className="h-4 w-4 shrink-0" />
+                    <span>{label}</span>
+                  </Link>
+                );
+              })}
+            </div>
           );
         })}
       </nav>
@@ -213,20 +223,22 @@ function AuthenticatedLayoutContent() {
         <Link
           to="/perfil"
           onClick={() => setMobileOpen(false)}
-          className={`mt-2 flex items-center rounded-md px-3 py-1.5 text-sm font-medium transition-colors ${pathname === "/perfil" ? "bg-sidebar-accent text-sidebar-accent-foreground" : "text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"}`}
+          aria-current={pathname === "/perfil" ? "page" : undefined}
+          className={`crm-nav-link mt-2 ${pathname === "/perfil" ? "crm-nav-link-active" : ""}`}
         >
-          <UserCircle className="mr-2 h-4 w-4" />
+          <UserCircle className="h-4 w-4 shrink-0" />
           Perfil e personalização
         </Link>
         <Button
           variant="ghost"
           size="sm"
           onClick={() => void handleSignOut()}
-          className="mt-1 w-full justify-start text-sidebar-foreground/80 hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
+          className="crm-nav-link mt-0.5 h-auto w-full justify-start"
         >
-          <LogOut className="mr-2 h-4 w-4" />
+          <LogOut className="h-4 w-4 shrink-0" />
           Sair
         </Button>
+        <Link to={PRIVACY_POLICY_PATH} target="_blank" className="mt-2 block px-3 text-[11px] text-sidebar-foreground/50 hover:text-sidebar-foreground hover:underline">Política de Privacidade</Link>
       </div>
     </div>
   );
@@ -235,12 +247,12 @@ function AuthenticatedLayoutContent() {
 
   return (
     <div className="flex min-h-screen bg-background text-foreground">
-      <aside className="sticky top-0 hidden h-screen w-60 shrink-0 border-r border-sidebar-border md:block">{navContent}</aside>
+      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 border-r border-sidebar-border md:block">{navContent}</aside>
       <div className="flex min-w-0 flex-1 flex-col">
         <header className="flex items-center justify-between border-b border-border bg-card px-4 py-3 md:hidden">
           <div className="flex items-center gap-2">
-            <img src={workspace.brand_logo || logoMark.url} alt={workspace.company_name || "Digikasa"} className="h-6 w-6 object-contain" />
-            <span className="text-sm font-semibold">{workspace.company_name || "CRM Digikasa"}</span>
+            <img src={workspace.brand_logo || logoMark.url} alt={workspace.company_name || "Agente Secreto"} className="h-6 w-6 object-contain" />
+            <span className="text-sm font-semibold">{workspace.company_name || "Agente Secreto CRM"}</span>
           </div>
           <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
             <SheetTrigger asChild>
@@ -249,7 +261,7 @@ function AuthenticatedLayoutContent() {
             <SheetContent side="left" className="w-64 p-0">{navContent}</SheetContent>
           </Sheet>
         </header>
-        <main className="min-w-0 flex-1 p-4 sm:p-6"><Outlet /></main>
+        <main className="min-w-0 flex-1 px-4 py-5 sm:px-8 sm:py-7"><Outlet /></main>
       </div>
 
       <Dialog open={removeTarget !== null} onOpenChange={(open) => { if (!open && !removing) setRemoveTarget(null); }}>
@@ -273,6 +285,8 @@ function AuthenticatedLayoutContent() {
         </DialogContent>
       </Dialog>
 
+      <PrivacyConsentGate accepted={privacyAccepted} onSignOut={() => void handleSignOut()} />
+
       <WorkspacePropertiesDialog open={propertiesOpen} onOpenChange={setPropertiesOpen} workspaceName={workspace.name} />
 
       <Dialog open={createOpen} onOpenChange={setCreateOpen}>
@@ -280,7 +294,7 @@ function AuthenticatedLayoutContent() {
           <DialogHeader>
             <DialogTitle>Adicionar empreendimento</DialogTitle>
             <DialogDescription>
-              Crie uma nova conta do {workspace.company_name || "CRM Digikasa"}. Leads, listas, contexto, usuários e chaves de API serão independentes dos outros empreendimentos.
+              Crie uma nova conta do {workspace.company_name || "Agente Secreto CRM"}. Leads, listas, contexto, usuários e chaves de API serão independentes dos outros empreendimentos.
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={(event) => void handleCreateWorkspace(event)} className="space-y-4">

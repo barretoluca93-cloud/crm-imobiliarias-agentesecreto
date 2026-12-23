@@ -83,9 +83,44 @@
 - [x] Criar registros privados por empreendimento e lead, preservando exclusão LGPD e histórico (exportação do empreendimento e do lead inclui as conversas).
 - [x] Adicionar tabela, detalhes e cadastro/edição nos Relatórios (aba "Conversas do agente").
 - [x] Disponibilizar consulta, cadastro, edição e exclusão pela API documentada (Área da API e OpenAPI); PATCH altera só os campos enviados.
-- [ ] Verificar testes, permissões e interface; aplicar atualização de pacote obrigatória.
+- [x] Verificar testes, permissões e interface.
+- [x] Item próprio "Conversas do agente" no menu, planilha com todas as colunas, linhas por página e exportação CSV completa (app e API com formato=csv).
 
 ## Quadro Kanban dos funis
 - [x] Mostrar os leads por etapa em colunas, com escolha do funil e busca.
 - [x] Mover leads arrastando ou pelo menu do cartão, pedindo motivo na etapa de perda e reservando a etapa de ganho ao Proprietário.
 - [x] Abrir e cadastrar leads pelo quadro; configuração dos funis na aba "Configurar funis".
+
+## Calendário da Agenda
+- [x] Visões de mês e semana em Atividades, com navegação e destaque de hoje; lista mantida como alternativa.
+- [x] Abrir atividade pelo calendário e criar nova atividade clicando no dia (horário sugerido).
+- [ ] Sincronizar com Google Calendar: depende de autorização.
+
+## Assistente de IA
+- [x] Liberar somente no plano Comando, com conferência do plano no servidor.
+- [x] Responder dúvidas do CRM e de vendas pela IA do Lovable, usando só dados não sensíveis (guia, contexto, funis, totais de leads, imóveis, atividades pendentes).
+- [x] Tela de conversa com sugestões, nova conversa e aviso do que o assistente vê.
+- [ ] Conferir respostas reais no preview com uma conta no plano Comando.
+
+## Política de Privacidade e LGPD
+- [x] Política pública em /politica-de-privacidade (dados, finalidades e bases legais, compartilhamento, retenção, segurança, direitos do titular, contato).
+- [x] Aceite obrigatório no cadastro, com versão e data gravadas nos metadados do usuário (privacy_policy_version, privacy_policy_accepted_at).
+- [x] Usuários antigos e novas versões da política: janela de aceite no próximo acesso.
+- [ ] Preencher razão social, CNPJ, encarregado (DPO) e e-mail de contato em src/lib/privacy-policy.ts.
+
+## Revisão antes do lançamento (18/12/2026)
+- [x] Datas no fuso de Brasília: "hoje", dias sem contato, alertas de follow-up, data de entrada e filtros dos relatórios não viram o dia às 21h.
+- [x] Leads na etapa de ganho ou perda do próprio funil (ex.: "Fechado") não recebem mais alerta de follow-up e contam em vendas/perdidos no painel e na API.
+- [x] Recuperação de senha: "Esqueci minha senha" no acesso, página /redefinir-senha e link "alterar senha" no Perfil.
+- [x] Novo lead não vem mais com "Padrão - 64 m²" (tipo de unidade de um empreendimento específico).
+- [x] API: paginação por offset exata, busca de leads sem filtro duplicado, UUIDs inválidos respondem 400, exportação CSV de conversas com muitos leads.
+- [x] Falha ao iniciar notificações de webhook não impede mais salvar o lead (a recuperação horária envia depois).
+- [x] Páginas de erro e 404 em português.
+- [x] Nome "CRM Digikasa" trocado por "Agente Secreto CRM" nas abas, no menu e na documentação da API (os cabeçalhos X-Digikasa-* dos webhooks ficaram iguais para não quebrar integrações).
+- [ ] Opções padrão de "Tipo de unidade" criadas no cadastro ainda são do SkyTower ("Padrão - 64 m²", "Garden - térreo"): trocar no banco pelo Lovable (a lista reserva do app já é genérica).
+- [ ] Liberar /redefinir-senha nas URLs de redirecionamento do login (Lovable Cloud > Authentication) se o link de recuperação não abrir a página.
+
+## Segurança selecionada de 19/12
+- [x] Bloquear concessão do novo plano antes da cobrança aprovada no novo valor.
+- [x] Impedir papéis de mensagens falsificados enviados ao Assistente.
+- [x] Verificar testes e compilação e atualizar os dois achados selecionados.

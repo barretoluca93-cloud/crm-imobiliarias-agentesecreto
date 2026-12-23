@@ -225,9 +225,9 @@ export function buildOpenApiDocument(serverUrl: string) {
   ];
   paths["/conversas"] = {
     get: {
-      summary: "Consultar conversas do agente (sem o texto completo; use /conversas/{id})",
+      summary: "Consultar conversas do agente (sem o texto completo; use /conversas/{id}). Com formato=csv, devolve a planilha completa (até 10.000 linhas, ignorando limit e offset).",
       security,
-      parameters: conversationFilters,
+      parameters: [...conversationFilters, { name: "formato", in: "query", description: "Use csv para baixar a planilha com todas as colunas, inclusive a conversa completa.", schema: { type: "string", enum: ["csv"] } }],
       responses: planResponse,
     },
     post: {
@@ -262,7 +262,7 @@ export function buildOpenApiDocument(serverUrl: string) {
   return {
     openapi: "3.0.3",
     info: {
-      title: "API CRM Digikasa",
+      title: "API Agente Secreto CRM",
       version: "1.2",
       description:
         "Cada chave acessa somente seu empreendimento. Sem quota de requisições imposta pelo CRM; uso sujeito à capacidade e custos do Lovable Cloud. Consultas paginadas até 1000 registros. Arquivos privados são gerenciados pela aplicação autenticada.",

@@ -8,7 +8,7 @@ import type { Database } from "@/integrations/supabase/types";
 
 export type BillingStatus = {
   isOwner: boolean;
-  subscription: { id: string; preapprovalId: string | null; plan: "agente" | "comando"; status: string; paidUntil: string | null } | null;
+  subscription: { id: string; preapprovalId: string | null; plan: "agente" | "comando"; status: string; paidUntil: string | null; changePending: boolean } | null;
 };
 const ws = z.object({ workspaceId: z.string().uuid() });
 async function isWorkspaceOwner(client: SupabaseClient<Database>, workspaceId: string, userId: string) {
@@ -23,11 +23,11 @@ export const getBillingStatusFn = createServerFn({ method: "GET" })
     const isOwner = await isWorkspaceOwner(context.supabase, data.workspaceId, context.userId);
     if (!isOwner) return { isOwner, subscription: null };
     const { data: rows, error } = await context.supabase.from("crm_plan_subscriptions")
-      .select("id, plan, status, paid_until, mp_preapproval_id").eq("user_id", context.userId)
+      .select("id, plan, status, paid_until, mp_preapproval_id, plan_change_at").eq("user_id", context.userId)
       .order("created_at", { ascending: false }).order("id", { ascending: false }).limit(1);
     if (error) throw new Error("Não foi possível carregar a assinatura.");
     const sub = rows?.[0];
-    return { isOwner, subscription: sub ? { id: sub.id, preapprovalId: sub.mp_preapproval_id, plan: sub.plan as "agente" | "comando", status: sub.status, paidUntil: sub.paid_until } : null };
+    return { isOwner, subscription: sub ? { id: sub.id, preapprovalId: sub.mp_preapproval_id, plan: sub.plan as "agente" | "comando", status: sub.status, paidUntil: sub.paid_until, changePending: !!sub.plan_change_at } : null };
   });
 
 export const startSubscriptionFn = createServerFn({ method: "POST" })
@@ -107,18 +107,28 @@ export const cancelSubscriptionFn = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
-/** Self-service plan switch: updates the monthly amount of the authorized subscription, then re-verifies it. */
+/** Schedule a plan change; only a verified new-price payment grants the target plan. */
 export const changeSubscriptionPlanFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i) => ws.extend({ subscriptionId: z.string().uuid(), plan: z.enum(["agente", "comando"]) }).parse(i))
   .handler(async ({ data, context }) => {
     if (!(await isWorkspaceOwner(context.supabase, data.workspaceId, context.userId))) throw new Error("Somente o titular da conta pode mudar o plano.");
-    const { data: own, error } = await context.supabase.from("crm_plan_subscriptions").select("id, plan, status, mp_preapproval_id").eq("user_id", context.userId).eq("id", data.subscriptionId).maybeSingle();
+    const { data: own, error } = await context.supabase.from("crm_plan_subscriptions").select("id, plan, status, mp_preapproval_id, plan_change_at").eq("user_id", context.userId).eq("id", data.subscriptionId).maybeSingle();
     if (error || !own) throw new Error("Assinatura não encontrada.");
     if (own.status !== "authorized" || !own.mp_preapproval_id) throw new Error("Só é possível mudar o plano de uma assinatura ativa.");
-    if (own.plan === data.plan) return { ok: true };
+    if (own.plan === data.plan && !own.plan_change_at) return { ok: true };
+    if (own.plan_change_at && own.plan !== data.plan) throw new Error("Aguarde a cobrança da mudança pendente antes de escolher outro plano.");
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { mercadopago, syncSubscription, MercadoPagoError } = await import("@/lib/mercadopago.server");
+    const { mercadopago, MercadoPagoError } = await import("@/lib/mercadopago.server");
+    // Reserve the target before the provider call. Ambiguous failures remain pending,
+    // never grant access, and can be retried with the same target.
+    if (!own.plan_change_at) {
+      const reserved = await supabaseAdmin.from("crm_plan_subscriptions")
+        .update({ plan: data.plan, plan_change_at: new Date().toISOString(), last_error: null })
+        .eq("id", own.id).eq("status", "authorized").eq("plan", own.plan).is("plan_change_at", null)
+        .select("id").maybeSingle();
+      if (reserved.error || !reserved.data) throw new Error("Já existe uma alteração em andamento. Atualize a página.");
+    }
     try {
       await mercadopago(`preapproval/${encodeURIComponent(own.mp_preapproval_id)}`, {
         method: "PUT",
@@ -127,8 +137,5 @@ export const changeSubscriptionPlanFn = createServerFn({ method: "POST" })
     } catch (e) {
       throw e instanceof MercadoPagoError ? new Error("O Mercado Pago não aceitou a mudança de plano. Tente novamente em instantes.") : e;
     }
-    const { error: updateError } = await supabaseAdmin.from("crm_plan_subscriptions").update({ plan: data.plan, last_error: null }).eq("id", own.id);
-    if (updateError) throw new Error("O valor foi alterado no Mercado Pago, mas o plano não foi registrado. Tente mudar novamente.");
-    await syncSubscription(own.mp_preapproval_id);
     return { ok: true };
   });

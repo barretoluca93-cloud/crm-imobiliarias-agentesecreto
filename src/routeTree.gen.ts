@@ -12,10 +12,13 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as PoliticaDePrivacidadeRouteImport } from './routes/politica-de-privacidade'
+import { Route as RedefinirSenhaRouteImport } from './routes/redefinir-senha'
 import { Route as AuthenticatedAgendaRouteImport } from './routes/_authenticated/agenda'
 import { Route as AuthenticatedAgenteRouteImport } from './routes/_authenticated/agente'
 import { Route as AuthenticatedApiAreaRouteImport } from './routes/_authenticated/api-area'
 import { Route as AuthenticatedContextoRouteImport } from './routes/_authenticated/contexto'
+import { Route as AuthenticatedConversasRouteImport } from './routes/_authenticated/conversas'
 import { Route as AuthenticatedCrmRouteImport } from './routes/_authenticated/crm'
 import { Route as AuthenticatedFunisRouteImport } from './routes/_authenticated/funis'
 import { Route as AuthenticatedHistoricoRouteImport } from './routes/_authenticated/historico'
@@ -58,6 +61,16 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PoliticaDePrivacidadeRoute = PoliticaDePrivacidadeRouteImport.update({
+  id: '/politica-de-privacidade',
+  path: '/politica-de-privacidade',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RedefinirSenhaRoute = RedefinirSenhaRouteImport.update({
+  id: '/redefinir-senha',
+  path: '/redefinir-senha',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthenticatedAgendaRoute = AuthenticatedAgendaRouteImport.update({
   id: '/agenda',
   path: '/agenda',
@@ -76,6 +89,11 @@ const AuthenticatedApiAreaRoute = AuthenticatedApiAreaRouteImport.update({
 const AuthenticatedContextoRoute = AuthenticatedContextoRouteImport.update({
   id: '/contexto',
   path: '/contexto',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedConversasRoute = AuthenticatedConversasRouteImport.update({
+  id: '/conversas',
+  path: '/conversas',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedCrmRoute = AuthenticatedCrmRouteImport.update({
@@ -221,10 +239,13 @@ const ApiPublicV1ListasIdRoute = ApiPublicV1ListasIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/politica-de-privacidade': typeof PoliticaDePrivacidadeRoute
+  '/redefinir-senha': typeof RedefinirSenhaRoute
   '/agenda': typeof AuthenticatedAgendaRoute
   '/agente': typeof AuthenticatedAgenteRoute
   '/api-area': typeof AuthenticatedApiAreaRoute
   '/contexto': typeof AuthenticatedContextoRoute
+  '/conversas': typeof AuthenticatedConversasRoute
   '/crm': typeof AuthenticatedCrmRoute
   '/funis': typeof AuthenticatedFunisRoute
   '/historico': typeof AuthenticatedHistoricoRoute
@@ -256,10 +277,13 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
+  '/politica-de-privacidade': typeof PoliticaDePrivacidadeRoute
+  '/redefinir-senha': typeof RedefinirSenhaRoute
   '/agenda': typeof AuthenticatedAgendaRoute
   '/agente': typeof AuthenticatedAgenteRoute
   '/api-area': typeof AuthenticatedApiAreaRoute
   '/contexto': typeof AuthenticatedContextoRoute
+  '/conversas': typeof AuthenticatedConversasRoute
   '/crm': typeof AuthenticatedCrmRoute
   '/funis': typeof AuthenticatedFunisRoute
   '/historico': typeof AuthenticatedHistoricoRoute
@@ -293,10 +317,13 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
+  '/politica-de-privacidade': typeof PoliticaDePrivacidadeRoute
+  '/redefinir-senha': typeof RedefinirSenhaRoute
   '/_authenticated/agenda': typeof AuthenticatedAgendaRoute
   '/_authenticated/agente': typeof AuthenticatedAgenteRoute
   '/_authenticated/api-area': typeof AuthenticatedApiAreaRoute
   '/_authenticated/contexto': typeof AuthenticatedContextoRoute
+  '/_authenticated/conversas': typeof AuthenticatedConversasRoute
   '/_authenticated/crm': typeof AuthenticatedCrmRoute
   '/_authenticated/funis': typeof AuthenticatedFunisRoute
   '/_authenticated/historico': typeof AuthenticatedHistoricoRoute
@@ -330,10 +357,13 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
+    | '/politica-de-privacidade'
+    | '/redefinir-senha'
     | '/agenda'
     | '/agente'
     | '/api-area'
     | '/contexto'
+    | '/conversas'
     | '/crm'
     | '/funis'
     | '/historico'
@@ -365,10 +395,13 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/auth'
+    | '/politica-de-privacidade'
+    | '/redefinir-senha'
     | '/agenda'
     | '/agente'
     | '/api-area'
     | '/contexto'
+    | '/conversas'
     | '/crm'
     | '/funis'
     | '/historico'
@@ -401,10 +434,13 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/auth'
+    | '/politica-de-privacidade'
+    | '/redefinir-senha'
     | '/_authenticated/agenda'
     | '/_authenticated/agente'
     | '/_authenticated/api-area'
     | '/_authenticated/contexto'
+    | '/_authenticated/conversas'
     | '/_authenticated/crm'
     | '/_authenticated/funis'
     | '/_authenticated/historico'
@@ -438,6 +474,8 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
+  PoliticaDePrivacidadeRoute: typeof PoliticaDePrivacidadeRoute
+  RedefinirSenhaRoute: typeof RedefinirSenhaRoute
   ApiPublicMercadopagoWebhookRoute: typeof ApiPublicMercadopagoWebhookRoute
   ApiPublicV1ResourceRoute: typeof ApiPublicV1ResourceRouteWithChildren
   ApiPublicV1ColunasRoute: typeof ApiPublicV1ColunasRoute
@@ -475,6 +513,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/politica-de-privacidade': {
+      id: '/politica-de-privacidade'
+      path: '/politica-de-privacidade'
+      fullPath: '/politica-de-privacidade'
+      preLoaderRoute: typeof PoliticaDePrivacidadeRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/redefinir-senha': {
+      id: '/redefinir-senha'
+      path: '/redefinir-senha'
+      fullPath: '/redefinir-senha'
+      preLoaderRoute: typeof RedefinirSenhaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/_authenticated/agenda': {
       id: '/_authenticated/agenda'
       path: '/agenda'
@@ -501,6 +553,13 @@ declare module '@tanstack/react-router' {
       path: '/contexto'
       fullPath: '/contexto'
       preLoaderRoute: typeof AuthenticatedContextoRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/conversas': {
+      id: '/_authenticated/conversas'
+      path: '/conversas'
+      fullPath: '/conversas'
+      preLoaderRoute: typeof AuthenticatedConversasRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/crm': {
@@ -700,6 +759,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAgenteRoute: typeof AuthenticatedAgenteRoute
   AuthenticatedApiAreaRoute: typeof AuthenticatedApiAreaRoute
   AuthenticatedContextoRoute: typeof AuthenticatedContextoRoute
+  AuthenticatedConversasRoute: typeof AuthenticatedConversasRoute
   AuthenticatedCrmRoute: typeof AuthenticatedCrmRoute
   AuthenticatedFunisRoute: typeof AuthenticatedFunisRoute
   AuthenticatedHistoricoRoute: typeof AuthenticatedHistoricoRoute
@@ -718,6 +778,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAgenteRoute: AuthenticatedAgenteRoute,
   AuthenticatedApiAreaRoute: AuthenticatedApiAreaRoute,
   AuthenticatedContextoRoute: AuthenticatedContextoRoute,
+  AuthenticatedConversasRoute: AuthenticatedConversasRoute,
   AuthenticatedCrmRoute: AuthenticatedCrmRoute,
   AuthenticatedFunisRoute: AuthenticatedFunisRoute,
   AuthenticatedHistoricoRoute: AuthenticatedHistoricoRoute,
@@ -782,6 +843,8 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
+  PoliticaDePrivacidadeRoute: PoliticaDePrivacidadeRoute,
+  RedefinirSenhaRoute: RedefinirSenhaRoute,
   ApiPublicMercadopagoWebhookRoute: ApiPublicMercadopagoWebhookRoute,
   ApiPublicV1ResourceRoute: ApiPublicV1ResourceRouteWithChildren,
   ApiPublicV1ColunasRoute: ApiPublicV1ColunasRoute,

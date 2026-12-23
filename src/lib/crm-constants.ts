@@ -94,7 +94,7 @@ export type ListCategoryKey = (typeof LIST_CATEGORIES)[number]["key"];
 export const DEFAULT_LISTS: Record<ListCategoryKey, readonly string[]> = {
   origem_lead: ["WhatsApp", "Instagram", "Facebook", "Portal imobiliário", "Indicação", "Site", "Anúncio pago", "Outro"],
   interesse_principal: ["Morar", "Investir", "Conhecendo opções", "Ainda não definido"],
-  tipo_unidade: ["Padrão - 64 m²", "Garden - térreo", "Ainda não definido"],
+  tipo_unidade: ["Apartamento", "Casa", "Cobertura", "Studio", "Terreno", "Sala comercial", "Ainda não definido"],
   finalidade: ["Moradia própria", "Moradia com família", "Investimento", "Outro", "Ainda não definido"],
   faixa_renda: ["Até R$ 5.000", "R$ 5.001 a R$ 8.000", "R$ 8.001 a R$ 10.000", "Acima de R$ 10.000", "Prefere não informar"],
   forma_pagamento: ["Financiamento", "Financiamento + FGTS", "Recursos próprios", "A combinar", "Ainda não definido"],
@@ -163,8 +163,19 @@ function parseDateUtc(isoDate: string): number {
   return Date.UTC(y ?? 1970, (m ?? 1) - 1, d ?? 1);
 }
 
+/** The CRM operates on Brazilian business days: "today" follows America/Sao_Paulo, not UTC (UTC turns the day at 21h in Brasília). */
+export const CRM_TIME_ZONE = "America/Sao_Paulo";
+const isoDateFormatter = new Intl.DateTimeFormat("en-CA", { timeZone: CRM_TIME_ZONE, year: "numeric", month: "2-digit", day: "2-digit" });
+
 export function todayIsoDate(now = new Date()): string {
-  return now.toISOString().slice(0, 10);
+  return isoDateFormatter.format(now);
+}
+
+/** Calendar day (AAAA-MM-DD) of a date or timestamp in the CRM time zone. Plain dates are returned as they are. */
+export function crmIsoDate(value: string): string {
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
+  const time = Date.parse(value);
+  return Number.isFinite(time) ? isoDateFormatter.format(new Date(time)) : value.slice(0, 10);
 }
 
 export function computeDaysWithoutContact(ultimoContato: string | null, referenceDate = todayIsoDate()): number | null {
@@ -173,12 +184,25 @@ export function computeDaysWithoutContact(ultimoContato: string | null, referenc
   return Math.floor(diffMs / 86_400_000);
 }
 
+/** Won/lost stages of the lead's own funnel; leads outside a funnel use the legacy spreadsheet stages. */
+export type PipelineOutcomeStages = { id: string; won_stage: string; lost_stage: string };
+
+export function leadOutcome(
+  lead: Pick<CrmLeadRow, "etapa_funil"> & { pipeline_id?: string | null },
+  pipelines: readonly PipelineOutcomeStages[] = [],
+): "won" | "lost" | null {
+  const pipeline = lead.pipeline_id ? pipelines.find((p) => p.id === lead.pipeline_id) : undefined;
+  if (lead.etapa_funil === (pipeline?.won_stage ?? "Venda concluída")) return "won";
+  if (lead.etapa_funil === (pipeline?.lost_stage ?? "Perdido")) return "lost";
+  return null;
+}
+
 export function computeFollowUpAlert(
-  lead: Pick<CrmLeadRow, "data_proxima_acao" | "ultimo_contato" | "etapa_funil">,
+  lead: Pick<CrmLeadRow, "data_proxima_acao" | "ultimo_contato" | "etapa_funil"> & { pipeline_id?: string | null },
   referenceDate = todayIsoDate(),
+  pipelines: readonly PipelineOutcomeStages[] = [],
 ): FollowUpAlert {
-  const closed = lead.etapa_funil === "Venda concluída" || lead.etapa_funil === "Perdido";
-  if (closed) return "Em dia";
+  if (leadOutcome(lead, pipelines) !== null) return "Em dia";
   if (lead.data_proxima_acao && parseDateUtc(lead.data_proxima_acao) < parseDateUtc(referenceDate)) {
     return "AÇÃO ATRASADA";
   }
@@ -189,15 +213,15 @@ export function computeFollowUpAlert(
   return "Em dia";
 }
 
-export function enrichLead(lead: CrmLeadRow, referenceDate = todayIsoDate()): EnrichedLead {
+export function enrichLead(lead: CrmLeadRow, referenceDate = todayIsoDate(), pipelines: readonly PipelineOutcomeStages[] = []): EnrichedLead {
   return {
     ...lead,
     dias_sem_contato: computeDaysWithoutContact(lead.ultimo_contato, referenceDate),
-    alerta_followup: computeFollowUpAlert(lead, referenceDate),
+    alerta_followup: computeFollowUpAlert(lead, referenceDate, pipelines),
   };
 }
 
-export function computeDashboardMetrics(leads: readonly EnrichedLead[], funnelStages: readonly string[] = DEFAULT_LISTS.etapa_funil) {
+export function computeDashboardMetrics(leads: readonly EnrichedLead[], funnelStages: readonly string[] = DEFAULT_LISTS.etapa_funil, pipelines: readonly PipelineOutcomeStages[] = []) {
   const byStage: Record<string, number> = {};
   for (const stage of funnelStages) byStage[stage] = 0;
   let quentes = 0;
@@ -214,8 +238,9 @@ export function computeDashboardMetrics(leads: readonly EnrichedLead[], funnelSt
     if (lead.temperatura === "Quente") quentes += 1;
     if (lead.visita_agendada === "Sim") visitasAgendadas += 1;
     if (lead.proposta_enviada === "Sim") propostasEnviadas += 1;
-    if (lead.etapa_funil === "Venda concluída") vendasConcluidas += 1;
-    if (lead.etapa_funil === "Perdido") perdidos += 1;
+    const outcome = leadOutcome(lead, pipelines);
+    if (outcome === "won") vendasConcluidas += 1;
+    if (outcome === "lost") perdidos += 1;
     if (lead.alerta_followup === "AÇÃO ATRASADA") acoesAtrasadas += 1;
     if (lead.alerta_followup === "RETOMAR CONTATO") retomarContato += 1;
     if (typeof lead.valor_proposta === "number" && Number.isFinite(lead.valor_proposta)) {

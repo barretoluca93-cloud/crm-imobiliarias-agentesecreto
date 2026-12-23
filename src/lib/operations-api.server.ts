@@ -20,7 +20,7 @@ export async function operationApi(request: Request, resourceName: string, id?: 
       }
       const url = new URL(request.url);
       const p = paginationSchema.parse({ limit: url.searchParams.get('limit') ?? 50, offset: url.searchParams.get('offset') ?? 0 });
-      const options: Parameters<typeof readRecords>[3] = { page: p.offset / p.limit + 1, limit: p.limit };
+      const options: Parameters<typeof readRecords>[3] = { offset: p.offset, limit: p.limit };
       const raw = Object.fromEntries(url.searchParams);
       const filters = z.object({ search: z.string().max(200).optional(), status: z.string().max(60).optional(), type: z.string().max(60).optional(), purpose: z.string().max(60).optional(), city: z.string().max(200).optional(), minPrice: z.coerce.number().nonnegative().optional(), maxPrice: z.coerce.number().nonnegative().optional(), bedrooms: z.coerce.number().int().nonnegative().optional() }).parse(raw);
       const result = await readRecords(supabaseAdmin, auth.workspaceId, resource, { ...options, ...filters });

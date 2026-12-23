@@ -1,6 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
-import { conversationSchema, conversationPatchSchema, conversationPermissions, type ConversationSummary } from "@/lib/agent-conversations";
+import { conversationSchema, conversationPatchSchema, conversationPermissions, type ConversationSummary, type AgentConversation } from "@/lib/agent-conversations";
 
 export class ConversationError extends Error {
   constructor(message: string, public status: number) { super(message); }
@@ -18,11 +18,16 @@ export async function requireConversationAccess(db: SupabaseClient<Database>, wo
   return access;
 }
 const summaryColumns = "id,workspace_id,lead_id,agent_name,external_id,occurred_at,channel,summary,initial_sentiment,final_sentiment,status,created_at,updated_at";
-export async function listConversations(db: SupabaseClient<Database>, workspaceId: string, filters: { limit: number; offset: number; search: string; status?: string | undefined; lead_id?: string | undefined; from?: string | undefined; to?: string | undefined }) {
+/** Colunas da planilha no app: tudo menos o texto completo da conversa. */
+const sheetColumns = `${summaryColumns},improvement_tips,resolution`;
+export const CONVERSATION_COLUMN_SETS = { summary: summaryColumns, sheet: sheetColumns, full: "*" } as const;
+export type ConversationColumnSet = keyof typeof CONVERSATION_COLUMN_SETS;
+export const CONVERSATION_EXPORT_MAX = 10000;
+export async function listConversations(db: SupabaseClient<Database>, workspaceId: string, filters: { limit: number; offset: number; search: string; status?: string | undefined; lead_id?: string | undefined; from?: string | undefined; to?: string | undefined }, columns: ConversationColumnSet = "summary") {
   const rows: ConversationSummary[] = [];
   let total = 0;
   while (rows.length < filters.limit) {
-    let q = db.from("crm_agent_conversations").select(summaryColumns, { count: "exact" }).eq("workspace_id", workspaceId).order("occurred_at", { ascending: false }).order("id").range(filters.offset + rows.length, filters.offset + filters.limit - 1);
+    let q = db.from("crm_agent_conversations").select(CONVERSATION_COLUMN_SETS[columns], { count: "exact" }).eq("workspace_id", workspaceId).order("occurred_at", { ascending: false }).order("id").range(filters.offset + rows.length, filters.offset + filters.limit - 1);
     if (filters.status) q = q.eq("status", filters.status);
     if (filters.lead_id) q = q.eq("lead_id", filters.lead_id);
     if (filters.from) q = q.gte("occurred_at", `${filters.from}T00:00:00-03:00`);
@@ -32,7 +37,7 @@ export async function listConversations(db: SupabaseClient<Database>, workspaceI
     const { data, count, error } = await q;
     if (error) throw error;
     total = count ?? 0;
-    rows.push(...(data ?? []));
+    rows.push(...((data ?? []) as unknown as ConversationSummary[]));
     if (!data?.length || filters.offset + rows.length >= total) break;
   }
   return { rows, total, limit: filters.limit, offset: filters.offset, has_more: filters.offset + rows.length < total };
@@ -56,4 +61,15 @@ export async function deleteConversation(db: SupabaseClient<Database>, workspace
   if (error) throw error;
   if (!data) throw new ConversationError("Conversa não encontrada.", 404);
   return { deleted: true, id };
+}
+
+/** Todas as conversas dos filtros, com o texto completo, para exportar em planilha. */
+export async function exportConversations(db: SupabaseClient<Database>, workspaceId: string, filters: { search: string; status?: string | undefined; lead_id?: string | undefined; from?: string | undefined; to?: string | undefined }) {
+  const rows: AgentConversation[] = [];
+  for (let offset = 0; offset < CONVERSATION_EXPORT_MAX; offset += 1000) {
+    const page = await listConversations(db, workspaceId, { ...filters, limit: 1000, offset }, "full");
+    rows.push(...(page.rows as unknown as AgentConversation[]));
+    if (!page.has_more) return { rows, truncated: false };
+  }
+  return { rows, truncated: true };
 }

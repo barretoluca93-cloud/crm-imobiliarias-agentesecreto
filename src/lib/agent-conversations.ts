@@ -42,6 +42,29 @@ export const conversationFilters = z.object({
 export type ConversationInput = z.infer<typeof conversationSchema>;
 export type AgentConversation = Database["public"]["Tables"]["crm_agent_conversations"]["Row"];
 export type ConversationSummary = Omit<AgentConversation, "conversation" | "improvement_tips" | "resolution">;
+/** Linha da planilha no app: tudo menos o texto completo da conversa. */
+export type ConversationSheetRow = Omit<AgentConversation, "conversation">;
 export function conversationPermissions(role: string | null) {
   return { canRead: ["owner", "editor", "viewer"].includes(role ?? ""), canEdit: role === "owner" || role === "editor", canDelete: role === "owner" };
+}
+
+const sheetDate = (value: string) => new Date(value).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", dateStyle: "short", timeStyle: "short" });
+/** Linhas da planilha exportada, com cabeçalhos em português e o texto completo. */
+export function conversationsToSheet(rows: readonly AgentConversation[], leadName: (id: string) => string) {
+  return rows.map((r) => ({
+    "Data": sheetDate(r.occurred_at),
+    "Lead": leadName(r.lead_id),
+    "Agente": r.agent_name,
+    "Canal": r.channel,
+    "ID externo": r.external_id ?? "",
+    "Resumo": r.summary,
+    "Sentimento inicial": r.initial_sentiment,
+    "Sentimento final": r.final_sentiment,
+    "Dicas de melhoria": r.improvement_tips,
+    "Resolução": r.resolution,
+    "Status": r.status,
+    "Conversa completa": r.conversation,
+    "ID da conversa": r.id,
+    "ID do lead": r.lead_id,
+  }));
 }

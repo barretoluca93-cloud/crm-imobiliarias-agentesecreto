@@ -2,9 +2,10 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database, Json } from "@/integrations/supabase/types";
 import { DEFINITIONS, TABLES, parsePayload, type Resource, type RecordRow } from "@/lib/operations";
 
-export async function readRecords(client: SupabaseClient<Database>, workspaceId: string, resource: Resource, options: { page?: number | undefined; limit?: number | undefined; search?: string | undefined; status?: string | undefined; type?: string | undefined; purpose?: string | undefined; city?: string | undefined; minPrice?: number | undefined; maxPrice?: number | undefined; bedrooms?: number | undefined } = {}) {
+export async function readRecords(client: SupabaseClient<Database>, workspaceId: string, resource: Resource, options: { page?: number | undefined; offset?: number | undefined; limit?: number | undefined; search?: string | undefined; status?: string | undefined; type?: string | undefined; purpose?: string | undefined; city?: string | undefined; minPrice?: number | undefined; maxPrice?: number | undefined; bedrooms?: number | undefined } = {}) {
   const limit = options.limit ?? 50, page = options.page ?? 1;
-  let query = client.from(TABLES[resource]).select("*", { count: "exact" }).eq("workspace_id", workspaceId).order("created_at", { ascending: false }).order("id", { ascending: true }).range((page - 1) * limit, page * limit - 1);
+  const from = options.offset ?? (page - 1) * limit;
+  let query = client.from(TABLES[resource]).select("*", { count: "exact" }).eq("workspace_id", workspaceId).order("created_at", { ascending: false }).order("id", { ascending: true }).range(from, from + limit - 1);
   if (options.search) {
     const clean = options.search.replace(/[,()%"\\]/g, " ").trim();
     const columns = resource === "corretores" || resource === "funis" || resource === "webhooks" ? ["name"] : resource === "imoveis" ? ["title", "code", "city", "neighborhood"] : resource === "consentimentos" ? ["purpose"] : resource === "solicitacoes" ? ["details"] : ["title"];

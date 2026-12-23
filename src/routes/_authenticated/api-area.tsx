@@ -19,9 +19,9 @@ import { accessQueryOptions, apiKeysQueryOptions, resolveSelectedWorkspace } fro
 export const Route = createFileRoute("/_authenticated/api-area")({
   head: () => ({
     meta: [
-      { title: "API por Empreendimento — CRM Digikasa" },
+      { title: "API por Empreendimento — Agente Secreto CRM" },
       { name: "description", content: "Chaves de API, documentação REST e testador ao vivo." },
-      { property: "og:title", content: "API por Empreendimento — CRM Digikasa" },
+      { property: "og:title", content: "API por Empreendimento — Agente Secreto CRM" },
       { property: "og:description", content: "Chaves de API, documentação REST e testador ao vivo." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -66,7 +66,7 @@ const ENDPOINTS = [
   { method: "GET", path: "/api/public/v1/consentimentos", desc: "Consentimentos: lead_id, purpose, legal_basis, status e evidence; CRUD completo" },
   { method: "GET", path: "/api/public/v1/solicitacoes", desc: "Solicitações LGPD: lead_id, request_type, status, details, resolution, received_on e due_on; CRUD completo" },
   { method: "GET", path: "/api/public/v1/webhooks", desc: "Destinos assinados: name, url, events e active; CRUD completo; segredo retornado somente na criação" },
-  { method: "GET", path: "/api/public/v1/conversas", desc: "Conversas do agente (planos Agente e Comando): filtros search, status, lead_id, from e to (AAAA-MM-DD), limit (até 100) e offset; a lista traz o resumo, sem o texto completo" },
+  { method: "GET", path: "/api/public/v1/conversas", desc: "Conversas do agente (planos Agente e Comando): filtros search, status, lead_id, from e to (AAAA-MM-DD), limit (até 100) e offset; a lista traz o resumo, sem o texto completo. Com formato=csv baixa a planilha completa (até 10.000 conversas)" },
   { method: "POST", path: "/api/public/v1/conversas", desc: "Registrar conversa do agente: lead_id, agent_name, occurred_at (ISO 8601 com fuso) e conversation obrigatórios; external_id único evita duplicar a mesma conversa" },
   { method: "GET", path: "/api/public/v1/conversas/{uuid}", desc: "Consultar conversa completa, com dicas de melhoria e resolução; PATCH altera só os campos informados e DELETE exclui" },
   { method: "GET", path: "/api/public/v1/eventos", desc: "Eventos sem dados pessoais; filtros since (ISO 8601), limit e offset; para automações e n8n próprio" },
@@ -80,7 +80,7 @@ const SAMPLE_LEAD_JSON = JSON.stringify(
     whatsapp: "(11) 98765-4321",
     origem_lead: "WhatsApp",
     interesse_principal: "Morar",
-    tipo_unidade: "Padrão - 64 m²",
+    tipo_unidade: "Apartamento 2 quartos",
     etapa_funil: "Novo lead",
     temperatura: "Quente",
     proxima_acao: "Enviar apresentação",
@@ -215,10 +215,10 @@ function ApiAreaPage() {
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-4">
+      <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-brand-bronze">Integrações & Automação</p>
-          <h1 className="font-serif text-3xl tracking-tight text-foreground">Área de API REST</h1>
+          <p className="crm-kicker">Integrações & Automação</p>
+          <h1 className="text-3xl font-semibold text-foreground">Área de API REST</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             Requisições para ler, adicionar, alterar e excluir dados somente de {workspace.name}.
           </p>

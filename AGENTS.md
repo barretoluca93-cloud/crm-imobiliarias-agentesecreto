@@ -51,7 +51,7 @@ use the editor.
 - Public API keys act only while their creator is still a workspace owner, because API writes use elevated access that skips owner-only database guards.
 
 - Commercial reports and their CSV export cover leads, response time, visits and closings only; keep legacy proposals/goals available through the API and privacy export without loading them in insights, since their standalone screens were removed.
-- The authenticated /agente page is a preparation surface only; do not infer AI activation, add model calls, or load CRM records there until agent configuration and approved non-sensitive access are explicitly requested.
+- The /agente Assistant is Comando-only (checked server-side via the owner plan with crm_account_plan) and calls the Lovable AI gateway from server code only. Its context is built in src/lib/assistant.server.ts from non-sensitive columns only: guide, workspace context, pipelines, aggregated lead counts, property catalog and pending-activity counts. Never add lead/broker names, contacts, histories, conversations, files, keys or payment data to it, and keep it read-only.
 
 - Scope Agente Secreto branding to AuthScreen via .agente-secreto-login variables and /auth head metadata; preserve all authenticated CRM styles and the default CRM favicon. The login UI exposes delivered email/password credentials only; do not treat hidden signup UI as a server-side signup restriction.
 
@@ -64,3 +64,5 @@ use the editor.
 - Branding (company name, hex colors, small data-URL logo, whitelisted Google font) lives on crm_workspaces with DB checks; owners see onboarding until branding_completed, colors go on the document root via brandCssVars so portals match.
 - Plan usage counts all stored leads and members by email; owner-only. Webhook needs valid x-signature and syncs only stored preapprovals.
 - Profiles live in own-row-only crm_profiles; /perfil embeds BrandingOnboarding read-only for non-owners.
+- Visual language (Dec 2026): keep brand colors untouched. Pages open with the workspace name as a quiet `.crm-kicker` line (sentence case, no uppercase eyebrows) and a sentence-case h1; numbers use `.crm-num` (tabular figures) instead of monospace; summary metrics are one ruled strip, not grids of identical cards; lists use dividers instead of boxed rows; the sidebar is grouped (Vendas, Acompanhamento, Conta, Administração) with `.crm-nav-link` and a bronze bar on the active item. Alert values stay stored in uppercase and are shown via `alertLabel`.
+- Privacy/LGPD: the policy text lives in `src/lib/privacy-policy.ts` (public page `/politica-de-privacidade`). Acceptance is stored in Supabase auth user metadata (`privacy_policy_version`, `privacy_policy_accepted_at`), set at signup and via `PrivacyConsentGate` in the authenticated layout. Bump `PRIVACY_POLICY_VERSION` whenever the policy changes so every user accepts again.

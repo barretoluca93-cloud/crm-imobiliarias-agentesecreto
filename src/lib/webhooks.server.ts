@@ -6,17 +6,25 @@ export async function createEndpointSecret(endpointId: string) {
  if(error) throw new Error('Não foi possível salvar a assinatura do webhook.');
  return secret;
 }
+/**
+ * Starts delivery of the notices created by a write. The record is already saved, so a failure here is logged
+ * instead of failing the request: the hourly webhook recovery picks up every pending notice.
+ */
 export async function startPendingDeliveries(workspaceId: string, recordId: string) {
- const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
- const {data,error} = await supabaseAdmin.from('crm_webhook_deliveries').select('id').eq('workspace_id',workspaceId).eq('status','Pendente').is('workflow_run_id',null).contains('payload',{record_id:recordId}).order('created_at').limit(30);
- if(error) throw new Error('O registro foi salvo, mas suas notificações não puderam ser iniciadas.');
- if(!data?.length) return;
- const {startRun} = await import('@lovable.dev/workflows-sdk');
- const {webhookDelivery} = await import('@/lib/workflows/webhook-delivery');
- for(const delivery of data) {
-  const run = await startRun(webhookDelivery,{deliveryId:delivery.id},{idempotencyKey:`hook:${delivery.id}`});
-  const {error:saveError}=await supabaseAdmin.from('crm_webhook_deliveries').update({workflow_run_id:run.runId}).eq('id',delivery.id);
-  if(saveError) throw saveError;
+ try {
+  const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
+  const {data,error} = await supabaseAdmin.from('crm_webhook_deliveries').select('id').eq('workspace_id',workspaceId).eq('status','Pendente').is('workflow_run_id',null).contains('payload',{record_id:recordId}).order('created_at').limit(30);
+  if(error) throw error;
+  if(!data?.length) return;
+  const {startRun} = await import('@lovable.dev/workflows-sdk');
+  const {webhookDelivery} = await import('@/lib/workflows/webhook-delivery');
+  for(const delivery of data) {
+   const run = await startRun(webhookDelivery,{deliveryId:delivery.id},{idempotencyKey:`hook:${delivery.id}`});
+   const {error:saveError}=await supabaseAdmin.from('crm_webhook_deliveries').update({workflow_run_id:run.runId}).eq('id',delivery.id);
+   if(saveError) throw saveError;
+  }
+ } catch (error) {
+  console.error('Webhook notices were left for the hourly recovery:', error instanceof Error ? error.message : error);
  }
 }
 export async function deliverWebhook(deliveryId: string) {

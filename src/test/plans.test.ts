@@ -18,6 +18,7 @@ describe("planos", () => {
     expect(canUseReports("recruta")).toBe(false);
     expect(canUseAiAssistant("recruta")).toBe(false);
     expect(canUseReports("agente")).toBe(true);
+    expect(canUseAiAssistant("agente")).toBe(false);
     expect(canUseAiAssistant("comando")).toBe(true);
   });
   it("traduz o erro de limite", () => {
