@@ -19,7 +19,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { enrichLead, todayIsoDate, type CrmLeadColumn, type CrmLeadRow, type LeadColumnType } from "@/lib/crm-constants";
+import { enrichLead, formatCrmDate, todayIsoDate, type CrmLeadColumn, type CrmLeadRow, type LeadColumnType } from "@/lib/crm-constants";
 import { updateLeadColumnOptionsFn, createLeadColumnFn, createLeadFn, deleteLeadColumnFn, deleteLeadFn, updateLeadFn } from "@/lib/crm.functions";
 import { getOptionLabels, loadSelectedWorkspace, workspaceQueryOptions } from "@/lib/crm-queries";
 
@@ -38,6 +38,10 @@ export const Route = createFileRoute("/_authenticated/leads")({
   loader: ({ context }) => loadSelectedWorkspace(context.queryClient),
   component: LeadsPage,
 });
+
+/** Built-in columns of the table, without custom columns and edit actions. */
+const LEAD_COLUMN_COUNT = 36;
+const ESSENTIAL_COLUMN_COUNT = 15;
 
 function InlineCustomCell({
   column,
@@ -130,7 +134,7 @@ function LeadsPage() {
   const [stageFilter, setStageFilter] = useState("ALL");
   const [tempFilter, setTempFilter] = useState("ALL");
   const [alertFilter, setAlertFilter] = useState("ALL");
-  const [showAllCols, setShowAllCols] = useState(false);
+  const [showAllCols, setShowAllCols] = useState(true);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [columnsOpen, setColumnsOpen] = useState(aba === "listas");
   const [editingLead, setEditingLead] = useState<CrmLeadRow | null>(null);
@@ -145,6 +149,12 @@ function LeadsPage() {
   const canEdit = data.access.canEdit;
 
   const enriched = useMemo(() => { const today = todayIsoDate(); return data.leads.map((l) => enrichLead(l, today, data.relations.pipelines)); }, [data.leads, data.relations.pipelines]);
+
+  const relationNames = useMemo(() => ({
+    brokers: new Map(data.relations.brokers.map((b) => [b.id, b.name])),
+    properties: new Map(data.relations.properties.map((p) => [p.id, `${p.code} — ${p.title}`])),
+    pipelines: new Map(data.relations.pipelines.map((p) => [p.id, p.name])),
+  }), [data.relations]);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -277,7 +287,7 @@ function LeadsPage() {
           ) : null}
           <Button variant="outline" size="sm" onClick={() => setShowAllCols((v) => !v)}>
             <Columns3 className="mr-1.5 h-4 w-4" />
-            {showAllCols ? "Visão essencial" : `Todas as ${31 + leadColumns.length} colunas`}
+            {showAllCols ? "Visão essencial" : `Todas as ${LEAD_COLUMN_COUNT + leadColumns.length} colunas`}
           </Button>
           {canEdit ? (
             <Button
@@ -349,13 +359,16 @@ function LeadsPage() {
           <TableHeader>
             <TableRow className="bg-secondary/50 text-xs">
               <TableHead className="whitespace-nowrap">ID</TableHead>
-              <TableHead className="whitespace-nowrap">Entrada</TableHead>
               <TableHead className="min-w-44">Nome do lead</TableHead>
+              <TableHead className="whitespace-nowrap">Data de entrada</TableHead>
+              <TableHead className="whitespace-nowrap">Último contato</TableHead>
               <TableHead className="whitespace-nowrap">WhatsApp</TableHead>
               {showAllCols ? <TableHead className="whitespace-nowrap">E-mail</TableHead> : null}
               <TableHead className="whitespace-nowrap">Origem</TableHead>
               {showAllCols ? <TableHead className="whitespace-nowrap">Campanha</TableHead> : null}
               <TableHead className="whitespace-nowrap">Interesse</TableHead>
+              <TableHead className="whitespace-nowrap">Corretor</TableHead>
+              {showAllCols ? <TableHead className="whitespace-nowrap">Imóvel de interesse</TableHead> : null}
               <TableHead className="whitespace-nowrap">Unidade</TableHead>
               {showAllCols ? (
                 <>
@@ -366,9 +379,9 @@ function LeadsPage() {
                   <TableHead className="whitespace-nowrap">Prazo</TableHead>
                 </>
               ) : null}
+              {showAllCols ? <TableHead className="whitespace-nowrap">Funil</TableHead> : null}
               <TableHead className="min-w-48">Etapa do funil</TableHead>
               <TableHead className="whitespace-nowrap">Temp.</TableHead>
-              <TableHead className="whitespace-nowrap">Último contato</TableHead>
               <TableHead className="whitespace-nowrap">Próxima ação</TableHead>
               <TableHead className="whitespace-nowrap">Data próx.</TableHead>
               {showAllCols ? (
@@ -384,7 +397,13 @@ function LeadsPage() {
                   <TableHead className="whitespace-nowrap">Motivo perda</TableHead>
                 </>
               ) : null}
-              {showAllCols ? <TableHead className="whitespace-nowrap">Última atualização</TableHead> : null}
+              {showAllCols ? (
+                <>
+                  <TableHead className="whitespace-nowrap">Primeiro contato</TableHead>
+                  <TableHead className="whitespace-nowrap">Venda concluída em</TableHead>
+                  <TableHead className="whitespace-nowrap">Última atualização</TableHead>
+                </>
+              ) : null}
               <TableHead className="whitespace-nowrap">Dias s/ contato</TableHead>
               <TableHead className="whitespace-nowrap">Follow-up</TableHead>
               {leadColumns.map((col) => (
@@ -413,7 +432,7 @@ function LeadsPage() {
           <TableBody>
             {filtered.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={(showAllCols ? 31 : 15) + leadColumns.length} className="py-12 text-center text-sm text-muted-foreground">
+                <TableCell colSpan={(showAllCols ? LEAD_COLUMN_COUNT : ESSENTIAL_COLUMN_COUNT) + leadColumns.length + (canEdit ? 2 : 0)} className="py-12 text-center text-sm text-muted-foreground">
                   {canEdit ? "Nenhum lead encontrado. Clique em Novo Lead ou adicione via API REST." : "Nenhum lead encontrado neste CRM."}
                 </TableCell>
               </TableRow>
@@ -421,13 +440,16 @@ function LeadsPage() {
               filtered.map((lead) => (
                 <TableRow key={lead.id} className="text-xs">
                   <TableCell className="crm-num font-medium whitespace-nowrap text-muted-foreground">{lead.code}</TableCell>
-                  <TableCell className="whitespace-nowrap text-muted-foreground">{lead.data_entrada}</TableCell>
                   <TableCell className="whitespace-nowrap py-1.5 text-sm font-medium"><div className="flex items-center gap-0.5"><span className="mr-1">{lead.nome}</span>{duplicateIds.has(lead.id) ? <Badge variant="outline" className="ml-2 text-status-warn">Duplicado</Badge> : null}{lead.email ? <Button asChild variant="ghost" size="icon" className="h-6 w-6 text-muted-foreground"><a href={`mailto:${lead.email}`} aria-label={`Enviar e-mail para ${lead.nome}`} title="Enviar e-mail"><Mail className="h-3 w-3" /></a></Button> : null}{data.access.isOwner ? <Button variant="ghost" size="icon" className="h-6 w-6 text-muted-foreground" aria-label={`Histórico de ${lead.nome}`} title="Histórico de alterações" onClick={() => setAuditId(lead.id)}><History className="h-3 w-3" /></Button> : null}</div></TableCell>
+                  <TableCell className="whitespace-nowrap crm-num">{formatCrmDate(lead.data_entrada)}</TableCell>
+                  <TableCell className="whitespace-nowrap crm-num">{formatCrmDate(lead.ultimo_contato)}</TableCell>
                   <TableCell className="whitespace-nowrap crm-num">{lead.whatsapp || "—"}</TableCell>
                   {showAllCols ? <TableCell className="whitespace-nowrap">{lead.email || "—"}</TableCell> : null}
                   <TableCell className="whitespace-nowrap">{lead.origem_lead || "—"}</TableCell>
                   {showAllCols ? <TableCell className="whitespace-nowrap">{lead.campanha_anuncio || "—"}</TableCell> : null}
                   <TableCell className="whitespace-nowrap">{lead.interesse_principal || "—"}</TableCell>
+                  <TableCell className="whitespace-nowrap">{(lead.broker_id && relationNames.brokers.get(lead.broker_id)) || "—"}</TableCell>
+                  {showAllCols ? <TableCell className="whitespace-nowrap">{(lead.property_id && relationNames.properties.get(lead.property_id)) || "—"}</TableCell> : null}
                   <TableCell className="whitespace-nowrap">{lead.tipo_unidade || "—"}</TableCell>
                   {showAllCols ? (
                     <>
@@ -438,6 +460,7 @@ function LeadsPage() {
                       <TableCell className="whitespace-nowrap">{lead.prazo_compra || "—"}</TableCell>
                     </>
                   ) : null}
+                  {showAllCols ? <TableCell className="whitespace-nowrap">{(lead.pipeline_id && relationNames.pipelines.get(lead.pipeline_id)) || "Funil atual da planilha"}</TableCell> : null}
                   <TableCell>
                     <Select value={lead.etapa_funil} disabled={!canEdit} onValueChange={(v) => void handleQuickStage(lead.id, v)}>
                       <SelectTrigger className="h-7 min-w-44 border-transparent bg-transparent px-2 text-xs shadow-none hover:border-border focus-visible:border-ring">
@@ -457,9 +480,8 @@ function LeadsPage() {
                       {lead.temperatura || "—"}
                     </Badge>
                   </TableCell>
-                  <TableCell className="whitespace-nowrap">{lead.ultimo_contato ?? "—"}</TableCell>
                   <TableCell className="whitespace-nowrap">{lead.proxima_acao || "—"}</TableCell>
-                  <TableCell className="whitespace-nowrap">{lead.data_proxima_acao ?? "—"}</TableCell>
+                  <TableCell className="whitespace-nowrap">{formatCrmDate(lead.data_proxima_acao)}</TableCell>
                   {showAllCols ? (
                     <>
                       <TableCell className="whitespace-nowrap">{lead.responsavel || "—"}</TableCell>
@@ -467,7 +489,7 @@ function LeadsPage() {
                       <TableCell className="max-w-52 truncate">{lead.necessidades_criterios || "—"}</TableCell>
                       <TableCell className="max-w-64 truncate">{lead.historico || "—"}</TableCell>
                       <TableCell className="whitespace-nowrap">{lead.visita_agendada}</TableCell>
-                      <TableCell className="whitespace-nowrap">{lead.data_visita ?? "—"}</TableCell>
+                      <TableCell className="whitespace-nowrap">{formatCrmDate(lead.data_visita)}</TableCell>
                       <TableCell className="whitespace-nowrap">{lead.proposta_enviada}</TableCell>
                       <TableCell className="whitespace-nowrap crm-num">
                         {lead.valor_proposta !== null ? `R$ ${lead.valor_proposta.toLocaleString("pt-BR")}` : "—"}
@@ -475,7 +497,13 @@ function LeadsPage() {
                       <TableCell className="whitespace-nowrap">{lead.motivo_perda_pausa || "—"}</TableCell>
                     </>
                   ) : null}
-                  {showAllCols ? <TableCell className="whitespace-nowrap">{new Date(lead.updated_at).toLocaleString("pt-BR")}</TableCell> : null}
+                  {showAllCols ? (
+                    <>
+                      <TableCell className="whitespace-nowrap">{formatCrmDate(lead.first_contact_at)}</TableCell>
+                      <TableCell className="whitespace-nowrap">{formatCrmDate(lead.closed_at)}</TableCell>
+                      <TableCell className="whitespace-nowrap">{new Date(lead.updated_at).toLocaleString("pt-BR")}</TableCell>
+                    </>
+                  ) : null}
                   <TableCell className="crm-num text-center">
                     {lead.dias_sem_contato !== null ? `${lead.dias_sem_contato}d` : "—"}
                   </TableCell>

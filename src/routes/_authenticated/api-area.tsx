@@ -40,9 +40,9 @@ export const Route = createFileRoute("/_authenticated/api-area")({
 
 const ENDPOINTS = [
   { method: "GET", path: "/api/public/v1/leads", desc: "Listar leads: etapa, temperatura, search, telefone normalizado, broker_id, pipeline_id, property_id, limit (até 1000) e offset; resposta inclui total e has_more. O filtro alerta continua aplicado à página." },
-  { method: "POST", path: "/api/public/v1/leads", desc: "Adicionar um lead (objeto JSON) ou lote de leads (array JSON)" },
-  { method: "GET", path: "/api/public/v1/leads/{id_ou_STJ-0001}", desc: "Consultar um lead por UUID ou código STJ-0001" },
-  { method: "PATCH", path: "/api/public/v1/leads/{id_ou_STJ-0001}", desc: "Alterar qualquer campo do lead ou usar append_historico" },
+  { method: "POST", path: "/api/public/v1/leads", desc: "Adicionar um lead (objeto JSON) ou lote de leads (array JSON). Aceita todos os dados do lead, inclusive data_entrada, ultimo_contato, broker_id (corretor), property_id (imóvel), pipeline_id (funil) e custom_fields" },
+  { method: "GET", path: "/api/public/v1/leads/{id_ou_STJ-0001}", desc: "Consultar todos os dados de um lead por UUID ou código STJ-0001; corretor, imóvel e funil vêm pelo id" },
+  { method: "PATCH", path: "/api/public/v1/leads/{id_ou_STJ-0001}", desc: "Alterar qualquer campo do lead ou usar append_historico; código, primeiro contato, data da venda e última atualização são automáticos" },
   { method: "DELETE", path: "/api/public/v1/leads/{id_ou_STJ-0001}", desc: "Excluir um lead do CRM" },
   { method: "GET", path: "/api/public/v1/colunas", desc: "Listar colunas personalizadas da tabela de leads" },
   { method: "POST", path: "/api/public/v1/colunas", desc: "Adicionar nova coluna personalizada de dados do lead" },

@@ -178,6 +178,11 @@ export function crmIsoDate(value: string): string {
   return Number.isFinite(time) ? isoDateFormatter.format(new Date(time)) : value.slice(0, 10);
 }
 
+/** Shows a stored date or timestamp as DD/MM/AAAA, on the CRM calendar day. */
+export function formatCrmDate(value: string | null | undefined): string {
+  return value ? crmIsoDate(value).split("-").reverse().join("/") : "—";
+}
+
 export function computeDaysWithoutContact(ultimoContato: string | null, referenceDate = todayIsoDate()): number | null {
   if (!ultimoContato) return null;
   const diffMs = parseDateUtc(referenceDate) - parseDateUtc(ultimoContato);

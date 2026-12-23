@@ -124,3 +124,7 @@
 - [x] Bloquear concessão do novo plano antes da cobrança aprovada no novo valor.
 - [x] Impedir papéis de mensagens falsificados enviados ao Assistente.
 - [x] Verificar testes e compilação e atualizar os dois achados selecionados.
+
+## Dados do lead na tabela e na API
+- [x] Tabela de Leads abre com todos os dados do lead; entraram Corretor, Imóvel de interesse, Funil, Primeiro contato e Venda concluída em. Datas em DD/MM/AAAA, com entrada e último contato logo após o nome.
+- [x] API de leads conferida campo a campo: leitura completa e gravação de todos os campos editáveis; a especificação OpenAPI lista todos.

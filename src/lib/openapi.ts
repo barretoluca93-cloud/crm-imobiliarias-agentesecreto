@@ -1,5 +1,7 @@
 import { z } from "zod";
 import { DEFINITIONS, type Resource } from "@/lib/operations";
+import { leadInputSchema } from "@/lib/crm-schemas";
+import { AUTOMATIC_LEAD_FIELDS } from "@/lib/lead-api-fields";
 import { CONVERSATION_STATUSES, conversationSchema } from "@/lib/agent-conversations";
 
 // Format checks (uuid, date-time) already describe these fields; the long
@@ -25,7 +27,41 @@ export function conversationJsonSchema() {
   };
 }
 
+/** Fields the lead registration below describes by hand. */
+const DESCRIBED_LEAD_FIELDS = new Set(["nome", "whatsapp", "email", "origem_lead", "etapa_funil", "motivo_perda_pausa"]);
+
+const LEAD_FIELD_NOTES: Record<string, string> = {
+  data_entrada: "AAAA-MM-DD. No cadastro, se omitida, vale o dia de hoje em Brasília",
+  ultimo_contato: "AAAA-MM-DD; null limpa",
+  data_proxima_acao: "AAAA-MM-DD; null limpa",
+  data_visita: "AAAA-MM-DD; null limpa",
+  broker_id: "Corretor vinculado: use o id de /corretores",
+  property_id: "Imóvel de interesse: use o id de /imoveis",
+  pipeline_id: "Funil do lead: use o id de /funis",
+  custom_fields: "Colunas personalizadas, pela column_key de /colunas; null limpa a coluna",
+};
+
+/** Every field accepted when creating or changing a lead, taken from the validation itself. */
+export function leadJsonProperties(): Record<string, object> {
+  const { properties = {} } = withoutPatterns(
+    z.toJSONSchema(leadInputSchema, { target: "openapi-3.0", io: "input" }),
+  ) as { properties?: Record<string, object> };
+  return Object.fromEntries(
+    Object.entries(properties).map(([key, schema]) => [
+      key,
+      LEAD_FIELD_NOTES[key] ? { ...schema, description: LEAD_FIELD_NOTES[key] } : schema,
+    ]),
+  );
+}
+
 export function buildOpenApiDocument(serverUrl: string) {
+  const leadFields = leadJsonProperties();
+  const leadResponse = {
+    type: "object",
+    description: "Todos os dados do lead",
+    properties: { ...leadFields, ...AUTOMATIC_LEAD_FIELDS },
+  };
+  const leadResult = (data: object) => ({ "application/json": { schema: { type: "object", properties: { data } } } });
   const paths: Record<string, unknown> = {};
   const security = [{ bearerAuth: [] }, { apiKey: [] }];
   const response = {
@@ -128,7 +164,13 @@ export function buildOpenApiDocument(serverUrl: string) {
         in: "query",
         schema: { type: ["limit", "offset"].includes(name) ? "integer" : "string" },
       })),
-      responses: response,
+      responses: {
+        ...response,
+        "200": {
+          description: "Leads completos, com count, total, limit, offset e has_more",
+          content: leadResult({ type: "array", items: leadResponse }),
+        },
+      },
     },
     post: {
       summary: "Cadastrar lead ou lote de até 200 leads",
@@ -152,6 +194,9 @@ export function buildOpenApiDocument(serverUrl: string) {
                     broker_id: { type: "string", format: "uuid" },
                     etapa_funil: { type: "string" },
                     motivo_perda_pausa: { type: "string" },
+                    ...Object.fromEntries(
+                      Object.entries(leadFields).filter(([key]) => !DESCRIBED_LEAD_FIELDS.has(key)),
+                    ),
                   },
                 },
                 {
@@ -170,10 +215,39 @@ export function buildOpenApiDocument(serverUrl: string) {
   };
   paths["/leads/{id}"] = {
     parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }],
-    get: { summary: "Consultar por UUID ou código", security, responses: response },
+    get: {
+      summary: "Consultar todos os dados do lead por UUID ou código",
+      security,
+      responses: { ...response, "200": { description: "Lead completo", content: leadResult(leadResponse) } },
+    },
     patch: {
       summary: "Atualizar etapa e dados do lead; motivo obrigatório para perda",
       security,
+      requestBody: {
+        required: true,
+        content: {
+          "application/json": {
+            schema: {
+              type: "object",
+              description: "Só os campos enviados são alterados",
+              properties: {
+                // Defaults only apply when creating a lead.
+                ...Object.fromEntries(
+                  Object.entries(leadFields).map(([key, schema]) => {
+                    const { default: _default, ...rest } = schema as { default?: unknown };
+                    return [key, rest];
+                  }),
+                ),
+                append_historico: {
+                  type: "string",
+                  maxLength: 3000,
+                  description: "Acrescenta uma linha ao histórico sem apagar o anterior",
+                },
+              },
+            },
+          },
+        },
+      },
       responses: response,
     },
     delete: { summary: "Excluir lead", security, responses: response },
