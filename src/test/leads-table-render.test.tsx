@@ -29,7 +29,7 @@ const lead = {
   data_proxima_acao: "2026-12-28", responsavel: "Equipe B", objecoes_duvidas: "Preço", necessidades_criterios: "Varanda",
   historico: "Pediu a planta", visita_agendada: "Sim", data_visita: "2026-12-29", proposta_enviada: "Não", valor_proposta: null,
   motivo_perda_pausa: "", broker_id: "b1", property_id: "p1", pipeline_id: "f1", first_contact_at: "2026-12-12T01:30:00Z", closed_at: null,
-  custom_fields: {}, created_at: "2026-12-10T12:00:00Z", updated_at: "2026-12-20T12:00:00Z",
+  custom_fields: { agente_de_interesse: "Bia" }, created_at: "2026-12-10T12:00:00Z", updated_at: "2026-12-20T12:00:00Z",
 };
 
 function renderLeads(leads: unknown[] = [lead], canEdit = true) {
@@ -37,7 +37,7 @@ function renderLeads(leads: unknown[] = [lead], canEdit = true) {
   const client = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } });
   client.setQueryData(workspaceQueryOptions("w1").queryKey, {
     access: { role: "owner", canEdit, isOwner: true },
-    leads, listOptions: [], contextItems: [], leadColumns: [],
+    leads, listOptions: [], contextItems: [], leadColumns: [{ id: "c1", column_key: "agente_de_interesse", label: "Agente de Interesse", data_type: "text", selection_options: [], sort_order: 0 }],
     relations: {
       brokers: [{ id: "b1", name: "Paula Reis" }],
       properties: [{ id: "p1", code: "IM-01", title: "Cobertura Centro" }],
@@ -65,6 +65,15 @@ describe("Leads table", () => {
       Campanha: "Verão", Interesse: "Morar", Unidade: "Studio", "Data próx.": "28/12/2026", Responsável: "Equipe B",
       Histórico: "Pediu a planta", "Data visita": "29/12/2026", "Primeiro contato": "11/12/2026", "Venda concluída em": "—",
     });
+  });
+
+  it.each(["all", "essential"])("shows custom columns right after the dates (%s view)", (view) => {
+    renderLeads();
+    if (view === "essential") fireEvent.click(screen.getByRole("button", { name: /Visão essencial/ }));
+    const headers = screen.getAllByRole("columnheader").map((h) => h.textContent);
+    expect(headers.slice(0, 6)).toEqual(["ID", "Nome do lead", "Data de entrada", "Último contato", "Agente de Interesse", "WhatsApp"]);
+    const cells = within(screen.getAllByRole("row")[1]!).getAllByRole("cell");
+    expect(within(cells[4]!).getByLabelText("Agente de Interesse")).toHaveProperty("value", "Bia");
   });
 
   it("keeps cells aligned in the essential view", () => {

@@ -362,6 +362,11 @@ function LeadsPage() {
               <TableHead className="min-w-44">Nome do lead</TableHead>
               <TableHead className="whitespace-nowrap">Data de entrada</TableHead>
               <TableHead className="whitespace-nowrap">Último contato</TableHead>
+              {leadColumns.map((col) => (
+                <TableHead key={col.id} className="whitespace-nowrap">
+                  {col.label}
+                </TableHead>
+              ))}
               <TableHead className="whitespace-nowrap">WhatsApp</TableHead>
               {showAllCols ? <TableHead className="whitespace-nowrap">E-mail</TableHead> : null}
               <TableHead className="whitespace-nowrap">Origem</TableHead>
@@ -406,11 +411,6 @@ function LeadsPage() {
               ) : null}
               <TableHead className="whitespace-nowrap">Dias s/ contato</TableHead>
               <TableHead className="whitespace-nowrap">Follow-up</TableHead>
-              {leadColumns.map((col) => (
-                <TableHead key={col.id} className="whitespace-nowrap">
-                  {col.label}
-                </TableHead>
-              ))}
               {canEdit ? (
                 <TableHead className="w-10 px-1 text-center">
                   <Button
@@ -443,6 +443,16 @@ function LeadsPage() {
                   <TableCell className="whitespace-nowrap py-1.5 text-sm font-medium"><div className="flex items-center gap-0.5"><span className="mr-1">{lead.nome}</span>{duplicateIds.has(lead.id) ? <Badge variant="outline" className="ml-2 text-status-warn">Duplicado</Badge> : null}{lead.email ? <Button asChild variant="ghost" size="icon" className="h-6 w-6 text-muted-foreground"><a href={`mailto:${lead.email}`} aria-label={`Enviar e-mail para ${lead.nome}`} title="Enviar e-mail"><Mail className="h-3 w-3" /></a></Button> : null}{data.access.isOwner ? <Button variant="ghost" size="icon" className="h-6 w-6 text-muted-foreground" aria-label={`Histórico de ${lead.nome}`} title="Histórico de alterações" onClick={() => setAuditId(lead.id)}><History className="h-3 w-3" /></Button> : null}</div></TableCell>
                   <TableCell className="whitespace-nowrap crm-num">{formatCrmDate(lead.data_entrada)}</TableCell>
                   <TableCell className="whitespace-nowrap crm-num">{formatCrmDate(lead.ultimo_contato)}</TableCell>
+                  {leadColumns.map((col) => (
+                    <TableCell key={col.id} className="p-1">
+                      <InlineCustomCell
+                        column={col}
+                        value={lead.custom_fields?.[col.column_key]}
+                        onCommit={(val) => handleQuickCustomCell(lead.id, col.column_key, val)}
+                        readOnly={!canEdit}
+                      />
+                    </TableCell>
+                  ))}
                   <TableCell className="whitespace-nowrap crm-num">{lead.whatsapp || "—"}</TableCell>
                   {showAllCols ? <TableCell className="whitespace-nowrap">{lead.email || "—"}</TableCell> : null}
                   <TableCell className="whitespace-nowrap">{lead.origem_lead || "—"}</TableCell>
@@ -512,16 +522,6 @@ function LeadsPage() {
                       {alertLabel(lead.alerta_followup)}
                     </Badge>
                   </TableCell>
-                  {leadColumns.map((col) => (
-                    <TableCell key={col.id} className="p-1">
-                      <InlineCustomCell
-                        column={col}
-                        value={lead.custom_fields?.[col.column_key]}
-                        onCommit={(val) => handleQuickCustomCell(lead.id, col.column_key, val)}
-                        readOnly={!canEdit}
-                      />
-                    </TableCell>
-                  ))}
                   {canEdit ? <TableCell className="w-10 px-1" /> : null}
                   {canEdit ? (
                     <TableCell className="text-right whitespace-nowrap">

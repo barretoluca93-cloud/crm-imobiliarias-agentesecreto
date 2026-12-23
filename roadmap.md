@@ -121,7 +121,7 @@
 - [ ] Liberar /redefinir-senha nas URLs de redirecionamento do login (Lovable Cloud > Authentication) se o link de recuperação não abrir a página.
 
 ## Dados do lead na tabela e na API
-- [x] Tabela de Leads abre com todos os dados do lead; entraram Corretor, Imóvel de interesse, Funil, Primeiro contato e Venda concluída em. Datas em DD/MM/AAAA, com entrada e último contato logo após o nome.
+- [x] Tabela de Leads abre com todos os dados do lead; entraram Corretor, Imóvel de interesse, Funil, Primeiro contato e Venda concluída em. Datas em DD/MM/AAAA, com entrada e último contato logo após o nome, seguidos das colunas personalizadas (ex.: Agente de Interesse).
 - [x] API de leads conferida campo a campo: leitura completa e gravação de todos os campos editáveis; a especificação OpenAPI lista todos.
 
 ## Segurança selecionada de 19/12
