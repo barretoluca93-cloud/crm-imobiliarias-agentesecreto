@@ -1,24 +1,30 @@
 import { z } from "zod";
 import type { Database } from "@/integrations/supabase/types";
+import { FIELD_MESSAGES, emailField, formatPersonName, isRealDate, parseMoney, phoneField } from "@/lib/field-rules";
 import { slugifyColumnKey, todayIsoDate, type CustomFieldsMap } from "@/lib/crm-constants";
 
 type LeadInsertRow = Database["public"]["Tables"]["crm_leads"]["Insert"];
 type LeadUpdateRow = Database["public"]["Tables"]["crm_leads"]["Update"];
 
+const dateField = z.string().refine(isRealDate, FIELD_MESSAGES.date);
+
 const optionalDate = z
-  .union([z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Use formato YYYY-MM-DD"), z.literal(""), z.null()])
+  .union([dateField, z.literal(""), z.null()], { error: FIELD_MESSAGES.date })
   .optional()
   .transform((v) => (v === "" ? null : v));
 
 const optionalMoney = z
-  .union([z.number().nonnegative(), z.string(), z.null()])
+  .union([z.number().nonnegative(), z.string(), z.null()], { error: FIELD_MESSAGES.money })
   .optional()
-  .transform((v) => {
+  .transform((v, ctx) => {
     if (v === undefined) return undefined;
-    if (v === null || v === "") return null;
-    const n = typeof v === "number" ? v : Number(String(v).replace(/[^\d.,-]/g, "").replace(",", "."));
-    if (!Number.isFinite(n) || n < 0) throw new Error("Valor da proposta inválido");
-    return Math.round(n * 100) / 100;
+    if (v === null || (typeof v === "string" && !v.trim())) return null;
+    const n = typeof v === "number" ? Math.round(v * 100) / 100 : parseMoney(v);
+    if (n === null) {
+      ctx.addIssue({ code: "custom", message: FIELD_MESSAGES.money });
+      return z.NEVER;
+    }
+    return n;
   });
 
 export const customFieldsSchema = z
@@ -68,10 +74,10 @@ export const leadInputSchema = z.object({
   property_id: z.union([z.string().uuid(), z.literal(""), z.null()]).transform((v) => v || null).optional(),
   broker_id: z.union([z.string().uuid(), z.literal(""), z.null()]).transform((v) => v || null).optional(),
   pipeline_id: z.union([z.string().uuid(), z.literal(""), z.null()]).transform((v) => v || null).optional(),
-  data_entrada: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
-  nome: z.string().trim().min(1, "Nome do lead é obrigatório").max(200),
-  whatsapp: z.string().trim().max(60).optional().default(""),
-  email: z.string().trim().max(200).optional().default(""),
+  data_entrada: dateField.optional(),
+  nome: z.string().trim().min(1, "Nome do lead é obrigatório").max(200).transform(formatPersonName),
+  whatsapp: phoneField.optional().default(""),
+  email: emailField.optional().default(""),
   origem_lead: z.string().trim().max(100).optional().default(""),
   campanha_anuncio: z.string().trim().max(200).optional().default(""),
   interesse_principal: z.string().trim().max(100).optional().default(""),

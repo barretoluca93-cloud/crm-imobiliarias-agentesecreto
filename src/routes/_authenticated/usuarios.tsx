@@ -15,7 +15,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Switch } from "@/components/ui/switch";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { emptyBrokerInput, type BrokerInput } from "@/lib/broker";
+import { brokerInputSchema, emptyBrokerInput, type BrokerInput } from "@/lib/broker";
 import { resolveSelectedWorkspace, usersQueryOptions, workspacesQueryOptions } from "@/lib/crm-queries";
 import { setDistributionFn } from "@/lib/operations.functions";
 import { inviteCrmUserFn, removeCrmUserFn, updateCrmUserBrokerFn, updateCrmUserRoleFn } from "@/lib/users.functions";
@@ -48,7 +48,7 @@ function BrokerFields({ value, onChange, prefix }: { value: BrokerInput; onChang
       </div>
       <div className="space-y-1.5">
         <Label htmlFor={`${prefix}-phone`}>Telefone</Label>
-        <Input id={`${prefix}-phone`} value={value.phone} onChange={(event) => onChange({ ...value, phone: event.target.value })} maxLength={60} />
+        <Input id={`${prefix}-phone`} value={value.phone} onChange={(event) => onChange({ ...value, phone: event.target.value })} type="tel" inputMode="numeric" maxLength={60} placeholder="11987654321" />
       </div>
       <div className="space-y-1.5">
         <Label htmlFor={`${prefix}-creci`}>CRECI</Label>
@@ -71,6 +71,12 @@ function BrokerFields({ value, onChange, prefix }: { value: BrokerInput; onChang
       </div>
     </div>
   );
+}
+
+function checkBroker(broker: BrokerInput) {
+  const result = brokerInputSchema.safeParse(broker);
+  if (!result.success) toast.error(result.error.issues[0]?.message ?? "Confira os dados do corretor.");
+  return result.success;
 }
 
 function UsersPage() {
@@ -106,6 +112,7 @@ function UsersPage() {
   async function handleInvite(event: FormEvent) {
     event.preventDefault();
     if (!email.trim()) return;
+    if (isBroker && !checkBroker(newBroker)) return;
     setCreating(true);
     try {
       await inviteUser({ data: { workspaceId, email: email.trim(), role, broker: isBroker ? newBroker : null } });
@@ -137,6 +144,7 @@ function UsersPage() {
   async function handleSaveBroker(event: FormEvent) {
     event.preventDefault();
     if (!editingUserId) return;
+    if (editingBroker && !checkBroker(editingBroker)) return;
     setSavingBroker(true);
     try {
       await updateBroker({ data: { workspaceId, id: editingUserId, broker: editingBroker } });

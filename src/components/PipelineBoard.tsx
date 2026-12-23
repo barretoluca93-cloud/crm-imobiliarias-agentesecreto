@@ -36,6 +36,7 @@ import { enrichLead, todayIsoDate, type CrmLeadRow, type EnrichedLead } from "@/
 import { createLeadFn, updateLeadFn } from "@/lib/crm.functions";
 import { getOptionLabels, workspaceQueryOptions } from "@/lib/crm-queries";
 import { alertBadgeClass, alertLabel, tempBadgeClass } from "@/lib/lead-badges";
+import { matchesPhoneSearch } from "@/lib/field-rules";
 import { buildLeadPayload } from "@/lib/lead-payload";
 import {
   boardStages,
@@ -95,7 +96,7 @@ export function PipelineBoard() {
       ? enriched.filter((l) =>
           [l.nome, l.code ?? "", l.whatsapp, l.email, l.responsavel].some((v) =>
             v.toLowerCase().includes(q),
-          ),
+          ) || matchesPhoneSearch(l.whatsapp, q),
         )
       : enriched;
     return groupLeadsByStage(visible, pipelineId, stages);
@@ -174,10 +175,15 @@ export function PipelineBoard() {
   async function handleSave(values: LeadFormValues) {
     setBusy(true);
     try {
-      const payload = buildLeadPayload(values, data.leadColumns);
       if (editingLead)
-        await updateLead({ data: { workspaceId, id: editingLead.id, patch: payload } });
-      else await createLead({ data: { ...payload, workspaceId } });
+        await updateLead({
+          data: {
+            workspaceId,
+            id: editingLead.id,
+            patch: buildLeadPayload(values, data.leadColumns, editingLead),
+          },
+        });
+      else await createLead({ data: { ...buildLeadPayload(values, data.leadColumns), workspaceId } });
       toast.success(editingLead ? "Lead atualizado." : "Lead cadastrado.");
       await queryClient.invalidateQueries({ queryKey: ["crm", "workspace"] });
       setFormOpen(false);

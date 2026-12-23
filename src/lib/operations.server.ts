@@ -33,7 +33,7 @@ export async function mutateRecord(client: SupabaseClient<Database>, workspaceId
       if (!id) throw new Error("Identificador obrigatório.");
       const { data: existing, error } = await client.from(TABLES[resource]).select("*").eq("workspace_id", workspaceId).eq("id", id).single();
       if (error || !existing) throw new Error("Registro não encontrado.");
-      payload = parsePayload(resource, { ...existing, ...(raw as object) });
+      payload = parsePayload(resource, { ...existing, ...(raw as object) }, existing);
     } else payload = parsePayload(resource, raw);
   }
   const { data, error } = await client.rpc("crm_mutate_record", { _workspace_id: workspaceId, _table: TABLES[resource], _action: action, ...(id ? { _id: id } : {}), _payload: payload });

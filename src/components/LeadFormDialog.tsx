@@ -10,6 +10,8 @@ import { Textarea } from "@/components/ui/textarea";
 import { todayIsoDate, type CrmLeadColumn, type CrmLeadRow, type ListCategoryKey } from "@/lib/crm-constants";
 import { getOptionLabels, type ListOptionRow } from "@/lib/crm-queries";
 import { normalizePhone } from "@/lib/crm-insights";
+import { FIELD_MESSAGES, formatPersonName, normalizeWhatsapp } from "@/lib/field-rules";
+import { LEAD_ERROR_TABS, leadFormErrors, type LeadFormErrors } from "@/lib/lead-form-rules";
 
 export interface LeadFormValues {
   property_id: string;
@@ -89,8 +91,8 @@ function leadToForm(lead: CrmLeadRow): LeadFormValues {
   return {
     property_id: lead.property_id ?? "", broker_id: lead.broker_id ?? "", pipeline_id: lead.pipeline_id ?? "",
     data_entrada: lead.data_entrada ?? todayIsoDate(),
-    nome: lead.nome,
-    whatsapp: lead.whatsapp,
+    nome: formatPersonName(lead.nome),
+    whatsapp: normalizeWhatsapp(lead.whatsapp) ?? lead.whatsapp,
     email: lead.email,
     origem_lead: lead.origem_lead,
     campanha_anuncio: lead.campanha_anuncio,
@@ -134,6 +136,8 @@ interface LeadFormDialogProps {
 export function LeadFormDialog({ open, onOpenChange, lead, listOptions, leadColumns, saving, onSave, relations, existingLeads }: LeadFormDialogProps) {
   const [form, setForm] = useState<LeadFormValues>(() => (lead ? leadToForm(lead) : emptyForm()));
   const [noteEntry, setNoteEntry] = useState("");
+  const [errors, setErrors] = useState<LeadFormErrors>({});
+  const [tab, setTab] = useState("contato");
   const pipeline = relations.pipelines.find((p) => p.id === form.pipeline_id);
   const duplicateMatches = existingLeads.filter((item) => item.id !== lead?.id && ((normalizePhone(form.whatsapp) && normalizePhone(item.whatsapp) === normalizePhone(form.whatsapp)) || (form.email.trim() && item.email.trim().toLowerCase() === form.email.trim().toLowerCase())));
 
@@ -141,11 +145,22 @@ export function LeadFormDialog({ open, onOpenChange, lead, listOptions, leadColu
     if (open) {
       setForm(lead ? leadToForm(lead) : emptyForm());
       setNoteEntry("");
+      setErrors({});
+      setTab("contato");
     }
   }, [open, lead]);
 
   function setField<K extends keyof LeadFormValues>(key: K, value: LeadFormValues[K]) {
     setForm((prev) => ({ ...prev, [key]: value }));
+    setErrors(({ [key]: _cleared, ...rest }) => rest);
+  }
+
+  function renderError(key: keyof LeadFormValues) {
+    return errors[key] ? <p id={`lead-error-${key}`} role="alert" className="text-xs text-destructive">{errors[key]}</p> : null;
+  }
+
+  function errorProps(key: keyof LeadFormValues) {
+    return errors[key] ? { "aria-invalid": true, "aria-describedby": `lead-error-${key}`, className: "border-destructive" } : {};
   }
 
   function setCustomField(columnKey: string, value: string) {
@@ -187,8 +202,17 @@ export function LeadFormDialog({ open, onOpenChange, lead, listOptions, leadColu
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
-    if (!form.nome.trim()) return;
-    await onSave(form);
+    // Enviar com Enter não tira o foco do campo, então a formatação é refeita aqui.
+    const values = { ...form, nome: formatPersonName(form.nome), whatsapp: normalizeWhatsapp(form.whatsapp) ?? form.whatsapp, email: form.email.trim() };
+    const found = leadFormErrors(values, lead ? leadToForm(lead) : null, { today: todayIsoDate(), lostStage: pipeline?.lost_stage ?? "Perdido" });
+    setForm(values);
+    setErrors(found);
+    const first = (Object.keys(LEAD_ERROR_TABS) as (keyof LeadFormValues)[]).find((key) => found[key]);
+    if (first) {
+      setTab(LEAD_ERROR_TABS[first] ?? "contato");
+      return;
+    }
+    await onSave(values);
   }
 
   return (
@@ -203,8 +227,8 @@ export function LeadFormDialog({ open, onOpenChange, lead, listOptions, leadColu
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
-          <Tabs defaultValue="contato">
+        <form noValidate onSubmit={(e) => void handleSubmit(e)} className="space-y-4">
+          <Tabs value={tab} onValueChange={setTab}>
             <TabsList className={`grid w-full grid-cols-2 ${leadColumns.length > 0 ? "sm:grid-cols-5" : "sm:grid-cols-4"}`}>
               <TabsTrigger value="contato">Contato</TabsTrigger>
               <TabsTrigger value="qualificacao">Qualificação</TabsTrigger>
@@ -217,19 +241,23 @@ export function LeadFormDialog({ open, onOpenChange, lead, listOptions, leadColu
               {duplicateMatches.length ? <p role="status" className="rounded-md border border-status-warn bg-status-warn-bg p-3 text-sm text-status-warn sm:col-span-2">Possível duplicidade: {duplicateMatches.map((item) => `${item.code} — ${item.nome}`).join(", ")}</p> : null}
               <div className="space-y-1.5 sm:col-span-2">
                 <Label htmlFor="lead-nome">Nome do lead *</Label>
-                <Input id="lead-nome" value={form.nome} onChange={(e) => setField("nome", e.target.value)} required />
+                <Input id="lead-nome" value={form.nome} onChange={(e) => setField("nome", e.target.value)} onBlur={() => setForm((prev) => ({ ...prev, nome: formatPersonName(prev.nome) }))} required {...errorProps("nome")} />
+                {renderError("nome")}
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="lead-whatsapp">WhatsApp</Label>
-                <Input id="lead-whatsapp" value={form.whatsapp} onChange={(e) => setField("whatsapp", e.target.value)} placeholder="(11) 99999-9999" />
+                <Input id="lead-whatsapp" value={form.whatsapp} type="tel" inputMode="numeric" onChange={(e) => setField("whatsapp", e.target.value)} onBlur={() => { const normalized = normalizeWhatsapp(form.whatsapp); if (normalized !== null) setField("whatsapp", normalized); else setErrors((prev) => ({ ...prev, whatsapp: FIELD_MESSAGES.phone })); }} placeholder="11987654321" {...errorProps("whatsapp")} />
+                {renderError("whatsapp")}
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="lead-email">E-mail</Label>
-                <Input id="lead-email" type="email" value={form.email} onChange={(e) => setField("email", e.target.value)} />
+                <Input id="lead-email" type="email" value={form.email} onChange={(e) => setField("email", e.target.value)} {...errorProps("email")} />
+                {renderError("email")}
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="lead-entrada">Data de entrada</Label>
-                <Input id="lead-entrada" type="date" value={form.data_entrada} onChange={(e) => setField("data_entrada", e.target.value)} />
+                <Input id="lead-entrada" type="date" value={form.data_entrada} onChange={(e) => setField("data_entrada", e.target.value)} {...errorProps("data_entrada")} />
+                {renderError("data_entrada")}
               </div>
               {renderSelect("Origem do lead", "origem_lead", "origem_lead")}
               <div className="space-y-1.5 sm:col-span-2">
@@ -268,7 +296,8 @@ export function LeadFormDialog({ open, onOpenChange, lead, listOptions, leadColu
               {renderSelect("Temperatura", "temperatura", "temperatura")}
               <div className="space-y-1.5">
                 <Label htmlFor="lead-ultimo">Último contato</Label>
-                <Input id="lead-ultimo" type="date" value={form.ultimo_contato} onChange={(e) => setField("ultimo_contato", e.target.value)} />
+                <Input id="lead-ultimo" type="date" value={form.ultimo_contato} onChange={(e) => setField("ultimo_contato", e.target.value)} {...errorProps("ultimo_contato")} />
+                {renderError("ultimo_contato")}
               </div>
               {renderSelect("Próxima ação", "proxima_acao", "proxima_acao")}
               <div className="space-y-1.5">
@@ -278,11 +307,13 @@ export function LeadFormDialog({ open, onOpenChange, lead, listOptions, leadColu
               {renderSelect("Visita agendada?", "visita_agendada", "visita_agendada")}
               <div className="space-y-1.5">
                 <Label htmlFor="lead-visita-data">Data da visita</Label>
-                <Input id="lead-visita-data" type="date" value={form.data_visita} onChange={(e) => setField("data_visita", e.target.value)} />
+                <Input id="lead-visita-data" type="date" value={form.data_visita} onChange={(e) => setField("data_visita", e.target.value)} {...errorProps("data_visita")} />
+                {renderError("data_visita")}
               </div>
               <div className="space-y-1.5">
                 <Label htmlFor="lead-perda">Motivo de perda / pausa</Label>
-                <Input id="lead-perda" value={form.motivo_perda_pausa} onChange={(e) => setField("motivo_perda_pausa", e.target.value)} required={form.etapa_funil === (pipeline?.lost_stage ?? "Perdido")} />
+                <Input id="lead-perda" value={form.motivo_perda_pausa} onChange={(e) => setField("motivo_perda_pausa", e.target.value)} required={form.etapa_funil === (pipeline?.lost_stage ?? "Perdido")} {...errorProps("motivo_perda_pausa")} />
+                {renderError("motivo_perda_pausa")}
               </div>
             </TabsContent>
 
@@ -299,7 +330,9 @@ export function LeadFormDialog({ open, onOpenChange, lead, listOptions, leadColu
                     value={form.valor_proposta}
                     onChange={(e) => setField("valor_proposta", e.target.value)}
                     placeholder="350000"
+                    {...errorProps("valor_proposta")}
                   />
+                  {renderError("valor_proposta")}
                 </div>
               </div>
 

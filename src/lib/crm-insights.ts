@@ -1,8 +1,9 @@
+import { phoneLookupVariants } from "@/lib/field-rules";
 import { crmIsoDate, type CrmLeadRow } from "@/lib/crm-constants";
 import type { RecordRow } from "@/lib/operations";
 export function normalizePhone(phone: string): string {
-  const digits = phone.replace(/\D/g, "");
-  return digits.length === 10 || digits.length === 11 ? `55${digits}` : digits;
+  // A forma mais longa inclui o nono dígito, para reconhecer o mesmo celular salvo sem ele.
+  return phoneLookupVariants(phone).reduce((a, b) => (b.length > a.length ? b : a));
 }
 export function duplicateLeadIds(leads: readonly CrmLeadRow[]): Set<string> {
   const matches = new Map<string, string[]>();

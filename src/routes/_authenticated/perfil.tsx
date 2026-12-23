@@ -12,6 +12,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { accessQueryOptions, myProfileQueryOptions } from "@/lib/crm-queries";
 import { saveMyProfileFn } from "@/lib/profile.functions";
+import { FIELD_MESSAGES, normalizeWhatsapp } from "@/lib/field-rules";
 import { crmHead } from "@/lib/route-head";
 
 export const Route = createFileRoute("/_authenticated/perfil")({
@@ -47,6 +48,7 @@ function ProfilePage() {
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
+    if (normalizeWhatsapp(phone) === null) { toast.error(FIELD_MESSAGES.phone); return; }
     setBusy(true);
     try {
       const saved = await save({ data: { fullName, phone, avatar } });
@@ -82,7 +84,7 @@ function ProfilePage() {
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="profile-phone">Telefone</Label>
-              <Input id="profile-phone" value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={30} placeholder="(11) 99999-9999" />
+              <Input id="profile-phone" value={phone} onChange={(e) => setPhone(e.target.value)} type="tel" inputMode="numeric" maxLength={30} placeholder="11987654321" />
             </div>
             <div className="space-y-1.5">
               <Label htmlFor="profile-email">E-mail de acesso</Label>

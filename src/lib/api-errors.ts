@@ -1,5 +1,6 @@
 import { planLimitMessage } from "@/lib/plans";
 import { z } from "zod";
+import { fieldRuleMessage } from "@/lib/field-rules";
 
 const BUSINESS_MESSAGES = new Set([
   "Opções da coluna inválidas.",
@@ -26,7 +27,7 @@ const COMMERCIAL_PERMISSION_MESSAGES = new Set([
 ]);
 
 export function classifyOperationApiError(error: unknown): { status: number; message: string } {
-  if (error instanceof z.ZodError || error instanceof SyntaxError) return { status: 400, message: "Dados inválidos" };
+  if (error instanceof z.ZodError || error instanceof SyntaxError) return { status: 400, message: fieldRuleMessage(error) ?? "Dados inválidos" };
   const message = error instanceof Error ? error.message : "";
   const planMessage = planLimitMessage(message);
   if (planMessage) return { status: 403, message: planMessage };

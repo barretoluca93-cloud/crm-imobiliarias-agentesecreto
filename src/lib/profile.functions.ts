@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { formatPersonName, phoneField } from "@/lib/field-rules";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 export type CrmProfile = { full_name: string | null; phone: string | null; avatar: string | null };
@@ -15,8 +16,8 @@ export const getMyProfileFn = createServerFn({ method: "GET" })
 export const saveMyProfileFn = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input) => z.object({
-    fullName: z.string().trim().max(100, "Nome muito longo."),
-    phone: z.string().trim().max(30, "Telefone muito longo."),
+    fullName: z.string().trim().max(100, "Nome muito longo.").transform(formatPersonName),
+    phone: phoneField,
     avatar: z.string().max(200000, "Foto muito grande.").regex(/^data:image\/(png|jpeg|webp);base64,/, "Use PNG, JPG ou WEBP.").nullable(),
   }).parse(input))
   .handler(async ({ data, context }) => {

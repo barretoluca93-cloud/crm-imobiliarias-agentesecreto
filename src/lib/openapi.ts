@@ -143,9 +143,14 @@ export function buildOpenApiDocument(serverUrl: string) {
                   type: "object",
                   required: ["nome"],
                   properties: {
-                    nome: { type: "string" },
-                    whatsapp: { type: "string" },
-                    email: { type: "string" },
+                    nome: { type: "string", description: "Salvo com iniciais maiúsculas" },
+                    whatsapp: {
+                      type: "string",
+                      description:
+                        "DDD + número, só dígitos e sem o 55. Máscara e 55 são removidos; número sem DDD válido é recusado",
+                      example: "11987654321",
+                    },
+                    email: { type: "string", format: "email" },
                     origem_lead: { type: "string" },
                     pipeline_id: { type: "string", format: "uuid" },
                     property_id: { type: "string", format: "uuid" },

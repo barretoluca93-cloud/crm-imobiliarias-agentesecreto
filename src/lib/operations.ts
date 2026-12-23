@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { cepField, creciField, emailField, formatPersonName, phoneField, ufField } from "@/lib/field-rules";
 import type { Json } from "@/integrations/supabase/types";
 
 export const TABLES = {
@@ -18,10 +19,10 @@ const money = z.coerce.number().finite().min(0).max(1e12).default(0);
 const number = z.coerce.number().int().min(0).max(1000).default(0);
 export const dateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).refine((v) => Number.isFinite(Date.parse(v)) && new Date(v).toISOString().slice(0, 10) === v, "Data inválida");
 const timestamp = z.string().datetime({ offset: true });
-const email = z.union([z.string().email().max(200), z.literal("")]).default("");
+const personName = short.min(1).transform(formatPersonName);
 export const schemas = {
-  imoveis: z.object({ code: short.min(1), title: short.min(1), property_type: z.enum(["Apartamento", "Casa", "Terreno", "Comercial", "Rural", "Outro"]), purpose: z.enum(["Venda", "Locação", "Venda e locação", "Captação"]), sale_price: money, rental_price: money, address: short.default(""), neighborhood: short.default(""), city: short.default(""), state: short.max(2).default(""), postal_code: short.max(15).default(""), latitude: z.coerce.number().min(-90).max(90).nullable().optional(), longitude: z.coerce.number().min(-180).max(180).nullable().optional(), bedrooms: number, suites: number, bathrooms: number, parking_spaces: number, area: money, features: long, description: long, status: z.enum(["Disponível", "Reservado", "Vendido", "Alugado"]) }),
-  corretores: z.object({ name: short.min(1), email, phone: short.max(60).default(""), creci: short.max(60).default(""), job_title: z.enum(["Corretor", "Gestor"]), user_id: id, active: z.boolean().default(true), auto_assign: z.boolean().default(true) }),
+  imoveis: z.object({ code: short.min(1), title: short.min(1), property_type: z.enum(["Apartamento", "Casa", "Terreno", "Comercial", "Rural", "Outro"]), purpose: z.enum(["Venda", "Locação", "Venda e locação", "Captação"]), sale_price: money, rental_price: money, address: short.default(""), neighborhood: short.default(""), city: short.transform(formatPersonName).default(""), state: ufField.default(""), postal_code: cepField.default(""), latitude: z.coerce.number().min(-90).max(90).nullable().optional(), longitude: z.coerce.number().min(-180).max(180).nullable().optional(), bedrooms: number, suites: number, bathrooms: number, parking_spaces: number, area: money, features: long, description: long, status: z.enum(["Disponível", "Reservado", "Vendido", "Alugado"]) }),
+  corretores: z.object({ name: personName, email: emailField.default(""), phone: phoneField.default(""), creci: creciField.default(""), job_title: z.enum(["Corretor", "Gestor"]), user_id: id, active: z.boolean().default(true), auto_assign: z.boolean().default(true) }),
   funis: z.object({ name: short.min(1), purpose: z.enum(["Venda", "Locação", "Captação"]), stages: z.array(short.min(1)).min(2).max(30), won_stage: short.min(1), lost_stage: short.min(1) }),
   atividades: z.object({ title: short.min(1), activity_type: z.enum(["Visita", "Reunião", "Ligação", "Mensagem", "E-mail", "Follow-up", "Tarefa"]), lead_id: id, property_id: id, broker_id: id, starts_at: timestamp, ends_at: z.union([timestamp, z.null()]).optional().default(null), status: z.enum(["Pendente", "Concluída", "Cancelada"]), notes: long }),
   propostas: z.object({ title: short.min(1), lead_id: z.string().uuid(), property_id: z.string().uuid(), broker_id: id, offered_value: money, payment_terms: long, valid_until: dateSchema, status: z.enum(["Rascunho", "Enviada", "Em negociação", "Aprovada", "Recusada", "Expirada"]), decision_notes: long }),
@@ -38,8 +39,23 @@ export function isPublicWebhookUrl(value: string) {
     return approvedHost && u.protocol === "https:" && !u.username && !u.password && (!u.port || u.port === "443") && !u.hash;
   } catch { return false; }
 }
-export function parsePayload(resource: Resource, raw: unknown): Record<string, Json> {
-  const result = schemas[resource].parse(raw);
+const FORMATTED_FIELDS: Partial<Record<Resource, Record<string, z.ZodType>>> = {
+  imoveis: { state: ufField, postal_code: cepField },
+  corretores: { email: emailField, phone: phoneField, creci: creciField },
+};
+/** Com `existing`, um dado antigo fora do padrão é mantido enquanto não for alterado. */
+export function parsePayload(resource: Resource, raw: unknown, existing?: Record<string, unknown>): Record<string, Json> {
+  const input = existing ? { ...(raw as Record<string, unknown>) } : raw;
+  const kept: Record<string, unknown> = {};
+  if (existing) {
+    const fields = input as Record<string, unknown>;
+    for (const [key, field] of Object.entries(FORMATTED_FIELDS[resource] ?? {})) {
+      if (typeof fields[key] !== "string" || fields[key] !== existing[key] || field.safeParse(fields[key]).success) continue;
+      kept[key] = fields[key];
+      fields[key] = "";
+    }
+  }
+  const result = { ...schemas[resource].parse(input), ...kept };
   if (resource === "funis") {
     const p = schemas.funis.parse(result);
     if (new Set(p.stages).size !== p.stages.length || !p.stages.includes(p.won_stage) || !p.stages.includes(p.lost_stage) || p.won_stage === p.lost_stage) throw new Error("As etapas devem ser únicas e incluir as etapas distintas de ganho e perda.");

@@ -2,7 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { enrichLead, todayIsoDate, type CrmLeadRow } from "@/lib/crm-constants";
 import { leadInputSchema, toLeadInsert } from "@/lib/crm-schemas";
-import { normalizePhone } from "@/lib/crm-insights";
+import { phoneLookupVariants, phoneSearchDigits } from "@/lib/field-rules";
 
 export const Route = createFileRoute("/api/public/v1/leads")({
   server: {
@@ -35,7 +35,7 @@ export const Route = createFileRoute("/api/public/v1/leads")({
 
         if (etapa) query = query.eq("etapa_funil", etapa);
         if (temperatura) query = query.eq("temperatura", temperatura);
-        if (phone) query = query.eq("phone_normalized", normalizePhone(phone));
+        if (phone) query = query.in("phone_normalized", phoneLookupVariants(phone));
         const pipelineId = url.searchParams.get("pipeline_id"), brokerId = url.searchParams.get("broker_id"), propertyId = url.searchParams.get("property_id");
         for (const [name, value] of [["pipeline_id", pipelineId], ["broker_id", brokerId], ["property_id", propertyId]] as const) {
           if (value && !isUuid(value)) return apiJson({ error: `Use um UUID válido em ${name}` }, 400);
@@ -45,7 +45,8 @@ export const Route = createFileRoute("/api/public/v1/leads")({
         if (propertyId) query = query.eq("property_id", propertyId);
         if (search) {
           const clean = search.replace(/[,()%"\\]/g, " ").trim();
-          if (clean) query = query.or(`nome.ilike.%${clean}%,code.ilike.%${clean}%,whatsapp.ilike.%${clean}%,email.ilike.%${clean}%`);
+          const digits = phoneSearchDigits(search);
+          if (clean) query = query.or(`nome.ilike.%${clean}%,code.ilike.%${clean}%,whatsapp.ilike.%${clean}%,email.ilike.%${clean}%${digits ? `,phone_normalized.ilike.%${digits}%` : ""}`);
         }
 
         const { data, error, count } = await query;

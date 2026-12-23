@@ -77,7 +77,7 @@ const ENDPOINTS = [
 const SAMPLE_LEAD_JSON = JSON.stringify(
   {
     nome: "Mariana Costa",
-    whatsapp: "(11) 98765-4321",
+    whatsapp: "11987654321",
     origem_lead: "WhatsApp",
     interesse_principal: "Morar",
     tipo_unidade: "Apartamento 2 quartos",
@@ -211,7 +211,7 @@ function ApiAreaPage() {
   const curlSnippet = `curl -X POST "${origin}/api/public/v1/leads" \\
   -H "Authorization: Bearer ${revealedKey ?? "SUA_CHAVE_API"}" \\
   -H "Content-Type: application/json" \\
-  -d '${JSON.stringify({ nome: "Carlos Silva", whatsapp: "(11) 99999-0000", origem_lead: "WhatsApp", temperatura: "Quente" })}'`;
+  -d '${JSON.stringify({ nome: "Carlos Silva", whatsapp: "11999990000", origem_lead: "WhatsApp", temperatura: "Quente" })}'`;
 
   return (
     <div className="mx-auto max-w-6xl space-y-6">

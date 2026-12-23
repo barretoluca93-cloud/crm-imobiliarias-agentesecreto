@@ -124,3 +124,9 @@
 - [x] Bloquear concessão do novo plano antes da cobrança aprovada no novo valor.
 - [x] Impedir papéis de mensagens falsificados enviados ao Assistente.
 - [x] Verificar testes e compilação e atualizar os dois achados selecionados.
+
+## Padrão dos campos
+- [x] WhatsApp e telefones salvos como DDD + número, só dígitos e sem o 55, no app e na API; busca e duplicidade reconhecem máscara, 55 e nono dígito.
+- [x] Nomes com iniciais maiúsculas; e-mail, datas, valores, CEP, UF e CRECI validados, com o erro mostrado no campo do lead.
+- [x] Dados antigos fora do padrão não impedem a edição dos outros campos.
+- [ ] Padronizar em lote os leads já cadastrados: depende de atualização do banco pelo Lovable.

@@ -10,6 +10,7 @@ import { AuditDialog } from "@/components/AuditDialog";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 import { duplicateLeadIds } from "@/lib/crm-insights";
+import { matchesPhoneSearch } from "@/lib/field-rules";
 import { buildLeadPayload } from "@/lib/lead-payload";
 import { alertBadgeClass, alertLabel, tempBadgeClass } from "@/lib/lead-badges";
 import { useWorkspace } from "@/components/WorkspaceProvider";
@@ -161,6 +162,7 @@ function LeadsPage() {
         lead.nome.toLowerCase().includes(q) ||
         (lead.code ?? "").toLowerCase().includes(q) ||
         lead.whatsapp.toLowerCase().includes(q) ||
+        matchesPhoneSearch(lead.whatsapp, q) ||
         lead.email.toLowerCase().includes(q) ||
         lead.responsavel.toLowerCase().includes(q) ||
         customMatch
@@ -171,12 +173,12 @@ function LeadsPage() {
   async function handleSave(values: LeadFormValues) {
     setSaving(true);
     try {
-      const payload = buildLeadPayload(values, leadColumns);
       if (editingLead) {
-        await updateLead({ data: { workspaceId, id: editingLead.id, patch: payload } });
+        const original = data.leads.find((item) => item.id === editingLead.id);
+        await updateLead({ data: { workspaceId, id: editingLead.id, patch: buildLeadPayload(values, leadColumns, original) } });
         toast.success("Lead atualizado.");
       } else {
-        await createLead({ data: { ...payload, workspaceId } });
+        await createLead({ data: { ...buildLeadPayload(values, leadColumns), workspaceId } });
         toast.success("Lead cadastrado.");
       }
       await queryClient.invalidateQueries({ queryKey: ["crm", "workspace"] });
