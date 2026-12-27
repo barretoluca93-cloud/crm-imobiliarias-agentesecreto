@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "sdkVersion": "1.1.0",
+  "sdkVersion": "1.4.0",
   "workflowId": "webhook-delivery",
   "description": "Envia um aviso assinado de alteração do CRM.",
   "workflowVersion": "v2",

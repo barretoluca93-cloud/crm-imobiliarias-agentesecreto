@@ -1,6 +1,6 @@
 {
   "manifestVersion": 1,
-  "sdkVersion": "1.1.0",
+  "sdkVersion": "1.4.0",
   "workflowId": "webhook-recovery",
   "description": "Recupera avisos do CRM ainda não entregues.",
   "workflowVersion": "v2",
