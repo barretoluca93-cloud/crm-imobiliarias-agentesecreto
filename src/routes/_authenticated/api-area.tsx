@@ -42,9 +42,10 @@ const ENDPOINTS = [
   { method: "GET", path: "/api/public/v1/leads", desc: "Listar leads: etapa, temperatura, search, telefone normalizado, broker_id, pipeline_id, property_id, limit (até 1000) e offset; resposta inclui total e has_more. O filtro alerta continua aplicado à página." },
   { method: "POST", path: "/api/public/v1/leads", desc: "Adicionar um lead (objeto JSON) ou lote de leads (array JSON)" },
   { method: "GET", path: "/api/public/v1/leads/{id_ou_STJ-0001}", desc: "Consultar um lead por UUID ou código STJ-0001" },
-  { method: "PATCH", path: "/api/public/v1/leads/{id_ou_STJ-0001}", desc: "Alterar qualquer campo do lead ou usar append_historico" },
+  { method: "PATCH", path: "/api/public/v1/leads/{id_ou_STJ-0001}", desc: "Alterar campos editáveis, incluindo custom_fields, ou usar append_historico; campos omitidos são preservados" },
+  { method: "PUT", path: "/api/public/v1/leads/{id_ou_STJ-0001}", desc: "Atualização parcial, como PATCH; campos automáticos e identificação do empreendimento não são editáveis" },
   { method: "DELETE", path: "/api/public/v1/leads/{id_ou_STJ-0001}", desc: "Excluir um lead do CRM" },
-  { method: "GET", path: "/api/public/v1/colunas", desc: "Listar colunas personalizadas da tabela de leads" },
+  { method: "GET", path: "/api/public/v1/colunas", desc: "Listar colunas manuais, column_key, tipo e opções; use limit/offset e has_more para consultar todas" },
   { method: "POST", path: "/api/public/v1/colunas", desc: "Adicionar nova coluna personalizada de dados do lead" },
   { method: "DELETE", path: "/api/public/v1/colunas?column_key=chave", desc: "Remover uma coluna personalizada de leads" },
   { method: "GET", path: "/api/public/v1/painel", desc: "Obter indicadores automáticos do Painel Comercial e funil" },
@@ -314,6 +315,13 @@ function ApiAreaPage() {
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
+            <p className="text-sm text-muted-foreground">
+              Todos os campos editáveis de Leads podem ser enviados em POST, PUT e PATCH. Para colunas
+              adicionadas manualmente, consulte GET /colunas e envie os valores em <code>custom_fields</code>,
+              usando a <code>column_key</code> (não o nome exibido). Exemplo: <code>{'{"custom_fields":{"profissao":"Engenheiro","andar_desejado":8}}'}</code>.
+              Em PUT/PATCH, <code>null</code> ou texto vazio limpa uma célula; outras células são preservadas.
+              GET devolve todos os campos armazenados e os indicadores automáticos, que são somente leitura.
+            </p>
             <div className="divide-y divide-border rounded-md border border-border">
               {ENDPOINTS.map((ep) => (
                 <button

@@ -1,6 +1,28 @@
 import { z } from "zod";
 import { DEFINITIONS, type Resource } from "@/lib/operations";
 import { CONVERSATION_STATUSES, conversationSchema } from "@/lib/agent-conversations";
+import { leadInputSchema } from "@/lib/crm-schemas";
+
+/** Enumerate the same editable fields the API validates, including dynamic columns. */
+export function leadJsonSchema() {
+  const dates = new Set(["data_entrada", "ultimo_contato", "data_proxima_acao", "data_visita"]);
+  const relations = new Set(["property_id", "broker_id", "pipeline_id"]);
+  const properties = Object.fromEntries(Object.keys(leadInputSchema.shape).map((key) => [key,
+    key === "custom_fields" ? {
+      type: "object",
+      description: "Valores das colunas manuais, pela column_key devolvida por GET /colunas. Não envie o rótulo na raiz. Em PUT/PATCH, chaves omitidas são preservadas e null ou texto vazio limpa a célula. Seleções exigem uma opção cadastrada.",
+      additionalProperties: { oneOf: [{ type: "string" }, { type: "number" }], nullable: true },
+      example: { profissao: "Engenheiro", andar_desejado: 8 },
+    } : key === "valor_proposta" ? {
+      oneOf: [{ type: "number", minimum: 0 }, { type: "string" }], nullable: true,
+    } : {
+      type: "string",
+      ...(dates.has(key) ? { format: "date", nullable: key !== "data_entrada" } : {}),
+      ...(relations.has(key) ? { format: "uuid", nullable: true } : {}),
+    },
+  ]));
+  return { type: "object", properties, required: ["nome"] };
+}
 
 // Format checks (uuid, date-time) already describe these fields; the long
 // regular expressions zod emits alongside them only make the document noisy.
@@ -109,6 +131,16 @@ export function buildOpenApiDocument(serverUrl: string) {
       delete: { summary: "Excluir registro", security, responses: response },
     };
   }
+  const lead = leadJsonSchema();
+  const leadUpdate = {
+    summary: "Atualizar campos informados do lead, incluindo custom_fields",
+    description: "PUT e PATCH fazem atualização parcial: preservam campos omitidos. Campos automáticos (id, code, seq_num, datas de criação/atualização, phone_normalized, first_contact_at, closed_at, dias_sem_contato e alerta_followup) são somente leitura; owner_id e workspace_id são definidos pela chave. Motivo obrigatório para perda.",
+    security,
+    requestBody: { required: true, content: { "application/json": { schema: {
+      ...lead, required: [], properties: { ...lead.properties, append_historico: { type: "string", maxLength: 3000, description: "Acrescenta texto ao histórico existente." } },
+    } } } },
+    responses: response,
+  };
   paths["/leads"] = {
     get: {
       summary: "Consultar leads por telefone, etapa, imóvel, corretor ou funil",
@@ -139,26 +171,12 @@ export function buildOpenApiDocument(serverUrl: string) {
           "application/json": {
             schema: {
               oneOf: [
-                {
-                  type: "object",
-                  required: ["nome"],
-                  properties: {
-                    nome: { type: "string" },
-                    whatsapp: { type: "string" },
-                    email: { type: "string" },
-                    origem_lead: { type: "string" },
-                    pipeline_id: { type: "string", format: "uuid" },
-                    property_id: { type: "string", format: "uuid" },
-                    broker_id: { type: "string", format: "uuid" },
-                    etapa_funil: { type: "string" },
-                    motivo_perda_pausa: { type: "string" },
-                  },
-                },
+                lead,
                 {
                   type: "array",
                   minItems: 1,
                   maxItems: 200,
-                  items: { type: "object", required: ["nome"] },
+                  items: lead,
                 },
               ],
             },
@@ -171,12 +189,17 @@ export function buildOpenApiDocument(serverUrl: string) {
   paths["/leads/{id}"] = {
     parameters: [{ name: "id", in: "path", required: true, schema: { type: "string" } }],
     get: { summary: "Consultar por UUID ou código", security, responses: response },
-    patch: {
-      summary: "Atualizar etapa e dados do lead; motivo obrigatório para perda",
-      security,
-      responses: response,
-    },
+    patch: leadUpdate,
+    put: leadUpdate,
     delete: { summary: "Excluir lead", security, responses: response },
+  };
+  paths["/colunas"] = {
+    get: { summary: "Consultar colunas manuais, suas chaves, tipos e opções", security,
+      parameters: ["limit", "offset"].map((name) => ({ name, in: "query", schema: { type: "integer", minimum: name === "limit" ? 1 : 0, ...(name === "limit" ? { maximum: 1000, default: 100 } : { default: 0 }) } })), responses: response },
+    post: { summary: "Criar coluna personalizada", security, requestBody: { required: true, content: { "application/json": { schema: { type: "object", required: ["label"], properties: {
+      label: { type: "string" }, column_key: { type: "string" }, data_type: { type: "string", enum: ["text", "number", "date", "select"] }, selection_options: { type: "array", items: { type: "string" } },
+    } } } } }, responses: { ...response, "201": { description: "Coluna criada" } } },
+    delete: { summary: "Excluir coluna manual", security, parameters: ["id", "column_key"].map((name) => ({ name, in: "query", schema: { type: "string" } })), responses: response },
   };
   for (const name of ["eventos", "duplicados"])
     paths[`/${name}`] = {

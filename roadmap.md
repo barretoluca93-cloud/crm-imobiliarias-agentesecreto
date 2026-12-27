@@ -1,4 +1,8 @@
 # Entrega CRM
+## Verificação dos campos de Leads na API
+- [x] Conferir todos os campos editáveis e automáticos, incluindo as colunas manuais.
+- [x] Completar documentação de POST/GET/PUT/PATCH e consulta paginada das colunas.
+- [x] Testar operações com registros descartáveis e confirmar preservação das células omitidas.
 ## Correções de segurança selecionadas
 - [x] Exigir e-mail confirmado no cadastro oficial para ativação de convites.
 - [x] Substituir links temporários de arquivos por downloads autenticados.
