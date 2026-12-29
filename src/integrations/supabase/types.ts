@@ -1237,6 +1237,7 @@ export type Database = {
           email: string
           id: string
           invited_at: string
+          invited_by: string | null
           joined_at: string | null
           owner_id: string
           role: string
@@ -1249,6 +1250,7 @@ export type Database = {
           email: string
           id?: string
           invited_at?: string
+          invited_by?: string | null
           joined_at?: string | null
           owner_id: string
           role: string
@@ -1260,6 +1262,7 @@ export type Database = {
           email?: string
           id?: string
           invited_at?: string
+          invited_by?: string | null
           joined_at?: string | null
           owner_id?: string
           role?: string
@@ -1369,6 +1372,14 @@ export type Database = {
           _status: string
         }
         Returns: undefined
+      }
+      crm_broker_labels: {
+        Args: { _workspace_id: string }
+        Returns: {
+          active: boolean
+          id: string
+          name: string
+        }[]
       }
       crm_can_manage_global_owners: {
         Args: Record<PropertyKey, never>

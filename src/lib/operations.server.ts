@@ -51,6 +51,6 @@ export async function requireOperationAccess(client: SupabaseClient<Database>, w
   const { data: role, error } = await client.rpc("crm_workspace_role", { _workspace_id: workspaceId });
   if (error || !role) throw new Error("Você não tem acesso a este empreendimento.");
   if ((DEFINITIONS[resource].ownerOnly && writing && role !== "owner") || (writing && role === "viewer")) throw new Error("Sem permissão para alterar este cadastro.");
-  if (["webhooks", "solicitacoes", "consentimentos"].includes(resource) && role !== "owner") throw new Error("Área exclusiva dos Proprietários.");
+  if (["corretores", "webhooks", "solicitacoes", "consentimentos"].includes(resource) && role !== "owner") throw new Error("Área exclusiva dos Proprietários.");
   return { canEdit: role === "owner" || (!DEFINITIONS[resource].ownerOnly && role === "editor"), isOwner: role === "owner" };
 }

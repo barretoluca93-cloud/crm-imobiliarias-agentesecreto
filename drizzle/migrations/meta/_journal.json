@@ -267,6 +267,13 @@
       "when": 1798510702847,
       "tag": "0037_new_leads_ld_prefix",
       "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1798514047473,
+      "tag": "0038_protect_selected_crm_security_fields",
+      "breakpoints": true
     }
   ]
 }

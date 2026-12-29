@@ -44,11 +44,12 @@ export const getLookupsFn = createServerFn({ method: "GET" })
   .inputValidator((input) => workspaceInput.parse(input))
   .handler(async ({ data, context }): Promise<Lookups> => {
     const { supabase } = context;
+    const { readBrokerLabels } = await import("@/lib/broker-labels.server");
     try {
       const [leads, properties, brokers] = await Promise.all([
         readAllPages((from, to) => supabase.from("crm_leads").select("id,nome,code").eq("workspace_id", data.workspaceId).order("seq_num", { ascending: false }).order("id").range(from, to)),
         readAllPages((from, to) => supabase.from("crm_properties").select("id,title,code").eq("workspace_id", data.workspaceId).order("title").order("id").range(from, to)),
-        readAllPages((from, to) => supabase.from("crm_brokers").select("id,name,active").eq("workspace_id", data.workspaceId).order("name").order("id").range(from, to)),
+        readBrokerLabels(supabase, data.workspaceId),
       ]);
       return {
         leads: leads.map((row) => ({ id: row.id, label: `${row.code} — ${row.nome}` })),
@@ -108,7 +109,7 @@ export const getInsightsDataFn = createServerFn({ method: "GET" })
     if (planError || !canUseReports((planInfo as { plan?: string } | null)?.plan)) {
       throw new Error("Relatórios não estão disponíveis no seu plano. Fale com o Agente Secreto para mudar de plano.");
     }
-    async function all(table: "crm_activities" | "crm_pipelines" | "crm_brokers") {
+    async function all(table: "crm_activities" | "crm_pipelines") {
       const rows: RecordRow[] = [];
       for (let offset = 0; ; offset += 1000) {
         const result = await context.supabase.from(table).select("*").eq("workspace_id", data.workspaceId).order("id").range(offset, offset + 999);
@@ -118,7 +119,8 @@ export const getInsightsDataFn = createServerFn({ method: "GET" })
         if (page.length < 1000) return rows;
       }
     }
-    const [activities, pipelines, brokers] = await Promise.all([all("crm_activities"), all("crm_pipelines"), all("crm_brokers")]);
+    const { readBrokerLabels } = await import("@/lib/broker-labels.server");
+    const [activities, pipelines, brokers] = await Promise.all([all("crm_activities"), all("crm_pipelines"), readBrokerLabels(context.supabase, data.workspaceId)]);
     return { activities, pipelines, brokers };
   });
 
