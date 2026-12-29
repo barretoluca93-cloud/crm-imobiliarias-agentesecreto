@@ -1,10 +1,10 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { LeadFormDialog, type LeadFormValues } from "@/components/LeadFormDialog";
 import { LEAD_FIELD_LABELS, type CrmLeadRow } from "@/lib/crm-constants";
 import { buildLeadPayload } from "@/lib/lead-payload";
 
-const REMOVED = ["campanha_anuncio", "finalidade", "possui_fgts", "data_proxima_acao", "property_id", "tipo_unidade", "faixa_renda", "forma_pagamento", "prazo_compra"];
+const REMOVED = ["campanha_anuncio", "finalidade", "possui_fgts", "data_proxima_acao", "property_id", "tipo_unidade", "faixa_renda", "forma_pagamento", "prazo_compra", "objecoes_duvidas", "necessidades_criterios"];
 const pipelines = [{ id: "f1", name: "Locação", stages: ["Contato", "Assinado"], won_stage: "Assinado", lost_stage: "Perdido" }];
 const lead = {
   id: "1", code: "L-1", nome: "Ana", whatsapp: "", email: "", data_entrada: "2026-12-10", origem_lead: "Site", campanha_anuncio: "Verão",
@@ -29,6 +29,12 @@ describe("lead form", () => {
     const payload = await save(lead);
     for (const key of REMOVED) expect(payload).not.toHaveProperty(key);
     expect(payload).toMatchObject({ nome: "Bia", pipeline_id: "f1", etapa_funil: "Contato", responsavel: "Equipe B" });
+  });
+
+  it("saves a lost lead without asking for a reason and keeps an existing one", async () => {
+    expect(await save({ ...lead, etapa_funil: "Perdido" })).toMatchObject({ motivo_perda_pausa: "Não informado" });
+    cleanup();
+    expect(await save({ ...lead, etapa_funil: "Perdido", motivo_perda_pausa: "Comprou outro" })).toMatchObject({ motivo_perda_pausa: "Comprou outro" });
   });
 
   it("creates the lead in the funnel of the open board", async () => {

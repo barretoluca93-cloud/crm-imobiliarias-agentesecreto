@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
-import { LEAD_FIELD_LABELS, todayIsoDate, type CrmLeadColumn, type CrmLeadRow, type ListCategoryKey } from "@/lib/crm-constants";
+import { LEAD_FIELD_LABELS, lossReasonPatch, todayIsoDate, type CrmLeadColumn, type CrmLeadRow, type ListCategoryKey } from "@/lib/crm-constants";
 import { getOptionLabels, type ListOptionRow } from "@/lib/crm-queries";
 import { normalizePhone } from "@/lib/crm-insights";
 
@@ -25,8 +25,6 @@ export interface LeadFormValues {
   ultimo_contato: string;
   proxima_acao: string;
   responsavel: string;
-  objecoes_duvidas: string;
-  necessidades_criterios: string;
   historico: string;
   visita_agendada: string;
   data_visita: string;
@@ -50,8 +48,6 @@ function emptyForm(pipelineId = "", firstStage = "Novo lead"): LeadFormValues {
     ultimo_contato: todayIsoDate(),
     proxima_acao: "Enviar apresentação",
     responsavel: "",
-    objecoes_duvidas: "",
-    necessidades_criterios: "",
     historico: "",
     visita_agendada: "Não",
     data_visita: "",
@@ -82,8 +78,6 @@ function leadToForm(lead: CrmLeadRow): LeadFormValues {
     ultimo_contato: lead.ultimo_contato ?? "",
     proxima_acao: lead.proxima_acao,
     responsavel: lead.responsavel,
-    objecoes_duvidas: lead.objecoes_duvidas,
-    necessidades_criterios: lead.necessidades_criterios,
     historico: lead.historico,
     visita_agendada: lead.visita_agendada,
     data_visita: lead.data_visita ?? "",
@@ -181,7 +175,7 @@ export function LeadFormDialog({ open, onOpenChange, lead, listOptions, leadColu
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
     if (!form.nome.trim()) return;
-    await onSave(form);
+    await onSave({ ...form, ...lossReasonPatch(form, form.etapa_funil, pipeline?.lost_stage) });
   }
 
   return (
@@ -230,14 +224,6 @@ export function LeadFormDialog({ open, onOpenChange, lead, listOptions, leadColu
             <TabsContent value="qualificacao" className="grid gap-3 pt-3 sm:grid-cols-2">
               <div className="space-y-1.5"><Label>{LEAD_FIELD_LABELS.broker_id}</Label><Select value={form.broker_id || "__none"} onValueChange={(v) => { const broker = relations.brokers.find((b) => b.id === v); setField("broker_id", broker?.id ?? ""); setField("responsavel", broker?.name ?? ""); }}><SelectTrigger aria-label={LEAD_FIELD_LABELS.broker_id}><SelectValue /></SelectTrigger><SelectContent><SelectItem value="__none">{!form.broker_id && form.responsavel ? `${form.responsavel} (não vinculado)` : "Não vinculado"}</SelectItem>{relations.brokers.map((b) => <SelectItem key={b.id} value={b.id}>{b.name}</SelectItem>)}</SelectContent></Select></div>
               {renderSelect("interesse_principal")}
-              <div className="space-y-1.5 sm:col-span-2">
-                <Label htmlFor="lead-nec">{LEAD_FIELD_LABELS.necessidades_criterios}</Label>
-                <Textarea id="lead-nec" rows={2} value={form.necessidades_criterios} onChange={(e) => setField("necessidades_criterios", e.target.value)} />
-              </div>
-              <div className="space-y-1.5 sm:col-span-2">
-                <Label htmlFor="lead-obj">{LEAD_FIELD_LABELS.objecoes_duvidas}</Label>
-                <Textarea id="lead-obj" rows={2} value={form.objecoes_duvidas} onChange={(e) => setField("objecoes_duvidas", e.target.value)} />
-              </div>
             </TabsContent>
 
             <TabsContent value="funil" className="grid gap-3 pt-3 sm:grid-cols-2">
@@ -252,10 +238,6 @@ export function LeadFormDialog({ open, onOpenChange, lead, listOptions, leadColu
                 <Label htmlFor="lead-visita-data">{LEAD_FIELD_LABELS.data_visita}</Label>
                 <Input id="lead-visita-data" type="date" value={form.data_visita} onChange={(e) => { setField("data_visita", e.target.value); setField("visita_agendada", e.target.value ? "Sim" : "Não"); }} />
                 {renderMark("visita_agendada", !form.data_visita, "Marcada como agendada, sem data.")}
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="lead-perda">{LEAD_FIELD_LABELS.motivo_perda_pausa}</Label>
-                <Input id="lead-perda" value={form.motivo_perda_pausa} onChange={(e) => setField("motivo_perda_pausa", e.target.value)} required={form.etapa_funil === (pipeline?.lost_stage ?? "Perdido")} />
               </div>
             </TabsContent>
 

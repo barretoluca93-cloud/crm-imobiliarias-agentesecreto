@@ -147,7 +147,7 @@ export function buildAssistantContext(s: AssistantSnapshot): string {
 const CRM_GUIDE = `Áreas do CRM (menu lateral):
 - Painel: indicadores do empreendimento e follow-ups.
 - Leads: tabela de leads com filtros, alerta RETOMAR CONTATO, colunas personalizadas e listas de opções (botão Colunas).
-- Funis: aba Quadro (Kanban; arraste o lead entre etapas; perda pede motivo; ganho só o Proprietário marca) e aba Configurar funis (venda, locação, captação, com etapas próprias).
+- Funis: aba Quadro (Kanban; arraste o lead entre etapas; ganho só o Proprietário marca) e aba Configurar funis (venda, locação, captação, com etapas próprias).
 - Atividades: calendário de mês/semana e lista de visitas, reuniões, ligações, mensagens, tarefas e follow-ups.
 - Relatórios: indicadores comerciais, exportação CSV e aba Conversas do agente.
 - Assistente: esta conversa.

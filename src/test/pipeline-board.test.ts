@@ -77,16 +77,7 @@ describe("quadro do funil", () => {
     ).toBe("same");
     expect(checkStageMove(lead("1"), "Fechado", rental, stages, false)).toBe("owner_only");
     expect(checkStageMove(lead("1"), "Fechado", rental, stages, true)).toBe("ok");
-    expect(checkStageMove(lead("1"), "Desistiu", rental, stages, true)).toBe("needs_loss_reason");
-    expect(
-      checkStageMove(
-        lead("1", { motivo_perda_pausa: "Comprou outro" }),
-        "Desistiu",
-        rental,
-        stages,
-        true,
-      ),
-    ).toBe("ok");
+    expect(checkStageMove(lead("1"), "Desistiu", rental, stages, false)).toBe("ok");
     expect(checkStageMove(lead("1"), OTHER_STAGES_LABEL, rental, stages, true)).toBe("invalid");
     expect(
       checkStageMove(

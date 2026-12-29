@@ -76,11 +76,11 @@ function sortCards(leads: EnrichedLead[]): EnrichedLead[] {
   );
 }
 
-export type StageMove = "ok" | "same" | "needs_loss_reason" | "owner_only" | "invalid";
+export type StageMove = "ok" | "same" | "owner_only" | "invalid";
 
 /** Regras da mudança de etapa, iguais às da tela de Leads e às travas do banco. */
 export function checkStageMove(
-  lead: Pick<EnrichedLead, "etapa_funil" | "motivo_perda_pausa">,
+  lead: Pick<EnrichedLead, "etapa_funil">,
   target: string,
   pipeline: BoardPipeline | undefined,
   stages: readonly string[],
@@ -88,8 +88,7 @@ export function checkStageMove(
 ): StageMove {
   if (!stages.includes(target)) return "invalid";
   if (lead.etapa_funil === target) return "same";
-  const { won, lost } = closingStages(pipeline);
+  const { won } = closingStages(pipeline);
   if (target === won && !isOwner) return "owner_only";
-  if (target === lost && !lead.motivo_perda_pausa.trim()) return "needs_loss_reason";
   return "ok";
 }

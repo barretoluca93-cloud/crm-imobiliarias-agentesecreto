@@ -1,20 +1,12 @@
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { CalendarClock, GripVertical, MoveRight, Plus, Search, UserRound } from "lucide-react";
-import { useMemo, useState, type DragEvent, type FormEvent } from "react";
+import { useMemo, useState, type DragEvent } from "react";
 import { toast } from "sonner";
 import { useWorkspace } from "@/components/WorkspaceProvider";
 import { LeadFormDialog, type LeadFormValues } from "@/components/LeadFormDialog";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -23,7 +15,6 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
@@ -31,8 +22,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Textarea } from "@/components/ui/textarea";
-import { enrichLead, todayIsoDate, type CrmLeadRow, type EnrichedLead } from "@/lib/crm-constants";
+import { enrichLead, lossReasonPatch, todayIsoDate, type CrmLeadRow, type EnrichedLead } from "@/lib/crm-constants";
 import { createLeadFn, updateLeadFn } from "@/lib/crm.functions";
 import { getOptionLabels, workspaceQueryOptions } from "@/lib/crm-queries";
 import { alertBadgeClass, alertLabel, tempBadgeClass } from "@/lib/lead-badges";
@@ -60,8 +50,6 @@ export function PipelineBoard() {
   const [pipelineId, setPipelineId] = useState<string>(LEGACY_PIPELINE_ID);
   const [search, setSearch] = useState("");
   const [dragOver, setDragOver] = useState<string | null>(null);
-  const [lossTarget, setLossTarget] = useState<{ lead: EnrichedLead; stage: string } | null>(null);
-  const [lossReason, setLossReason] = useState("");
   const [busy, setBusy] = useState(false);
   const [formOpen, setFormOpen] = useState(false);
   const [editingLead, setEditingLead] = useState<CrmLeadRow | null>(null);
@@ -97,7 +85,7 @@ export function PipelineBoard() {
     return groupLeadsByStage(visible, pipelineId, stages);
   }, [enriched, search, pipelineId, stages]);
 
-  async function saveStage(lead: EnrichedLead, stage: string, motivo?: string) {
+  async function saveStage(lead: EnrichedLead, stage: string, loss: { motivo_perda_pausa?: string } = {}) {
     const previous = queryClient.getQueryData(queryKey);
     queryClient.setQueryData(queryKey, (current) =>
       current
@@ -108,7 +96,7 @@ export function PipelineBoard() {
                 ? {
                     ...l,
                     etapa_funil: stage,
-                    ...(motivo !== undefined ? { motivo_perda_pausa: motivo } : {}),
+                    ...loss,
                   }
                 : l,
             ),
@@ -122,7 +110,7 @@ export function PipelineBoard() {
           id: lead.id,
           patch: {
             etapa_funil: stage,
-            ...(motivo !== undefined ? { motivo_perda_pausa: motivo } : {}),
+            ...loss,
           },
         },
       });
@@ -142,12 +130,7 @@ export function PipelineBoard() {
       toast.error(`Somente o Proprietário pode marcar "${stage}".`);
       return;
     }
-    if (result === "needs_loss_reason") {
-      setLossReason("");
-      setLossTarget({ lead, stage });
-      return;
-    }
-    void saveStage(lead, stage);
+    void saveStage(lead, stage, lossReasonPatch(lead, stage, lost));
   }
 
   async function moveToPipeline(lead: EnrichedLead, id: string) {
@@ -166,15 +149,6 @@ export function PipelineBoard() {
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Não foi possível mover o lead.");
     }
-  }
-
-  async function confirmLoss(event: FormEvent) {
-    event.preventDefault();
-    if (!lossTarget || !lossReason.trim()) return;
-    setBusy(true);
-    await saveStage(lossTarget.lead, lossTarget.stage, lossReason.trim());
-    setBusy(false);
-    setLossTarget(null);
   }
 
   function onDrop(event: DragEvent, stage: string) {
@@ -419,49 +393,6 @@ export function PipelineBoard() {
           })}
         </div>
       )}
-
-      <Dialog
-        open={!!lossTarget}
-        onOpenChange={(open) => {
-          if (!open && !busy) setLossTarget(null);
-        }}
-      >
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>Motivo da perda</DialogTitle>
-            <DialogDescription>
-              Para mover {lossTarget?.lead.nome} para "{lossTarget?.stage}", informe o motivo.
-            </DialogDescription>
-          </DialogHeader>
-          <form onSubmit={(e) => void confirmLoss(e)} className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="board-loss-reason">Motivo</Label>
-              <Textarea
-                id="board-loss-reason"
-                value={lossReason}
-                onChange={(e) => setLossReason(e.target.value)}
-                rows={3}
-                maxLength={1000}
-                required
-                autoFocus
-              />
-            </div>
-            <DialogFooter>
-              <Button
-                type="button"
-                variant="outline"
-                disabled={busy}
-                onClick={() => setLossTarget(null)}
-              >
-                Cancelar
-              </Button>
-              <Button type="submit" disabled={busy || !lossReason.trim()}>
-                Mover lead
-              </Button>
-            </DialogFooter>
-          </form>
-        </DialogContent>
-      </Dialog>
 
       <LeadFormDialog
         existingLeads={data.leads}
