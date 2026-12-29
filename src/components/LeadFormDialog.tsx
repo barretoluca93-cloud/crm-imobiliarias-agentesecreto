@@ -7,7 +7,7 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
-import { todayIsoDate, type CrmLeadColumn, type CrmLeadRow, type ListCategoryKey } from "@/lib/crm-constants";
+import { LEAD_FIELD_LABELS, todayIsoDate, type CrmLeadColumn, type CrmLeadRow, type ListCategoryKey } from "@/lib/crm-constants";
 import { getOptionLabels, type ListOptionRow } from "@/lib/crm-queries";
 import { normalizePhone } from "@/lib/crm-insights";
 
@@ -156,13 +156,13 @@ export function LeadFormDialog({ open, onOpenChange, lead, listOptions, leadColu
     setNoteEntry("");
   }
 
-  function renderSelect(label: string, key: keyof LeadFormValues, category: ListCategoryKey) {
-    const options = key === "etapa_funil" && pipeline && Array.isArray(pipeline.stages) ? pipeline.stages.map(String) : getOptionLabels(listOptions, category);
+  function renderSelect(key: ListCategoryKey) {
+    const options = key === "etapa_funil" && pipeline && Array.isArray(pipeline.stages) ? pipeline.stages.map(String) : getOptionLabels(listOptions, key);
     const current = String(form[key] ?? "");
     const allOptions = current && !options.includes(current) ? [current, ...options] : options;
     return (
       <div className="space-y-1.5">
-        <Label>{label}</Label>
+        <Label>{LEAD_FIELD_LABELS[key]}</Label>
         <Select value={current || "__empty__"} onValueChange={(v) => setField(key, v === "__empty__" ? "" : v)}>
           <SelectTrigger>
             <SelectValue placeholder="Selecionar..." />
@@ -177,6 +177,17 @@ export function LeadFormDialog({ open, onOpenChange, lead, listOptions, leadColu
           </SelectContent>
         </Select>
       </div>
+    );
+  }
+
+  /** Older leads may be marked "Sim" without the date or value; show that and let the user undo it. */
+  function renderMark(key: "visita_agendada" | "proposta_enviada", missing: boolean, text: string) {
+    if (!missing || form[key] !== "Sim") return null;
+    return (
+      <p className="text-xs text-muted-foreground">
+        {text}{" "}
+        <button type="button" className="font-medium text-primary hover:underline" onClick={() => setField(key, "Não")}>Desmarcar</button>
+      </p>
     );
   }
 
@@ -203,7 +214,7 @@ export function LeadFormDialog({ open, onOpenChange, lead, listOptions, leadColu
             <TabsList className={`grid w-full grid-cols-2 ${leadColumns.length > 0 ? "sm:grid-cols-5" : "sm:grid-cols-4"}`}>
               <TabsTrigger value="contato">Contato</TabsTrigger>
               <TabsTrigger value="qualificacao">Qualificação</TabsTrigger>
-              <TabsTrigger value="funil">Funil & Ação</TabsTrigger>
+              <TabsTrigger value="funil">Etapa & Ação</TabsTrigger>
               <TabsTrigger value="historico">Histórico & Proposta</TabsTrigger>
               {leadColumns.length > 0 ? <TabsTrigger value="extras">Extras ({leadColumns.length})</TabsTrigger> : null}
             </TabsList>
@@ -211,75 +222,75 @@ export function LeadFormDialog({ open, onOpenChange, lead, listOptions, leadColu
             <TabsContent value="contato" className="grid gap-3 pt-3 sm:grid-cols-2">
               {duplicateMatches.length ? <p role="status" className="rounded-md border border-status-warn bg-status-warn-bg p-3 text-sm text-status-warn sm:col-span-2">Possível duplicidade: {duplicateMatches.map((item) => `${item.code} — ${item.nome}`).join(", ")}</p> : null}
               <div className="space-y-1.5 sm:col-span-2">
-                <Label htmlFor="lead-nome">Nome do lead *</Label>
+                <Label htmlFor="lead-nome">{LEAD_FIELD_LABELS.nome} *</Label>
                 <Input id="lead-nome" value={form.nome} onChange={(e) => setField("nome", e.target.value)} required />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="lead-whatsapp">WhatsApp</Label>
+                <Label htmlFor="lead-whatsapp">{LEAD_FIELD_LABELS.whatsapp}</Label>
                 <Input id="lead-whatsapp" value={form.whatsapp} onChange={(e) => setField("whatsapp", e.target.value)} placeholder="(11) 99999-9999" />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="lead-email">E-mail</Label>
+                <Label htmlFor="lead-email">{LEAD_FIELD_LABELS.email}</Label>
                 <Input id="lead-email" type="email" value={form.email} onChange={(e) => setField("email", e.target.value)} />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="lead-entrada">Data de entrada</Label>
+                <Label htmlFor="lead-entrada">{LEAD_FIELD_LABELS.data_entrada}</Label>
                 <Input id="lead-entrada" type="date" value={form.data_entrada} onChange={(e) => setField("data_entrada", e.target.value)} />
               </div>
-              {renderSelect("Origem do lead", "origem_lead", "origem_lead")}
+              {renderSelect("origem_lead")}
             </TabsContent>
 
             <TabsContent value="qualificacao" className="grid gap-3 pt-3 sm:grid-cols-2">
-              <div className="space-y-1.5"><Label>Imóvel de interesse</Label><Select value={form.property_id || "__none"} onValueChange={(v) => setField("property_id", v === "__none" ? "" : v)}><SelectTrigger aria-label="Imóvel de interesse"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="__none">Não definido</SelectItem>{relations.properties.map((p) => <SelectItem key={p.id} value={p.id}>{p.code} — {p.title}</SelectItem>)}</SelectContent></Select></div>
-              <div className="space-y-1.5"><Label>Corretor vinculado</Label><Select value={form.broker_id || "__none"} onValueChange={(v) => { const broker = relations.brokers.find((b) => b.id === v); setField("broker_id", broker?.id ?? ""); setField("responsavel", broker?.name ?? ""); }}><SelectTrigger aria-label="Corretor vinculado"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="__none">{!form.broker_id && form.responsavel ? `${form.responsavel} (não vinculado)` : "Não vinculado"}</SelectItem>{relations.brokers.map((b) => <SelectItem key={b.id} value={b.id}>{b.name}</SelectItem>)}</SelectContent></Select></div>
-              {renderSelect("Interesse principal", "interesse_principal", "interesse_principal")}
-              {renderSelect("Tipo de unidade", "tipo_unidade", "tipo_unidade")}
-              {renderSelect("Faixa de renda familiar", "faixa_renda", "faixa_renda")}
-              {renderSelect("Forma de pagamento", "forma_pagamento", "forma_pagamento")}
-              {renderSelect("Prazo para compra", "prazo_compra", "prazo_compra")}
+              <div className="space-y-1.5"><Label>{LEAD_FIELD_LABELS.property_id}</Label><Select value={form.property_id || "__none"} onValueChange={(v) => setField("property_id", v === "__none" ? "" : v)}><SelectTrigger aria-label={LEAD_FIELD_LABELS.property_id}><SelectValue /></SelectTrigger><SelectContent><SelectItem value="__none">Não definido</SelectItem>{relations.properties.map((p) => <SelectItem key={p.id} value={p.id}>{p.code} — {p.title}</SelectItem>)}</SelectContent></Select></div>
+              <div className="space-y-1.5"><Label>{LEAD_FIELD_LABELS.broker_id}</Label><Select value={form.broker_id || "__none"} onValueChange={(v) => { const broker = relations.brokers.find((b) => b.id === v); setField("broker_id", broker?.id ?? ""); setField("responsavel", broker?.name ?? ""); }}><SelectTrigger aria-label={LEAD_FIELD_LABELS.broker_id}><SelectValue /></SelectTrigger><SelectContent><SelectItem value="__none">{!form.broker_id && form.responsavel ? `${form.responsavel} (não vinculado)` : "Não vinculado"}</SelectItem>{relations.brokers.map((b) => <SelectItem key={b.id} value={b.id}>{b.name}</SelectItem>)}</SelectContent></Select></div>
+              {renderSelect("interesse_principal")}
+              {renderSelect("tipo_unidade")}
+              {renderSelect("faixa_renda")}
+              {renderSelect("forma_pagamento")}
+              {renderSelect("prazo_compra")}
               <div className="space-y-1.5 sm:col-span-2">
-                <Label htmlFor="lead-nec">Necessidades e critérios</Label>
+                <Label htmlFor="lead-nec">{LEAD_FIELD_LABELS.necessidades_criterios}</Label>
                 <Textarea id="lead-nec" rows={2} value={form.necessidades_criterios} onChange={(e) => setField("necessidades_criterios", e.target.value)} />
               </div>
               <div className="space-y-1.5 sm:col-span-2">
-                <Label htmlFor="lead-obj">Objeções / dúvidas</Label>
+                <Label htmlFor="lead-obj">{LEAD_FIELD_LABELS.objecoes_duvidas}</Label>
                 <Textarea id="lead-obj" rows={2} value={form.objecoes_duvidas} onChange={(e) => setField("objecoes_duvidas", e.target.value)} />
               </div>
             </TabsContent>
 
             <TabsContent value="funil" className="grid gap-3 pt-3 sm:grid-cols-2">
-              {renderSelect("Etapa do funil", "etapa_funil", "etapa_funil")}
-              {renderSelect("Temperatura", "temperatura", "temperatura")}
+              {renderSelect("etapa_funil")}
+              {renderSelect("temperatura")}
               <div className="space-y-1.5">
-                <Label htmlFor="lead-ultimo">Último contato</Label>
+                <Label htmlFor="lead-ultimo">{LEAD_FIELD_LABELS.ultimo_contato}</Label>
                 <Input id="lead-ultimo" type="date" value={form.ultimo_contato} onChange={(e) => setField("ultimo_contato", e.target.value)} />
               </div>
-              {renderSelect("Próxima ação", "proxima_acao", "proxima_acao")}
-              {renderSelect("Visita agendada?", "visita_agendada", "visita_agendada")}
+              {renderSelect("proxima_acao")}
               <div className="space-y-1.5">
-                <Label htmlFor="lead-visita-data">Data da visita</Label>
-                <Input id="lead-visita-data" type="date" value={form.data_visita} onChange={(e) => setField("data_visita", e.target.value)} />
+                <Label htmlFor="lead-visita-data">{LEAD_FIELD_LABELS.data_visita}</Label>
+                <Input id="lead-visita-data" type="date" value={form.data_visita} onChange={(e) => { setField("data_visita", e.target.value); setField("visita_agendada", e.target.value ? "Sim" : "Não"); }} />
+                {renderMark("visita_agendada", !form.data_visita, "Marcada como agendada, sem data.")}
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="lead-perda">Motivo de perda / pausa</Label>
+                <Label htmlFor="lead-perda">{LEAD_FIELD_LABELS.motivo_perda_pausa}</Label>
                 <Input id="lead-perda" value={form.motivo_perda_pausa} onChange={(e) => setField("motivo_perda_pausa", e.target.value)} required={form.etapa_funil === (pipeline?.lost_stage ?? "Perdido")} />
               </div>
             </TabsContent>
 
             <TabsContent value="historico" className="space-y-3 pt-3">
               <div className="grid gap-3 sm:grid-cols-2">
-                {renderSelect("Proposta enviada?", "proposta_enviada", "proposta_enviada")}
                 <div className="space-y-1.5">
-                  <Label htmlFor="lead-valor">Valor da proposta (R$)</Label>
+                  <Label htmlFor="lead-valor">{LEAD_FIELD_LABELS.valor_proposta} (R$)</Label>
                   <Input
                     id="lead-valor"
                     type="number"
                     min="0"
                     step="0.01"
                     value={form.valor_proposta}
-                    onChange={(e) => setField("valor_proposta", e.target.value)}
+                    onChange={(e) => { setField("valor_proposta", e.target.value); setField("proposta_enviada", e.target.value ? "Sim" : "Não"); }}
                     placeholder="350000"
                   />
+                  {renderMark("proposta_enviada", !form.valor_proposta, "Marcada como enviada, sem valor.")}
                 </div>
               </div>
 
@@ -300,7 +311,7 @@ export function LeadFormDialog({ open, onOpenChange, lead, listOptions, leadColu
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="lead-hist">Resumo da conversa / histórico</Label>
+                <Label htmlFor="lead-hist">{LEAD_FIELD_LABELS.historico}</Label>
                 <Textarea id="lead-hist" rows={5} value={form.historico} onChange={(e) => setField("historico", e.target.value)} />
               </div>
             </TabsContent>

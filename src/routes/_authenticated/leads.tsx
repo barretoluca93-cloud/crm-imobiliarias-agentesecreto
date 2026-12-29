@@ -19,7 +19,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { enrichLead, formatCrmDate, todayIsoDate, type CrmLeadColumn, type CrmLeadRow, type LeadColumnType } from "@/lib/crm-constants";
+import { LEAD_FIELD_LABELS, enrichLead, formatCrmDate, todayIsoDate, type CrmLeadColumn, type CrmLeadRow, type LeadColumnType } from "@/lib/crm-constants";
 import { updateLeadColumnOptionsFn, createLeadColumnFn, createLeadFn, deleteLeadColumnFn, deleteLeadFn, updateLeadFn } from "@/lib/crm.functions";
 import { getOptionLabels, loadSelectedWorkspace, workspaceQueryOptions } from "@/lib/crm-queries";
 
@@ -204,7 +204,7 @@ function LeadsPage() {
     if (lead && etapa === (pipeline?.lost_stage ?? "Perdido") && !lead.motivo_perda_pausa.trim()) {
       setEditingLead({ ...lead, etapa_funil: etapa });
       setDialogOpen(true);
-      toast.info("Informe o motivo da perda na aba Funil & Ação.");
+      toast.info("Informe o motivo da perda na aba Etapa & Ação.");
       return;
     }
     try {
@@ -357,34 +357,34 @@ function LeadsPage() {
           <TableHeader>
             <TableRow className="bg-secondary/50 text-xs">
               <TableHead className="whitespace-nowrap">ID</TableHead>
-              <TableHead className="min-w-44 bg-[color-mix(in_srgb,var(--muted)_60%,color-mix(in_srgb,var(--secondary)_50%,var(--card)))] md:sticky md:left-0 md:z-10">Nome do lead</TableHead>
-              <TableHead className="whitespace-nowrap">Data de entrada</TableHead>
-              <TableHead className="whitespace-nowrap">Último contato</TableHead>
-              <TableHead className="whitespace-nowrap">WhatsApp</TableHead>
-              {showAllCols ? <TableHead className="whitespace-nowrap">E-mail</TableHead> : null}
-              <TableHead className="whitespace-nowrap">Origem</TableHead>
-              <TableHead className="whitespace-nowrap">Interesse</TableHead>
-              <TableHead className="whitespace-nowrap">Corretor</TableHead>
-              {showAllCols ? <TableHead className="whitespace-nowrap">Imóvel de interesse</TableHead> : null}
-              <TableHead className="whitespace-nowrap">Unidade</TableHead>
+              <TableHead className="min-w-44 bg-[color-mix(in_srgb,var(--muted)_60%,color-mix(in_srgb,var(--secondary)_50%,var(--card)))] md:sticky md:left-0 md:z-10">{LEAD_FIELD_LABELS.nome}</TableHead>
+              <TableHead className="whitespace-nowrap">{LEAD_FIELD_LABELS.data_entrada}</TableHead>
+              <TableHead className="whitespace-nowrap">{LEAD_FIELD_LABELS.ultimo_contato}</TableHead>
+              <TableHead className="whitespace-nowrap">{LEAD_FIELD_LABELS.whatsapp}</TableHead>
+              {showAllCols ? <TableHead className="whitespace-nowrap">{LEAD_FIELD_LABELS.email}</TableHead> : null}
+              <TableHead className="whitespace-nowrap">{LEAD_FIELD_LABELS.origem_lead}</TableHead>
+              <TableHead className="whitespace-nowrap">{LEAD_FIELD_LABELS.interesse_principal}</TableHead>
+              <TableHead className="whitespace-nowrap">{LEAD_FIELD_LABELS.broker_id}</TableHead>
+              {showAllCols ? <TableHead className="whitespace-nowrap">{LEAD_FIELD_LABELS.property_id}</TableHead> : null}
+              <TableHead className="whitespace-nowrap">{LEAD_FIELD_LABELS.tipo_unidade}</TableHead>
               {showAllCols ? (
                 <>
-                  <TableHead className="whitespace-nowrap">Faixa de renda</TableHead>
-                  <TableHead className="whitespace-nowrap">Pagamento</TableHead>
-                  <TableHead className="whitespace-nowrap">Prazo</TableHead>
+                  <TableHead className="whitespace-nowrap">{LEAD_FIELD_LABELS.faixa_renda}</TableHead>
+                  <TableHead className="whitespace-nowrap">{LEAD_FIELD_LABELS.forma_pagamento}</TableHead>
+                  <TableHead className="whitespace-nowrap">{LEAD_FIELD_LABELS.prazo_compra}</TableHead>
                 </>
               ) : null}
-              <TableHead className="min-w-48">Etapa do funil</TableHead>
-              <TableHead className="whitespace-nowrap">Temp.</TableHead>
-              <TableHead className="whitespace-nowrap">Próxima ação</TableHead>
+              <TableHead className="min-w-48">{LEAD_FIELD_LABELS.etapa_funil}</TableHead>
+              <TableHead className="whitespace-nowrap">{LEAD_FIELD_LABELS.temperatura}</TableHead>
+              <TableHead className="whitespace-nowrap">{LEAD_FIELD_LABELS.proxima_acao}</TableHead>
               {showAllCols ? (
                 <>
-                  <TableHead className="min-w-44">Objeções</TableHead>
-                  <TableHead className="min-w-44">Necessidades</TableHead>
-                  <TableHead className="min-w-56">Histórico</TableHead>
-                  <TableHead className="whitespace-nowrap">Visita</TableHead>
-                  <TableHead className="whitespace-nowrap">Proposta</TableHead>
-                  <TableHead className="whitespace-nowrap">Motivo perda</TableHead>
+                  <TableHead className="min-w-44">{LEAD_FIELD_LABELS.objecoes_duvidas}</TableHead>
+                  <TableHead className="min-w-44">{LEAD_FIELD_LABELS.necessidades_criterios}</TableHead>
+                  <TableHead className="min-w-56">{LEAD_FIELD_LABELS.historico}</TableHead>
+                  <TableHead className="whitespace-nowrap">{LEAD_FIELD_LABELS.data_visita}</TableHead>
+                  <TableHead className="whitespace-nowrap">{LEAD_FIELD_LABELS.valor_proposta}</TableHead>
+                  <TableHead className="whitespace-nowrap">{LEAD_FIELD_LABELS.motivo_perda_pausa}</TableHead>
                 </>
               ) : null}
               {showAllCols ? (

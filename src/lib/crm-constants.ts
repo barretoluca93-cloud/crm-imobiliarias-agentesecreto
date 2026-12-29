@@ -73,18 +73,42 @@ export interface EnrichedLead extends CrmLeadRow {
   alerta_followup: FollowUpAlert;
 }
 
+/** Names of the lead fields people edit. The table and the edit form both read from here, so they always match. */
+export const LEAD_FIELD_LABELS = {
+  nome: "Nome do lead",
+  data_entrada: "Data de entrada",
+  ultimo_contato: "Último contato",
+  whatsapp: "WhatsApp",
+  email: "E-mail",
+  origem_lead: "Origem",
+  interesse_principal: "Interesse",
+  broker_id: "Corretor",
+  property_id: "Imóvel de interesse",
+  tipo_unidade: "Tipo de unidade",
+  faixa_renda: "Faixa de renda",
+  forma_pagamento: "Forma de pagamento",
+  prazo_compra: "Prazo",
+  etapa_funil: "Etapa do funil",
+  temperatura: "Temperatura",
+  proxima_acao: "Próxima ação",
+  objecoes_duvidas: "Objeções e dúvidas",
+  necessidades_criterios: "Necessidades",
+  historico: "Histórico",
+  data_visita: "Visita",
+  valor_proposta: "Proposta",
+  motivo_perda_pausa: "Motivo da perda",
+} as const;
+
 export const LIST_CATEGORIES = [
-  { key: "origem_lead", label: "Origem do lead" },
-  { key: "interesse_principal", label: "Interesse principal" },
-  { key: "tipo_unidade", label: "Tipo de unidade" },
-  { key: "faixa_renda", label: "Faixa de renda familiar" },
-  { key: "forma_pagamento", label: "Forma de pagamento" },
-  { key: "prazo_compra", label: "Prazo para compra" },
-  { key: "etapa_funil", label: "Etapa do funil" },
-  { key: "temperatura", label: "Temperatura" },
-  { key: "proxima_acao", label: "Próxima ação" },
-  { key: "visita_agendada", label: "Visita agendada?" },
-  { key: "proposta_enviada", label: "Proposta enviada?" },
+  { key: "origem_lead", label: LEAD_FIELD_LABELS.origem_lead },
+  { key: "interesse_principal", label: LEAD_FIELD_LABELS.interesse_principal },
+  { key: "tipo_unidade", label: LEAD_FIELD_LABELS.tipo_unidade },
+  { key: "faixa_renda", label: LEAD_FIELD_LABELS.faixa_renda },
+  { key: "forma_pagamento", label: LEAD_FIELD_LABELS.forma_pagamento },
+  { key: "prazo_compra", label: LEAD_FIELD_LABELS.prazo_compra },
+  { key: "etapa_funil", label: LEAD_FIELD_LABELS.etapa_funil },
+  { key: "temperatura", label: LEAD_FIELD_LABELS.temperatura },
+  { key: "proxima_acao", label: LEAD_FIELD_LABELS.proxima_acao },
 ] as const;
 
 export type ListCategoryKey = (typeof LIST_CATEGORIES)[number]["key"];
@@ -122,8 +146,6 @@ export const DEFAULT_LISTS: Record<ListCategoryKey, readonly string[]> = {
     "Aguardar retorno",
     "Outro",
   ],
-  visita_agendada: ["Sim", "Não"],
-  proposta_enviada: ["Sim", "Não"],
 };
 
 export const DEFAULT_CONTEXT_ITEMS: ReadonlyArray<{ field_key: string; label: string; value: string }> = [
