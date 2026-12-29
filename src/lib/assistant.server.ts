@@ -79,7 +79,7 @@ export async function loadAssistantSnapshot(
           db
             .from("crm_leads")
             .select(
-              "etapa_funil,temperatura,origem_lead,interesse_principal,prazo_compra,forma_pagamento,data_proxima_acao,ultimo_contato",
+              "etapa_funil,temperatura,origem_lead,interesse_principal,prazo_compra,forma_pagamento,ultimo_contato",
             )
             .eq("workspace_id", workspaceId)
             .order("id")

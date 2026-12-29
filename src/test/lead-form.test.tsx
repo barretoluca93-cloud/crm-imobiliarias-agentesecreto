@@ -1,0 +1,41 @@
+import { fireEvent, render, screen } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+import { LeadFormDialog, type LeadFormValues } from "@/components/LeadFormDialog";
+import type { CrmLeadRow } from "@/lib/crm-constants";
+import { buildLeadPayload } from "@/lib/lead-payload";
+
+const REMOVED = ["campanha_anuncio", "finalidade", "possui_fgts", "data_proxima_acao"];
+const pipelines = [{ id: "f1", name: "Locação", stages: ["Contato", "Assinado"], won_stage: "Assinado", lost_stage: "Perdido" }];
+const lead = {
+  id: "1", code: "L-1", nome: "Ana", whatsapp: "", email: "", data_entrada: "2026-12-10", origem_lead: "Site", campanha_anuncio: "Verão",
+  finalidade: "Investimento", possui_fgts: "Sim", data_proxima_acao: "2026-12-28", etapa_funil: "Contato", pipeline_id: "f1",
+  responsavel: "Equipe B", visita_agendada: "Não", proposta_enviada: "Não", valor_proposta: null, motivo_perda_pausa: "", custom_fields: {},
+} as unknown as CrmLeadRow;
+
+async function save(editing: CrmLeadRow | null, newLeadPipelineId?: string) {
+  const onSave = vi.fn<(values: LeadFormValues) => Promise<void>>().mockResolvedValue();
+  render(
+    <LeadFormDialog open onOpenChange={() => {}} lead={editing} existingLeads={[]} listOptions={[]} leadColumns={[]} saving={false}
+      relations={{ properties: [], brokers: [], pipelines }} newLeadPipelineId={newLeadPipelineId} onSave={onSave} />,
+  );
+  fireEvent.change(screen.getByLabelText("Nome do lead *"), { target: { value: "Bia" } });
+  fireEvent.submit(screen.getByLabelText("Nome do lead *").closest("form")!);
+  await vi.waitFor(() => expect(onSave).toHaveBeenCalled());
+  return buildLeadPayload(onSave.mock.calls[0]![0], []);
+}
+
+describe("lead form", () => {
+  it("leaves the removed fields and the funnel of an existing lead untouched", async () => {
+    const payload = await save(lead);
+    for (const key of REMOVED) expect(payload).not.toHaveProperty(key);
+    expect(payload).toMatchObject({ nome: "Bia", pipeline_id: "f1", etapa_funil: "Contato", responsavel: "Equipe B" });
+  });
+
+  it("creates the lead in the funnel of the open board", async () => {
+    expect(await save(null, "f1")).toMatchObject({ pipeline_id: "f1", etapa_funil: "Contato" });
+  });
+
+  it("creates the lead in the default funnel elsewhere", async () => {
+    expect(await save(null)).toMatchObject({ pipeline_id: "", etapa_funil: "Novo lead" });
+  });
+});

@@ -6,6 +6,8 @@ import { leadInputSchema } from "@/lib/crm-schemas";
 /** Enumerate the same editable fields the API validates, including dynamic columns. */
 export function leadJsonSchema() {
   const dates = new Set(["data_entrada", "ultimo_contato", "data_proxima_acao", "data_visita"]);
+  // Still accepted so existing automations keep working, but no CRM screen shows them.
+  const hidden = new Set(["campanha_anuncio", "finalidade", "possui_fgts", "data_proxima_acao"]);
   const relations = new Set(["property_id", "broker_id", "pipeline_id"]);
   const properties = Object.fromEntries(Object.keys(leadInputSchema.shape).map((key) => [key,
     key === "custom_fields" ? {
@@ -19,6 +21,7 @@ export function leadJsonSchema() {
       type: "string",
       ...(dates.has(key) ? { format: "date", nullable: key !== "data_entrada" } : {}),
       ...(relations.has(key) ? { format: "uuid", nullable: true } : {}),
+      ...(hidden.has(key) ? { deprecated: true, description: "Aceito por compatibilidade; não aparece mais nas telas do CRM." } : {}),
     },
   ]));
   return { type: "object", properties, required: ["nome"] };

@@ -47,10 +47,6 @@ import {
 
 const DRAG_TYPE = "application/x-crm-lead";
 
-function formatDate(iso: string | null): string {
-  return iso ? iso.slice(0, 10).split("-").reverse().join("/") : "";
-}
-
 export function PipelineBoard() {
   const { workspaceId } = useWorkspace();
   const queryClient = useQueryClient();
@@ -152,6 +148,24 @@ export function PipelineBoard() {
       return;
     }
     void saveStage(lead, stage);
+  }
+
+  async function moveToPipeline(lead: EnrichedLead, id: string) {
+    const target = pipelines.find((p) => p.id === id);
+    const stage = boardStages(target, getOptionLabels(data.listOptions, "etapa_funil"))[0];
+    if (!stage) {
+      toast.error("Este funil não tem etapas.");
+      return;
+    }
+    try {
+      await updateLead({
+        data: { workspaceId, id: lead.id, patch: { pipeline_id: target?.id ?? null, etapa_funil: stage } },
+      });
+      toast.success(`${lead.nome} movido para o funil "${target?.name ?? "Funil da planilha"}".`);
+      await queryClient.invalidateQueries({ queryKey: ["crm", "workspace"] });
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Não foi possível mover o lead.");
+    }
   }
 
   async function confirmLoss(event: FormEvent) {
@@ -345,6 +359,14 @@ export function PipelineBoard() {
                                   {stage}
                                 </DropdownMenuItem>
                               ))}
+                              {pipelines.length > 0 ? <DropdownMenuLabel>Mover para outro funil</DropdownMenuLabel> : null}
+                              {[{ id: LEGACY_PIPELINE_ID, name: "Funil da planilha" }, ...pipelines]
+                                .filter((p) => p.id !== pipelineId)
+                                .map((p) => (
+                                  <DropdownMenuItem key={p.id} onSelect={() => void moveToPipeline(lead, p.id)}>
+                                    {p.name}
+                                  </DropdownMenuItem>
+                                ))}
                             </DropdownMenuContent>
                           </DropdownMenu>
                         ) : null}
@@ -372,13 +394,11 @@ export function PipelineBoard() {
                           </Badge>
                         ) : null}
                       </div>
-                      {lead.proxima_acao || lead.data_proxima_acao ? (
+                      {lead.proxima_acao ? (
                         <p className="mt-2 flex items-center gap-1.5 text-xs text-muted-foreground">
                           <CalendarClock aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
                           <span className="truncate">
-                            {[lead.proxima_acao, formatDate(lead.data_proxima_acao)]
-                              .filter(Boolean)
-                              .join(" · ")}
+                            {lead.proxima_acao}
                           </span>
                         </p>
                       ) : null}
@@ -452,6 +472,7 @@ export function PipelineBoard() {
         listOptions={data.listOptions}
         leadColumns={data.leadColumns}
         saving={busy}
+        newLeadPipelineId={pipeline?.id}
         onSave={handleSave}
       />
     </div>

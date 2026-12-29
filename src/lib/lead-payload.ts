@@ -19,7 +19,6 @@ export function buildLeadPayload(values: LeadFormValues, leadColumns: readonly C
   return {
     ...values,
     ultimo_contato: values.ultimo_contato || null,
-    data_proxima_acao: values.data_proxima_acao || null,
     data_visita: values.data_visita || null,
     valor_proposta: values.valor_proposta ? Number(values.valor_proposta) : null,
     ...(leadColumns.length > 0 ? { custom_fields: customFields } : {}),

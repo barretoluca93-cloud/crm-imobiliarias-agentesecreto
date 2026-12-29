@@ -16,7 +16,7 @@ vi.mock("@/lib/crm.functions", () => ({
 vi.mock("@/components/WorkspaceProvider", () => ({
   useWorkspace: () => ({ workspaceId: "w1", workspace: { name: "SkyTower" } }),
 }));
-vi.mock("@/components/LeadFormDialog", () => ({ LeadFormDialog: () => null }));
+vi.mock("@/components/LeadFormDialog", () => ({ LeadFormDialog: (props: { newLeadPipelineId?: string }) => <output>{props.newLeadPipelineId ?? "planilha"}</output> }));
 
 import { PipelineBoard } from "@/components/PipelineBoard";
 import { workspaceQueryOptions } from "@/lib/crm-queries";
@@ -41,7 +41,7 @@ function lead(id: string, nome: string, etapa_funil: string) {
   };
 }
 
-function renderBoard(isOwner: boolean) {
+function renderBoard(isOwner: boolean, pipelines: unknown[] = []) {
   const client = new QueryClient();
   client.setQueryData(workspaceQueryOptions("w1").queryKey, {
     access: { role: isOwner ? "owner" : "editor", canEdit: true, isOwner },
@@ -54,7 +54,7 @@ function renderBoard(isOwner: boolean) {
     })),
     contextItems: [],
     leadColumns: [],
-    relations: { properties: [], brokers: [], pipelines: [] },
+    relations: { properties: [], brokers: [], pipelines },
   } as never);
   return render(
     <QueryClientProvider client={client}>
@@ -104,6 +104,18 @@ describe("PipelineBoard", () => {
     await vi.waitFor(() =>
       expect(mocks.updateLead).toHaveBeenCalledWith({
         data: { workspaceId: "w1", id: "1", patch: { etapa_funil: "Visita agendada" } },
+      }),
+    );
+  });
+
+  it("move o lead para outro funil pelo cartão, começando na primeira etapa", async () => {
+    renderBoard(true, [{ id: "f1", name: "Locação", stages: ["Contato", "Assinado"], won_stage: "Assinado", lost_stage: "Perdido" }]);
+    expect(screen.getByRole("status").textContent).toBe("planilha");
+    fireEvent.keyDown(screen.getByRole("button", { name: "Mover Ana para outra etapa" }), { key: "Enter" });
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Locação" }));
+    await vi.waitFor(() =>
+      expect(mocks.updateLead).toHaveBeenCalledWith({
+        data: { workspaceId: "w1", id: "1", patch: { pipeline_id: "f1", etapa_funil: "Contato" } },
       }),
     );
   });
