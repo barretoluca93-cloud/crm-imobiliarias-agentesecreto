@@ -83,29 +83,17 @@ export const LEAD_FIELD_LABELS = {
   origem_lead: "Origem",
   interesse_principal: "Interesse",
   broker_id: "Corretor",
-  property_id: "Imóvel de interesse",
-  tipo_unidade: "Tipo de unidade",
-  faixa_renda: "Faixa de renda",
-  forma_pagamento: "Forma de pagamento",
-  prazo_compra: "Prazo",
   etapa_funil: "Etapa do funil",
   temperatura: "Temperatura",
   proxima_acao: "Próxima ação",
-  objecoes_duvidas: "Objeções e dúvidas",
-  necessidades_criterios: "Necessidades",
   historico: "Histórico",
   data_visita: "Visita",
   valor_proposta: "Proposta",
-  motivo_perda_pausa: "Motivo da perda",
 } as const;
 
 export const LIST_CATEGORIES = [
   { key: "origem_lead", label: LEAD_FIELD_LABELS.origem_lead },
   { key: "interesse_principal", label: LEAD_FIELD_LABELS.interesse_principal },
-  { key: "tipo_unidade", label: LEAD_FIELD_LABELS.tipo_unidade },
-  { key: "faixa_renda", label: LEAD_FIELD_LABELS.faixa_renda },
-  { key: "forma_pagamento", label: LEAD_FIELD_LABELS.forma_pagamento },
-  { key: "prazo_compra", label: LEAD_FIELD_LABELS.prazo_compra },
   { key: "etapa_funil", label: LEAD_FIELD_LABELS.etapa_funil },
   { key: "temperatura", label: LEAD_FIELD_LABELS.temperatura },
   { key: "proxima_acao", label: LEAD_FIELD_LABELS.proxima_acao },
@@ -116,10 +104,6 @@ export type ListCategoryKey = (typeof LIST_CATEGORIES)[number]["key"];
 export const DEFAULT_LISTS: Record<ListCategoryKey, readonly string[]> = {
   origem_lead: ["WhatsApp", "Instagram", "Facebook", "Portal imobiliário", "Indicação", "Site", "Anúncio pago", "Outro"],
   interesse_principal: ["Morar", "Investir", "Conhecendo opções", "Ainda não definido"],
-  tipo_unidade: ["Apartamento", "Casa", "Cobertura", "Studio", "Terreno", "Sala comercial", "Ainda não definido"],
-  faixa_renda: ["Até R$ 5.000", "R$ 5.001 a R$ 8.000", "R$ 8.001 a R$ 10.000", "Acima de R$ 10.000", "Prefere não informar"],
-  forma_pagamento: ["Financiamento", "Financiamento + FGTS", "Recursos próprios", "A combinar", "Ainda não definido"],
-  prazo_compra: ["Imediato (até 30 dias)", "1 a 3 meses", "3 a 6 meses", "Mais de 6 meses", "Sem previsão"],
   etapa_funil: [
     "Novo lead",
     "Primeiro contato realizado",
@@ -169,7 +153,7 @@ export const HOW_TO_USE_ITEMS: ReadonlyArray<{ title: string; text: string }> = 
   { title: "Campos essenciais", text: "Preencher pelo menos: Data de entrada, Nome do lead, WhatsApp, Origem do lead, Interesse principal, Etapa do funil, Temperatura, Último contato e Próxima ação." },
   { title: "Follow-up", text: "Sempre registrar a data do último contato e a próxima ação. O alerta é automático: RETOMAR CONTATO se já se passaram 3 dias ou mais desde o último contato. Para compromissos com data, criar uma atividade na Agenda." },
   { title: "Histórico", text: "Acrescentar cada interação no campo Resumo da conversa / histórico com data, canal, assunto e resultado. Não apagar o histórico anterior." },
-  { title: "Qualificação", text: "Registrar interesse, faixa de renda informada, forma de pagamento, prazo de compra, necessidades, dúvidas e objeções. Não presumir informações que o lead não forneceu." },
+  { title: "Qualificação", text: "Registrar o interesse e, no histórico, o que o lead procura e as dúvidas que tiver. Não presumir informações que o lead não forneceu." },
   { title: "Privacidade", text: "Solicitar e registrar somente dados necessários ao atendimento. Restringir o acesso à equipe autorizada. Evitar dados pessoais sensíveis e documentos." },
   { title: "Etapas", text: "Mover o lead pelo funil conforme o avanço real. Marcar Venda concluída somente após confirmação comercial; usar Perdido apenas quando houver desistência ou encerramento confirmado." },
   { title: "Automação", text: "As colunas ID (STJ-0001), Dias sem contato e Alerta de follow-up são calculadas automaticamente." },
@@ -209,6 +193,16 @@ export function computeDaysWithoutContact(ultimoContato: string | null, referenc
 
 /** Won/lost stages of the lead's own funnel; leads outside a funnel use the legacy spreadsheet stages. */
 export type PipelineOutcomeStages = { id: string; won_stage: string; lost_stage: string };
+
+/** The database only accepts a lost lead with a reason. No screen asks for one, so a neutral text is stored when it is empty. */
+export function lossReasonPatch(
+  lead: Pick<CrmLeadRow, "motivo_perda_pausa">,
+  stage: string,
+  lostStage = "Perdido",
+): { motivo_perda_pausa?: string } {
+  const lost = stage === lostStage || stage.toLowerCase() === "perdido";
+  return lost && !lead.motivo_perda_pausa.trim() ? { motivo_perda_pausa: "Não informado" } : {};
+}
 
 export function leadOutcome(
   lead: Pick<CrmLeadRow, "etapa_funil"> & { pipeline_id?: string | null },

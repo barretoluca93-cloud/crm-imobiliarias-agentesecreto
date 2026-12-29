@@ -120,11 +120,19 @@ describe("PipelineBoard", () => {
     );
   });
 
-  it("não deixa o Editor marcar a venda e pede motivo para a perda", async () => {
+  it("marca a perda sem pedir motivo, com o texto que o banco exige", async () => {
+    renderBoard(false);
+    drop("Ana", "Perdido");
+    await vi.waitFor(() =>
+      expect(mocks.updateLead).toHaveBeenCalledWith({
+        data: { workspaceId: "w1", id: "1", patch: { etapa_funil: "Perdido", motivo_perda_pausa: "Não informado" } },
+      }),
+    );
+  });
+
+  it("não deixa o Editor marcar a venda", async () => {
     renderBoard(false);
     drop("Ana", "Venda concluída");
-    drop("Ana", "Perdido");
-    expect(await screen.findByText("Motivo da perda")).toBeTruthy();
     expect(mocks.updateLead).not.toHaveBeenCalled();
   });
 });

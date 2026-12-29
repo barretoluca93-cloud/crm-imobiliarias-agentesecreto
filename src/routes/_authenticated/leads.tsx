@@ -19,7 +19,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { LEAD_FIELD_LABELS, enrichLead, formatCrmDate, todayIsoDate, type CrmLeadColumn, type CrmLeadRow, type LeadColumnType } from "@/lib/crm-constants";
+import { LEAD_FIELD_LABELS, lossReasonPatch, enrichLead, formatCrmDate, todayIsoDate, type CrmLeadColumn, type CrmLeadRow, type LeadColumnType } from "@/lib/crm-constants";
 import { updateLeadColumnOptionsFn, createLeadColumnFn, createLeadFn, deleteLeadColumnFn, deleteLeadFn, updateLeadFn } from "@/lib/crm.functions";
 import { getOptionLabels, loadSelectedWorkspace, workspaceQueryOptions } from "@/lib/crm-queries";
 
@@ -40,8 +40,8 @@ export const Route = createFileRoute("/_authenticated/leads")({
 });
 
 /** Built-in columns of the table, without custom columns and edit actions. */
-const LEAD_COLUMN_COUNT = 26;
-const ESSENTIAL_COLUMN_COUNT = 14;
+const LEAD_COLUMN_COUNT = 17;
+const ESSENTIAL_COLUMN_COUNT = 13;
 
 function InlineCustomCell({
   column,
@@ -152,7 +152,6 @@ function LeadsPage() {
 
   const relationNames = useMemo(() => ({
     brokers: new Map(data.relations.brokers.map((b) => [b.id, b.name])),
-    properties: new Map(data.relations.properties.map((p) => [p.id, `${p.code} — ${p.title}`])),
   }), [data.relations]);
 
   const filtered = useMemo(() => {
@@ -201,14 +200,8 @@ function LeadsPage() {
   async function handleQuickStage(id: string, etapa: string) {
     const lead = data.leads.find((item) => item.id === id);
     const pipeline = data.relations.pipelines.find((p) => p.id === lead?.pipeline_id);
-    if (lead && etapa === (pipeline?.lost_stage ?? "Perdido") && !lead.motivo_perda_pausa.trim()) {
-      setEditingLead({ ...lead, etapa_funil: etapa });
-      setDialogOpen(true);
-      toast.info("Informe o motivo da perda na aba Etapa & Ação.");
-      return;
-    }
     try {
-      await updateLead({ data: { workspaceId, id, patch: { etapa_funil: etapa } } });
+      await updateLead({ data: { workspaceId, id, patch: { etapa_funil: etapa, ...(lead ? lossReasonPatch(lead, etapa, pipeline?.lost_stage) : {}) } } });
       await queryClient.invalidateQueries({ queryKey: ["crm", "workspace"] });
       toast.success("Etapa atualizada.");
     } catch (err) {
@@ -365,31 +358,14 @@ function LeadsPage() {
               <TableHead className="whitespace-nowrap">{LEAD_FIELD_LABELS.origem_lead}</TableHead>
               <TableHead className="whitespace-nowrap">{LEAD_FIELD_LABELS.interesse_principal}</TableHead>
               <TableHead className="whitespace-nowrap">{LEAD_FIELD_LABELS.broker_id}</TableHead>
-              {showAllCols ? <TableHead className="whitespace-nowrap">{LEAD_FIELD_LABELS.property_id}</TableHead> : null}
-              <TableHead className="whitespace-nowrap">{LEAD_FIELD_LABELS.tipo_unidade}</TableHead>
-              {showAllCols ? (
-                <>
-                  <TableHead className="whitespace-nowrap">{LEAD_FIELD_LABELS.faixa_renda}</TableHead>
-                  <TableHead className="whitespace-nowrap">{LEAD_FIELD_LABELS.forma_pagamento}</TableHead>
-                  <TableHead className="whitespace-nowrap">{LEAD_FIELD_LABELS.prazo_compra}</TableHead>
-                </>
-              ) : null}
               <TableHead className="min-w-48">{LEAD_FIELD_LABELS.etapa_funil}</TableHead>
               <TableHead className="whitespace-nowrap">{LEAD_FIELD_LABELS.temperatura}</TableHead>
               <TableHead className="whitespace-nowrap">{LEAD_FIELD_LABELS.proxima_acao}</TableHead>
               {showAllCols ? (
                 <>
-                  <TableHead className="min-w-44">{LEAD_FIELD_LABELS.objecoes_duvidas}</TableHead>
-                  <TableHead className="min-w-44">{LEAD_FIELD_LABELS.necessidades_criterios}</TableHead>
                   <TableHead className="min-w-56">{LEAD_FIELD_LABELS.historico}</TableHead>
                   <TableHead className="whitespace-nowrap">{LEAD_FIELD_LABELS.data_visita}</TableHead>
                   <TableHead className="whitespace-nowrap">{LEAD_FIELD_LABELS.valor_proposta}</TableHead>
-                  <TableHead className="whitespace-nowrap">{LEAD_FIELD_LABELS.motivo_perda_pausa}</TableHead>
-                </>
-              ) : null}
-              {showAllCols ? (
-                <>
-                  <TableHead className="whitespace-nowrap">Venda concluída em</TableHead>
                 </>
               ) : null}
               <TableHead className="whitespace-nowrap">Dias s/ contato</TableHead>
@@ -436,15 +412,6 @@ function LeadsPage() {
                   <TableCell className="whitespace-nowrap">{lead.origem_lead || "—"}</TableCell>
                   <TableCell className="whitespace-nowrap">{lead.interesse_principal || "—"}</TableCell>
                   <TableCell className="whitespace-nowrap">{(lead.broker_id && relationNames.brokers.get(lead.broker_id)) || lead.responsavel || "—"}</TableCell>
-                  {showAllCols ? <TableCell className="whitespace-nowrap">{(lead.property_id && relationNames.properties.get(lead.property_id)) || "—"}</TableCell> : null}
-                  <TableCell className="whitespace-nowrap">{lead.tipo_unidade || "—"}</TableCell>
-                  {showAllCols ? (
-                    <>
-                      <TableCell className="whitespace-nowrap">{lead.faixa_renda || "—"}</TableCell>
-                      <TableCell className="whitespace-nowrap">{lead.forma_pagamento || "—"}</TableCell>
-                      <TableCell className="whitespace-nowrap">{lead.prazo_compra || "—"}</TableCell>
-                    </>
-                  ) : null}
                   <TableCell>
                     <Select value={lead.etapa_funil} disabled={!canEdit} onValueChange={(v) => void handleQuickStage(lead.id, v)}>
                       <SelectTrigger className="h-7 min-w-44 border-transparent bg-transparent px-2 text-xs shadow-none hover:border-border focus-visible:border-ring">
@@ -467,19 +434,11 @@ function LeadsPage() {
                   <TableCell className="whitespace-nowrap">{lead.proxima_acao || "—"}</TableCell>
                   {showAllCols ? (
                     <>
-                      <TableCell className="max-w-52 truncate">{lead.objecoes_duvidas || "—"}</TableCell>
-                      <TableCell className="max-w-52 truncate">{lead.necessidades_criterios || "—"}</TableCell>
                       <TableCell className="max-w-64 truncate">{lead.historico || "—"}</TableCell>
                       <TableCell className="whitespace-nowrap">{lead.data_visita ? formatCrmDate(lead.data_visita) : lead.visita_agendada || "—"}</TableCell>
                       <TableCell className="whitespace-nowrap crm-num">
                         {lead.valor_proposta !== null ? `R$ ${lead.valor_proposta.toLocaleString("pt-BR")}` : lead.proposta_enviada || "—"}
                       </TableCell>
-                      <TableCell className="whitespace-nowrap">{lead.motivo_perda_pausa || "—"}</TableCell>
-                    </>
-                  ) : null}
-                  {showAllCols ? (
-                    <>
-                      <TableCell className="whitespace-nowrap">{formatCrmDate(lead.closed_at)}</TableCell>
                     </>
                   ) : null}
                   <TableCell className="crm-num text-center">

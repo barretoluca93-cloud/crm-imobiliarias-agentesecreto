@@ -26,8 +26,6 @@ export interface AssistantLeadFacts {
   temperatura: string;
   origem_lead: string;
   interesse_principal: string;
-  prazo_compra: string;
-  forma_pagamento: string;
   ultimo_contato: string | null;
 }
 export interface AssistantSnapshot {
@@ -117,8 +115,6 @@ export function buildAssistantContext(s: AssistantSnapshot): string {
     `- Por temperatura: ${countBy(s.leads, (l) => l.temperatura)}`,
     `- Por origem: ${countBy(s.leads, (l) => l.origem_lead)}`,
     `- Por interesse: ${countBy(s.leads, (l) => l.interesse_principal)}`,
-    `- Por prazo de compra: ${countBy(s.leads, (l) => l.prazo_compra)}`,
-    `- Por forma de pagamento: ${countBy(s.leads, (l) => l.forma_pagamento)}`,
     `- Sem data de último contato: ${s.leads.filter((l) => !l.ultimo_contato).length}`,
   );
 
@@ -151,7 +147,7 @@ export function buildAssistantContext(s: AssistantSnapshot): string {
 const CRM_GUIDE = `Áreas do CRM (menu lateral):
 - Painel: indicadores do empreendimento e follow-ups.
 - Leads: tabela de leads com filtros, alerta RETOMAR CONTATO, colunas personalizadas e listas de opções (botão Colunas).
-- Funis: aba Quadro (Kanban; arraste o lead entre etapas; perda pede motivo; ganho só o Proprietário marca) e aba Configurar funis (venda, locação, captação, com etapas próprias).
+- Funis: aba Quadro (Kanban; arraste o lead entre etapas; ganho só o Proprietário marca) e aba Configurar funis (venda, locação, captação, com etapas próprias).
 - Atividades: calendário de mês/semana e lista de visitas, reuniões, ligações, mensagens, tarefas e follow-ups.
 - Relatórios: indicadores comerciais, exportação CSV e aba Conversas do agente.
 - Assistente: esta conversa.

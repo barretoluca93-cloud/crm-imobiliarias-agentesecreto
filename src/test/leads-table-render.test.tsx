@@ -61,16 +61,16 @@ describe("Leads table", () => {
     renderLeads();
     expect(rowByHeader()).toMatchObject({
       "Data de entrada": "10/12/2026", "Último contato": "20/12/2026", Corretor: "Paula Reis",
-      "Imóvel de interesse": "IM-01 — Cobertura Centro", "E-mail": "mariana@example.com",
-      Interesse: "Morar", "Tipo de unidade": "Studio",
-      Histórico: "Pediu a planta", Visita: "29/12/2026", Proposta: "Não", "Venda concluída em": "—",
+      "E-mail": "mariana@example.com",
+      Interesse: "Morar",
+      Histórico: "Pediu a planta", Visita: "29/12/2026", Proposta: "Não",
     });
   });
 
   it("does not show the removed columns", () => {
     renderLeads();
     const row = rowByHeader();
-    for (const title of ["Campanha", "Finalidade", "FGTS?", "Funil", "Data próx.", "Responsável", "Visita?", "Proposta?", "Primeiro contato", "Última atualização"])
+    for (const title of ["Campanha", "Finalidade", "FGTS?", "Funil", "Data próx.", "Responsável", "Visita?", "Proposta?", "Primeiro contato", "Última atualização", "Imóvel de interesse", "Tipo de unidade", "Faixa de renda", "Forma de pagamento", "Prazo", "Venda concluída em", "Motivo da perda", "Necessidades", "Objeções e dúvidas"])
       expect(row).not.toHaveProperty([title]);
   });
 
