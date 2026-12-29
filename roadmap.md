@@ -1,4 +1,8 @@
 # Entrega CRM
+## Todos os dados na tabela de Leads
+- [x] A tabela abre com todas as colunas; entraram Corretor, Imóvel de interesse, Funil, Primeiro contato e Venda concluída em.
+- [x] Entrada e Último contato logo após o nome, datas em DD/MM/AAAA e nome fixo ao rolar para o lado.
+- [x] Teste das rotas da API de leads (lista, UUID, código, POST, lote, PUT e PATCH) com todos os campos.
 ## Verificação dos campos de Leads na API
 - [x] Conferir todos os campos editáveis e automáticos, incluindo as colunas manuais.
 - [x] Completar documentação de POST/GET/PUT/PATCH e consulta paginada das colunas.
