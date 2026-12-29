@@ -4,6 +4,7 @@
 - [x] Fixar datas automáticas e restringir leitura/edição de dados privados das chaves.
 - [x] Reservar contatos de corretores aos Proprietários sem remover nomes dos vínculos.
 - [x] Testes de acesso direto aprovados, 179 testes da suíte aprovados, compilação sem erros e seis problemas selecionados marcados como corrigidos.
+- [x] Ajuste da revisão: preservar edição de leads e tarefas com corretor; testes confirmam bloqueio de vínculos de imóveis, corretores, funis e leads de outros empreendimentos.
 ## Todos os dados na tabela de Leads
 - [x] A tabela abre com todas as colunas; entraram Corretor, Imóvel de interesse, Funil, Primeiro contato e Venda concluída em.
 - [x] Entrada e Último contato logo após o nome, datas em DD/MM/AAAA e nome fixo ao rolar para o lado.

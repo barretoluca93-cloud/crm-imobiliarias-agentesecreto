@@ -100,6 +100,23 @@ try {
   console.log('PASS: key hash privacy, protected usage and legitimate toggle/logging');
 
   const broker = value(await root.client.from('crm_brokers').insert({ workspace_id: ws, name: 'Nome permitido', email: 'privado@example.com', phone: '11999999999', creci: '123' }).select('*').single());
+  const assignedLead = value(await root.client.from('crm_leads').insert({ workspace_id: ws, owner_id: root.id, seq_num: 0, nome: 'Lead vinculado', broker_id: broker.id }).select('id').single());
+  const editedLead = value(await editor.client.from('crm_leads').update({ historico: 'Contato cotidiano' }).eq('id', assignedLead.id).select('historico').single());
+  assert.equal(editedLead.historico, 'Contato cotidiano', 'Editors can edit leads assigned to brokers.');
+  const assignedTask = value(await editor.client.from('crm_activities').insert({ workspace_id: ws, lead_id: assignedLead.id, broker_id: broker.id, title: 'Tarefa vinculada', starts_at: new Date().toISOString() }).select('id').single());
+  assert(!(await editor.client.from('crm_activities').update({ notes: 'Concluída pela equipe', status: 'Concluída' }).eq('id', assignedTask.id)).error, 'Editors can complete broker-linked non-visit tasks.');
+  const otherWs = value(await admin.from('crm_workspaces').select('id').eq('owner_id', guest.id).single()).id;
+  const otherBroker = value(await admin.from('crm_brokers').insert({ workspace_id: otherWs, name: 'Outra conta' }).select('id').single());
+  const otherProperty = value(await admin.from('crm_properties').insert({ workspace_id: otherWs, code: 'OUTRO', title: 'Outra conta' }).select('id').single());
+  const otherPipeline = value(await admin.from('crm_pipelines').select('id').eq('workspace_id', otherWs).limit(1).single());
+  const otherLead = value(await admin.from('crm_leads').insert({ workspace_id: otherWs, owner_id: guest.id, seq_num: 0, nome: 'Outro lead' }).select('id').single());
+  for (const foreignId of [{ broker_id: otherBroker.id }, { property_id: otherProperty.id }, { pipeline_id: otherPipeline.id }]) {
+    const rejected = await root.client.from('crm_leads').update(foreignId).eq('id', assignedLead.id);
+    assert(rejected.error?.message.includes('mesmo empreendimento'), 'Cross-workspace broker/property/pipeline links must still be rejected.');
+  }
+  const rejectedTask = await editor.client.from('crm_activities').insert({ workspace_id: ws, lead_id: otherLead.id, broker_id: broker.id, title: 'Vínculo inválido', starts_at: new Date().toISOString() });
+  assert(rejectedTask.error?.message.includes('mesmo empreendimento'), 'Cross-workspace lead links must still be rejected.');
+  console.log('PASS: broker-linked lead/task editing and cross-workspace relation rejection');
   for (const member of [editor, viewer]) {
     assert.equal(value(await member.client.from('crm_brokers').select('*').eq('workspace_id', ws)).length, 0);
     const labels = await readBrokerLabels(member.client, ws);

@@ -274,6 +274,13 @@
       "when": 1798514047473,
       "tag": "0038_protect_selected_crm_security_fields",
       "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1798514316548,
+      "tag": "0039_preserve_private_broker_relation_validation",
+      "breakpoints": true
     }
   ]
 }
