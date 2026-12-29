@@ -40,8 +40,8 @@ export const Route = createFileRoute("/_authenticated/leads")({
 });
 
 /** Built-in columns of the table, without custom columns and edit actions. */
-const LEAD_COLUMN_COUNT = 36;
-const ESSENTIAL_COLUMN_COUNT = 15;
+const LEAD_COLUMN_COUNT = 26;
+const ESSENTIAL_COLUMN_COUNT = 14;
 
 function InlineCustomCell({
   column,
@@ -153,7 +153,6 @@ function LeadsPage() {
   const relationNames = useMemo(() => ({
     brokers: new Map(data.relations.brokers.map((b) => [b.id, b.name])),
     properties: new Map(data.relations.properties.map((p) => [p.id, `${p.code} — ${p.title}`])),
-    pipelines: new Map(data.relations.pipelines.map((p) => [p.id, p.name])),
   }), [data.relations]);
 
   const filtered = useMemo(() => {
@@ -346,7 +345,6 @@ function LeadsPage() {
           </SelectTrigger>
           <SelectContent>
             <SelectItem value="ALL">Todos os alertas</SelectItem>
-            <SelectItem value="AÇÃO ATRASADA">AÇÃO ATRASADA</SelectItem>
             <SelectItem value="RETOMAR CONTATO">RETOMAR CONTATO</SelectItem>
             <SelectItem value="Em dia">Em dia</SelectItem>
           </SelectContent>
@@ -365,43 +363,33 @@ function LeadsPage() {
               <TableHead className="whitespace-nowrap">WhatsApp</TableHead>
               {showAllCols ? <TableHead className="whitespace-nowrap">E-mail</TableHead> : null}
               <TableHead className="whitespace-nowrap">Origem</TableHead>
-              {showAllCols ? <TableHead className="whitespace-nowrap">Campanha</TableHead> : null}
               <TableHead className="whitespace-nowrap">Interesse</TableHead>
               <TableHead className="whitespace-nowrap">Corretor</TableHead>
               {showAllCols ? <TableHead className="whitespace-nowrap">Imóvel de interesse</TableHead> : null}
               <TableHead className="whitespace-nowrap">Unidade</TableHead>
               {showAllCols ? (
                 <>
-                  <TableHead className="whitespace-nowrap">Finalidade</TableHead>
                   <TableHead className="whitespace-nowrap">Faixa de renda</TableHead>
                   <TableHead className="whitespace-nowrap">Pagamento</TableHead>
-                  <TableHead className="whitespace-nowrap">FGTS?</TableHead>
                   <TableHead className="whitespace-nowrap">Prazo</TableHead>
                 </>
               ) : null}
-              {showAllCols ? <TableHead className="whitespace-nowrap">Funil</TableHead> : null}
               <TableHead className="min-w-48">Etapa do funil</TableHead>
               <TableHead className="whitespace-nowrap">Temp.</TableHead>
               <TableHead className="whitespace-nowrap">Próxima ação</TableHead>
-              <TableHead className="whitespace-nowrap">Data próx.</TableHead>
               {showAllCols ? (
                 <>
-                  <TableHead className="whitespace-nowrap">Responsável</TableHead>
                   <TableHead className="min-w-44">Objeções</TableHead>
                   <TableHead className="min-w-44">Necessidades</TableHead>
                   <TableHead className="min-w-56">Histórico</TableHead>
-                  <TableHead className="whitespace-nowrap">Visita?</TableHead>
-                  <TableHead className="whitespace-nowrap">Data visita</TableHead>
-                  <TableHead className="whitespace-nowrap">Proposta?</TableHead>
-                  <TableHead className="whitespace-nowrap">Valor (R$)</TableHead>
+                  <TableHead className="whitespace-nowrap">Visita</TableHead>
+                  <TableHead className="whitespace-nowrap">Proposta</TableHead>
                   <TableHead className="whitespace-nowrap">Motivo perda</TableHead>
                 </>
               ) : null}
               {showAllCols ? (
                 <>
-                  <TableHead className="whitespace-nowrap">Primeiro contato</TableHead>
                   <TableHead className="whitespace-nowrap">Venda concluída em</TableHead>
-                  <TableHead className="whitespace-nowrap">Última atualização</TableHead>
                 </>
               ) : null}
               <TableHead className="whitespace-nowrap">Dias s/ contato</TableHead>
@@ -446,21 +434,17 @@ function LeadsPage() {
                   <TableCell className="whitespace-nowrap crm-num">{lead.whatsapp || "—"}</TableCell>
                   {showAllCols ? <TableCell className="whitespace-nowrap">{lead.email || "—"}</TableCell> : null}
                   <TableCell className="whitespace-nowrap">{lead.origem_lead || "—"}</TableCell>
-                  {showAllCols ? <TableCell className="whitespace-nowrap">{lead.campanha_anuncio || "—"}</TableCell> : null}
                   <TableCell className="whitespace-nowrap">{lead.interesse_principal || "—"}</TableCell>
-                  <TableCell className="whitespace-nowrap">{(lead.broker_id && relationNames.brokers.get(lead.broker_id)) || "—"}</TableCell>
+                  <TableCell className="whitespace-nowrap">{(lead.broker_id && relationNames.brokers.get(lead.broker_id)) || lead.responsavel || "—"}</TableCell>
                   {showAllCols ? <TableCell className="whitespace-nowrap">{(lead.property_id && relationNames.properties.get(lead.property_id)) || "—"}</TableCell> : null}
                   <TableCell className="whitespace-nowrap">{lead.tipo_unidade || "—"}</TableCell>
                   {showAllCols ? (
                     <>
-                      <TableCell className="whitespace-nowrap">{lead.finalidade || "—"}</TableCell>
                       <TableCell className="whitespace-nowrap">{lead.faixa_renda || "—"}</TableCell>
                       <TableCell className="whitespace-nowrap">{lead.forma_pagamento || "—"}</TableCell>
-                      <TableCell className="whitespace-nowrap">{lead.possui_fgts || "—"}</TableCell>
                       <TableCell className="whitespace-nowrap">{lead.prazo_compra || "—"}</TableCell>
                     </>
                   ) : null}
-                  {showAllCols ? <TableCell className="whitespace-nowrap">{(lead.pipeline_id && relationNames.pipelines.get(lead.pipeline_id)) || "Funil atual da planilha"}</TableCell> : null}
                   <TableCell>
                     <Select value={lead.etapa_funil} disabled={!canEdit} onValueChange={(v) => void handleQuickStage(lead.id, v)}>
                       <SelectTrigger className="h-7 min-w-44 border-transparent bg-transparent px-2 text-xs shadow-none hover:border-border focus-visible:border-ring">
@@ -481,27 +465,21 @@ function LeadsPage() {
                     </Badge>
                   </TableCell>
                   <TableCell className="whitespace-nowrap">{lead.proxima_acao || "—"}</TableCell>
-                  <TableCell className="whitespace-nowrap">{formatCrmDate(lead.data_proxima_acao)}</TableCell>
                   {showAllCols ? (
                     <>
-                      <TableCell className="whitespace-nowrap">{lead.responsavel || "—"}</TableCell>
                       <TableCell className="max-w-52 truncate">{lead.objecoes_duvidas || "—"}</TableCell>
                       <TableCell className="max-w-52 truncate">{lead.necessidades_criterios || "—"}</TableCell>
                       <TableCell className="max-w-64 truncate">{lead.historico || "—"}</TableCell>
-                      <TableCell className="whitespace-nowrap">{lead.visita_agendada}</TableCell>
-                      <TableCell className="whitespace-nowrap">{formatCrmDate(lead.data_visita)}</TableCell>
-                      <TableCell className="whitespace-nowrap">{lead.proposta_enviada}</TableCell>
+                      <TableCell className="whitespace-nowrap">{lead.data_visita ? formatCrmDate(lead.data_visita) : lead.visita_agendada || "—"}</TableCell>
                       <TableCell className="whitespace-nowrap crm-num">
-                        {lead.valor_proposta !== null ? `R$ ${lead.valor_proposta.toLocaleString("pt-BR")}` : "—"}
+                        {lead.valor_proposta !== null ? `R$ ${lead.valor_proposta.toLocaleString("pt-BR")}` : lead.proposta_enviada || "—"}
                       </TableCell>
                       <TableCell className="whitespace-nowrap">{lead.motivo_perda_pausa || "—"}</TableCell>
                     </>
                   ) : null}
                   {showAllCols ? (
                     <>
-                      <TableCell className="whitespace-nowrap">{formatCrmDate(lead.first_contact_at)}</TableCell>
                       <TableCell className="whitespace-nowrap">{formatCrmDate(lead.closed_at)}</TableCell>
-                      <TableCell className="whitespace-nowrap">{new Date(lead.updated_at).toLocaleString("pt-BR")}</TableCell>
                     </>
                   ) : null}
                   <TableCell className="crm-num text-center">

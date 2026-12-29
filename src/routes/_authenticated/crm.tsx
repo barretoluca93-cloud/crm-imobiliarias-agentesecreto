@@ -36,8 +36,8 @@ function PainelPage() {
   const metrics = computeDashboardMetrics(enrichedLeads, stages, data.relations.pipelines);
 
   const urgentLeads = enrichedLeads
-    .filter((l) => l.alerta_followup === "AÇÃO ATRASADA" || l.alerta_followup === "RETOMAR CONTATO")
-    .sort((x, y) => (x.alerta_followup === y.alerta_followup ? 0 : x.alerta_followup === "AÇÃO ATRASADA" ? -1 : 1))
+    .filter((l) => l.alerta_followup === "RETOMAR CONTATO")
+    .sort((x, y) => (y.dias_sem_contato ?? 0) - (x.dias_sem_contato ?? 0))
     .slice(0, 8);
   const lostStages = new Set(["Perdido", ...data.relations.pipelines.map((p) => p.lost_stage)]);
   const wonStages = new Set(["Venda concluída", ...data.relations.pipelines.map((p) => p.won_stage)]);
@@ -82,7 +82,6 @@ function PainelPage() {
           <div className="flex flex-wrap items-baseline justify-between gap-3 border-b-2 border-foreground pb-2">
             <h2 id="attention-title" className="text-lg font-semibold">Precisa de atenção</h2>
             <p className="text-sm text-muted-foreground">
-              <span className="crm-num font-semibold text-status-danger">{metrics.followups_atrasados}</span> com ação atrasada e{" "}
               <span className="crm-num font-semibold text-status-warn">{metrics.retomar_contato}</span> para retomar contato
             </p>
           </div>
@@ -96,7 +95,6 @@ function PainelPage() {
                     <p className="truncate font-medium">{lead.nome} <span className="crm-num ml-1 text-xs font-normal text-muted-foreground">{lead.code}</span></p>
                     <p className="mt-0.5 truncate text-sm text-muted-foreground">
                       {lead.proxima_acao || lead.etapa_funil}
-                      {lead.data_proxima_acao ? `, ${lead.data_proxima_acao.split("-").reverse().join("/")}` : ""}
                     </p>
                   </div>
                   <Badge variant="outline" className={`shrink-0 border-0 text-[11px] font-medium ${alertBadgeClass(lead.alerta_followup)}`}>
@@ -106,7 +104,7 @@ function PainelPage() {
               ))}
             </ul>
           )}
-          {metrics.followups_atrasados + metrics.retomar_contato > urgentLeads.length ? (
+          {metrics.retomar_contato > urgentLeads.length ? (
             <Link to="/leads" className="mt-3 inline-block text-sm font-medium text-primary hover:underline">Ver todos na lista de leads</Link>
           ) : null}
         </section>

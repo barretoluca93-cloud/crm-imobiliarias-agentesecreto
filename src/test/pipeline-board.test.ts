@@ -56,11 +56,11 @@ describe("quadro do funil", () => {
     expect(custom.some((c) => c.isExtra)).toBe(false);
   });
 
-  it("coloca primeiro os leads atrasados e depois a próxima ação mais cedo", () => {
+  it("coloca primeiro quem precisa de contato e depois o contato mais antigo", () => {
     const leads = [
-      lead("1", { data_proxima_acao: "2026-12-20" }),
-      lead("2", { alerta_followup: "AÇÃO ATRASADA" }),
-      lead("3", { data_proxima_acao: "2026-12-19" }),
+      lead("1", { ultimo_contato: "2026-12-20" }),
+      lead("2", { alerta_followup: "RETOMAR CONTATO" }),
+      lead("3", { ultimo_contato: "2026-12-19" }),
     ];
     expect(
       groupLeadsByStage(leads, LEGACY_PIPELINE_ID, ["Novo lead"])[0]?.leads.map((l) => l.id),

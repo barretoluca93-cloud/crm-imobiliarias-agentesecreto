@@ -20,19 +20,15 @@ export interface LeadFormValues {
   whatsapp: string;
   email: string;
   origem_lead: string;
-  campanha_anuncio: string;
   interesse_principal: string;
   tipo_unidade: string;
-  finalidade: string;
   faixa_renda: string;
   forma_pagamento: string;
-  possui_fgts: string;
   prazo_compra: string;
   etapa_funil: string;
   temperatura: string;
   ultimo_contato: string;
   proxima_acao: string;
-  data_proxima_acao: string;
   responsavel: string;
   objecoes_duvidas: string;
   necessidades_criterios: string;
@@ -45,27 +41,23 @@ export interface LeadFormValues {
   custom_fields: Record<string, string>;
 }
 
-function emptyForm(): LeadFormValues {
+function emptyForm(pipelineId = "", firstStage = "Novo lead"): LeadFormValues {
   return {
-    property_id: "", broker_id: "", pipeline_id: "",
+    property_id: "", broker_id: "", pipeline_id: pipelineId,
     data_entrada: todayIsoDate(),
     nome: "",
     whatsapp: "",
     email: "",
     origem_lead: "WhatsApp",
-    campanha_anuncio: "",
     interesse_principal: "Morar",
     tipo_unidade: "",
-    finalidade: "Moradia própria",
     faixa_renda: "",
     forma_pagamento: "",
-    possui_fgts: "Não informado",
     prazo_compra: "",
-    etapa_funil: "Novo lead",
+    etapa_funil: firstStage,
     temperatura: "Morno",
     ultimo_contato: todayIsoDate(),
     proxima_acao: "Enviar apresentação",
-    data_proxima_acao: todayIsoDate(),
     responsavel: "",
     objecoes_duvidas: "",
     necessidades_criterios: "",
@@ -93,19 +85,15 @@ function leadToForm(lead: CrmLeadRow): LeadFormValues {
     whatsapp: lead.whatsapp,
     email: lead.email,
     origem_lead: lead.origem_lead,
-    campanha_anuncio: lead.campanha_anuncio,
     interesse_principal: lead.interesse_principal,
     tipo_unidade: lead.tipo_unidade,
-    finalidade: lead.finalidade,
     faixa_renda: lead.faixa_renda,
     forma_pagamento: lead.forma_pagamento,
-    possui_fgts: lead.possui_fgts,
     prazo_compra: lead.prazo_compra,
     etapa_funil: lead.etapa_funil,
     temperatura: lead.temperatura,
     ultimo_contato: lead.ultimo_contato ?? "",
     proxima_acao: lead.proxima_acao,
-    data_proxima_acao: lead.data_proxima_acao ?? "",
     responsavel: lead.responsavel,
     objecoes_duvidas: lead.objecoes_duvidas,
     necessidades_criterios: lead.necessidades_criterios,
@@ -122,6 +110,8 @@ function leadToForm(lead: CrmLeadRow): LeadFormValues {
 interface LeadFormDialogProps {
   existingLeads: readonly CrmLeadRow[];
   relations: { properties: { id: string; code: string; title: string }[]; brokers: { id: string; name: string }[]; pipelines: { id: string; name: string; stages: unknown; lost_stage: string; won_stage: string }[] };
+  /** Funnel of the board where a new lead is being created. */
+  newLeadPipelineId?: string | undefined;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   lead: CrmLeadRow | null;
@@ -131,15 +121,20 @@ interface LeadFormDialogProps {
   onSave: (values: LeadFormValues) => Promise<void>;
 }
 
-export function LeadFormDialog({ open, onOpenChange, lead, listOptions, leadColumns, saving, onSave, relations, existingLeads }: LeadFormDialogProps) {
-  const [form, setForm] = useState<LeadFormValues>(() => (lead ? leadToForm(lead) : emptyForm()));
+export function LeadFormDialog({ open, onOpenChange, lead, listOptions, leadColumns, saving, onSave, relations, existingLeads, newLeadPipelineId }: LeadFormDialogProps) {
+  function initialForm() {
+    if (lead) return leadToForm(lead);
+    const target = relations.pipelines.find((p) => p.id === newLeadPipelineId);
+    return emptyForm(target?.id, Array.isArray(target?.stages) && target.stages.length > 0 ? String(target.stages[0]) : undefined);
+  }
+  const [form, setForm] = useState<LeadFormValues>(initialForm);
   const [noteEntry, setNoteEntry] = useState("");
   const pipeline = relations.pipelines.find((p) => p.id === form.pipeline_id);
   const duplicateMatches = existingLeads.filter((item) => item.id !== lead?.id && ((normalizePhone(form.whatsapp) && normalizePhone(item.whatsapp) === normalizePhone(form.whatsapp)) || (form.email.trim() && item.email.trim().toLowerCase() === form.email.trim().toLowerCase())));
 
   useEffect(() => {
     if (open) {
-      setForm(lead ? leadToForm(lead) : emptyForm());
+      setForm(initialForm());
       setNoteEntry("");
     }
   }, [open, lead]);
@@ -232,26 +227,16 @@ export function LeadFormDialog({ open, onOpenChange, lead, listOptions, leadColu
                 <Input id="lead-entrada" type="date" value={form.data_entrada} onChange={(e) => setField("data_entrada", e.target.value)} />
               </div>
               {renderSelect("Origem do lead", "origem_lead", "origem_lead")}
-              <div className="space-y-1.5 sm:col-span-2">
-                <Label htmlFor="lead-campanha">Campanha / anúncio</Label>
-                <Input id="lead-campanha" value={form.campanha_anuncio} onChange={(e) => setField("campanha_anuncio", e.target.value)} />
-              </div>
             </TabsContent>
 
             <TabsContent value="qualificacao" className="grid gap-3 pt-3 sm:grid-cols-2">
               <div className="space-y-1.5"><Label>Imóvel de interesse</Label><Select value={form.property_id || "__none"} onValueChange={(v) => setField("property_id", v === "__none" ? "" : v)}><SelectTrigger aria-label="Imóvel de interesse"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="__none">Não definido</SelectItem>{relations.properties.map((p) => <SelectItem key={p.id} value={p.id}>{p.code} — {p.title}</SelectItem>)}</SelectContent></Select></div>
-              <div className="space-y-1.5"><Label>Corretor vinculado</Label><Select value={form.broker_id || "__none"} onValueChange={(v) => { const broker = relations.brokers.find((b) => b.id === v); setField("broker_id", broker?.id ?? ""); if (broker) setField("responsavel", broker.name); }}><SelectTrigger aria-label="Corretor vinculado"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="__none">Não vinculado</SelectItem>{relations.brokers.map((b) => <SelectItem key={b.id} value={b.id}>{b.name}</SelectItem>)}</SelectContent></Select></div>
+              <div className="space-y-1.5"><Label>Corretor vinculado</Label><Select value={form.broker_id || "__none"} onValueChange={(v) => { const broker = relations.brokers.find((b) => b.id === v); setField("broker_id", broker?.id ?? ""); setField("responsavel", broker?.name ?? ""); }}><SelectTrigger aria-label="Corretor vinculado"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="__none">{!form.broker_id && form.responsavel ? `${form.responsavel} (não vinculado)` : "Não vinculado"}</SelectItem>{relations.brokers.map((b) => <SelectItem key={b.id} value={b.id}>{b.name}</SelectItem>)}</SelectContent></Select></div>
               {renderSelect("Interesse principal", "interesse_principal", "interesse_principal")}
               {renderSelect("Tipo de unidade", "tipo_unidade", "tipo_unidade")}
-              {renderSelect("Finalidade", "finalidade", "finalidade")}
               {renderSelect("Faixa de renda familiar", "faixa_renda", "faixa_renda")}
               {renderSelect("Forma de pagamento", "forma_pagamento", "forma_pagamento")}
-              {renderSelect("Possui FGTS?", "possui_fgts", "possui_fgts")}
               {renderSelect("Prazo para compra", "prazo_compra", "prazo_compra")}
-              <div className="space-y-1.5">
-                <Label htmlFor="lead-resp">Responsável</Label>
-                <Input id="lead-resp" value={form.responsavel} onChange={(e) => setField("responsavel", e.target.value)} />
-              </div>
               <div className="space-y-1.5 sm:col-span-2">
                 <Label htmlFor="lead-nec">Necessidades e critérios</Label>
                 <Textarea id="lead-nec" rows={2} value={form.necessidades_criterios} onChange={(e) => setField("necessidades_criterios", e.target.value)} />
@@ -263,7 +248,6 @@ export function LeadFormDialog({ open, onOpenChange, lead, listOptions, leadColu
             </TabsContent>
 
             <TabsContent value="funil" className="grid gap-3 pt-3 sm:grid-cols-2">
-              <div className="space-y-1.5 sm:col-span-2"><Label>Funil comercial</Label><Select value={form.pipeline_id || "__legacy"} onValueChange={(v) => { const p = relations.pipelines.find((item) => item.id === v); setField("pipeline_id", p?.id ?? ""); const stages = p && Array.isArray(p.stages) ? p.stages.map(String) : getOptionLabels(listOptions, "etapa_funil"); setField("etapa_funil", stages[0] ?? "Novo lead"); }}><SelectTrigger aria-label="Funil comercial"><SelectValue /></SelectTrigger><SelectContent><SelectItem value="__legacy">Funil atual da planilha</SelectItem>{relations.pipelines.map((p) => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}</SelectContent></Select></div>
               {renderSelect("Etapa do funil", "etapa_funil", "etapa_funil")}
               {renderSelect("Temperatura", "temperatura", "temperatura")}
               <div className="space-y-1.5">
@@ -271,10 +255,6 @@ export function LeadFormDialog({ open, onOpenChange, lead, listOptions, leadColu
                 <Input id="lead-ultimo" type="date" value={form.ultimo_contato} onChange={(e) => setField("ultimo_contato", e.target.value)} />
               </div>
               {renderSelect("Próxima ação", "proxima_acao", "proxima_acao")}
-              <div className="space-y-1.5">
-                <Label htmlFor="lead-prox-data">Data da próxima ação</Label>
-                <Input id="lead-prox-data" type="date" value={form.data_proxima_acao} onChange={(e) => setField("data_proxima_acao", e.target.value)} />
-              </div>
               {renderSelect("Visita agendada?", "visita_agendada", "visita_agendada")}
               <div className="space-y-1.5">
                 <Label htmlFor="lead-visita-data">Data da visita</Label>

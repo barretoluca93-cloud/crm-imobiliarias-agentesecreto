@@ -40,7 +40,6 @@ const snapshot: AssistantSnapshot = {
       interesse_principal: "Morar",
       prazo_compra: "",
       forma_pagamento: "FGTS",
-      data_proxima_acao: "2026-12-10",
       ultimo_contato: null,
     },
     {
@@ -50,7 +49,6 @@ const snapshot: AssistantSnapshot = {
       interesse_principal: "Investir",
       prazo_compra: "1 a 3 meses",
       forma_pagamento: "",
-      data_proxima_acao: "2026-12-20",
       ultimo_contato: "2026-12-17",
     },
   ],
@@ -79,7 +77,6 @@ describe("contexto do assistente", () => {
     const ctx = buildAssistantContext(snapshot);
     expect(ctx).toContain("- Total: 2");
     expect(ctx).toContain("Por etapa: Novo lead: 2");
-    expect(ctx).toContain("Com próxima ação atrasada: 1");
     expect(ctx).toContain("Pendentes: 2; nos próximos 7 dias: 1");
     expect(ctx).toContain("Locação (Locação): Contato → Visita");
     expect(ctx).toMatch(

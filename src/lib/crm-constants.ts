@@ -1,4 +1,4 @@
-export type FollowUpAlert = "AÇÃO ATRASADA" | "RETOMAR CONTATO" | "Em dia";
+export type FollowUpAlert = "RETOMAR CONTATO" | "Em dia";
 
 export type LeadColumnType = "text" | "number" | "date" | "select";
 
@@ -77,10 +77,8 @@ export const LIST_CATEGORIES = [
   { key: "origem_lead", label: "Origem do lead" },
   { key: "interesse_principal", label: "Interesse principal" },
   { key: "tipo_unidade", label: "Tipo de unidade" },
-  { key: "finalidade", label: "Finalidade" },
   { key: "faixa_renda", label: "Faixa de renda familiar" },
   { key: "forma_pagamento", label: "Forma de pagamento" },
-  { key: "possui_fgts", label: "Possui FGTS?" },
   { key: "prazo_compra", label: "Prazo para compra" },
   { key: "etapa_funil", label: "Etapa do funil" },
   { key: "temperatura", label: "Temperatura" },
@@ -95,10 +93,8 @@ export const DEFAULT_LISTS: Record<ListCategoryKey, readonly string[]> = {
   origem_lead: ["WhatsApp", "Instagram", "Facebook", "Portal imobiliário", "Indicação", "Site", "Anúncio pago", "Outro"],
   interesse_principal: ["Morar", "Investir", "Conhecendo opções", "Ainda não definido"],
   tipo_unidade: ["Apartamento", "Casa", "Cobertura", "Studio", "Terreno", "Sala comercial", "Ainda não definido"],
-  finalidade: ["Moradia própria", "Moradia com família", "Investimento", "Outro", "Ainda não definido"],
   faixa_renda: ["Até R$ 5.000", "R$ 5.001 a R$ 8.000", "R$ 8.001 a R$ 10.000", "Acima de R$ 10.000", "Prefere não informar"],
   forma_pagamento: ["Financiamento", "Financiamento + FGTS", "Recursos próprios", "A combinar", "Ainda não definido"],
-  possui_fgts: ["Sim", "Não", "Não informado"],
   prazo_compra: ["Imediato (até 30 dias)", "1 a 3 meses", "3 a 6 meses", "Mais de 6 meses", "Sem previsão"],
   etapa_funil: [
     "Novo lead",
@@ -148,10 +144,10 @@ export const DEFAULT_CONTEXT_ITEMS: ReadonlyArray<{ field_key: string; label: st
 export const HOW_TO_USE_ITEMS: ReadonlyArray<{ title: string; text: string }> = [
   { title: "Objetivo", text: "Centralizar os interessados do empreendimento selecionado e organizar o atendimento comercial feito pelo agente de vendas." },
   { title: "Rotina do agente", text: "Ao receber um novo contato, cadastrar o lead em CRM - Leads. Atualizar o mesmo registro a cada nova interação; não criar duplicatas para o mesmo interessado." },
-  { title: "Campos essenciais", text: "Preencher pelo menos: Data de entrada, Nome do lead, WhatsApp, Origem do lead, Interesse principal, Etapa do funil, Temperatura, Último contato, Próxima ação e Data da próxima ação." },
-  { title: "Follow-up", text: "Sempre registrar a data do último contato e a próxima ação. O alerta é automático: AÇÃO ATRASADA se a data da próxima ação passou; RETOMAR CONTATO se já se passaram 3 dias ou mais desde o último contato." },
+  { title: "Campos essenciais", text: "Preencher pelo menos: Data de entrada, Nome do lead, WhatsApp, Origem do lead, Interesse principal, Etapa do funil, Temperatura, Último contato e Próxima ação." },
+  { title: "Follow-up", text: "Sempre registrar a data do último contato e a próxima ação. O alerta é automático: RETOMAR CONTATO se já se passaram 3 dias ou mais desde o último contato. Para compromissos com data, criar uma atividade na Agenda." },
   { title: "Histórico", text: "Acrescentar cada interação no campo Resumo da conversa / histórico com data, canal, assunto e resultado. Não apagar o histórico anterior." },
-  { title: "Qualificação", text: "Registrar finalidade, faixa de renda informada, forma de pagamento, uso de FGTS, prazo de compra, necessidades, dúvidas e objeções. Não presumir informações que o lead não forneceu." },
+  { title: "Qualificação", text: "Registrar interesse, faixa de renda informada, forma de pagamento, prazo de compra, necessidades, dúvidas e objeções. Não presumir informações que o lead não forneceu." },
   { title: "Privacidade", text: "Solicitar e registrar somente dados necessários ao atendimento. Restringir o acesso à equipe autorizada. Evitar dados pessoais sensíveis e documentos." },
   { title: "Etapas", text: "Mover o lead pelo funil conforme o avanço real. Marcar Venda concluída somente após confirmação comercial; usar Perdido apenas quando houver desistência ou encerramento confirmado." },
   { title: "Automação", text: "As colunas ID (STJ-0001), Dias sem contato e Alerta de follow-up são calculadas automaticamente." },
@@ -203,14 +199,11 @@ export function leadOutcome(
 }
 
 export function computeFollowUpAlert(
-  lead: Pick<CrmLeadRow, "data_proxima_acao" | "ultimo_contato" | "etapa_funil"> & { pipeline_id?: string | null },
+  lead: Pick<CrmLeadRow, "ultimo_contato" | "etapa_funil"> & { pipeline_id?: string | null },
   referenceDate = todayIsoDate(),
   pipelines: readonly PipelineOutcomeStages[] = [],
 ): FollowUpAlert {
   if (leadOutcome(lead, pipelines) !== null) return "Em dia";
-  if (lead.data_proxima_acao && parseDateUtc(lead.data_proxima_acao) < parseDateUtc(referenceDate)) {
-    return "AÇÃO ATRASADA";
-  }
   const days = computeDaysWithoutContact(lead.ultimo_contato, referenceDate);
   if (days !== null && days >= 3) {
     return "RETOMAR CONTATO";
@@ -234,7 +227,6 @@ export function computeDashboardMetrics(leads: readonly EnrichedLead[], funnelSt
   let propostasEnviadas = 0;
   let vendasConcluidas = 0;
   let perdidos = 0;
-  let acoesAtrasadas = 0;
   let retomarContato = 0;
   let valorTotalPropostas = 0;
 
@@ -246,7 +238,6 @@ export function computeDashboardMetrics(leads: readonly EnrichedLead[], funnelSt
     const outcome = leadOutcome(lead, pipelines);
     if (outcome === "won") vendasConcluidas += 1;
     if (outcome === "lost") perdidos += 1;
-    if (lead.alerta_followup === "AÇÃO ATRASADA") acoesAtrasadas += 1;
     if (lead.alerta_followup === "RETOMAR CONTATO") retomarContato += 1;
     if (typeof lead.valor_proposta === "number" && Number.isFinite(lead.valor_proposta)) {
       valorTotalPropostas += lead.valor_proposta;
@@ -260,7 +251,6 @@ export function computeDashboardMetrics(leads: readonly EnrichedLead[], funnelSt
     propostas_enviadas: propostasEnviadas,
     vendas_concluidas: vendasConcluidas,
     leads_perdidos: perdidos,
-    followups_atrasados: acoesAtrasadas,
     retomar_contato: retomarContato,
     valor_total_propostas: valorTotalPropostas,
     por_etapa: Object.entries(byStage).map(([etapa, quantidade]) => ({ etapa, quantidade })),

@@ -64,15 +64,14 @@ export function groupLeadsByStage(
 }
 
 const ALERT_RANK: Record<string, number> = {
-  "AÇÃO ATRASADA": 0,
-  "RETOMAR CONTATO": 1,
-  "Em dia": 2,
+  "RETOMAR CONTATO": 0,
+  "Em dia": 1,
 };
 function sortCards(leads: EnrichedLead[]): EnrichedLead[] {
   return [...leads].sort(
     (a, b) =>
-      (ALERT_RANK[a.alerta_followup] ?? 3) - (ALERT_RANK[b.alerta_followup] ?? 3) ||
-      (a.data_proxima_acao ?? "9999").localeCompare(b.data_proxima_acao ?? "9999") ||
+      (ALERT_RANK[a.alerta_followup] ?? 2) - (ALERT_RANK[b.alerta_followup] ?? 2) ||
+      (a.ultimo_contato ?? "9999").localeCompare(b.ultimo_contato ?? "9999") ||
       b.seq_num - a.seq_num,
   );
 }

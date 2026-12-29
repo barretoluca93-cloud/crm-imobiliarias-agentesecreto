@@ -49,7 +49,7 @@ describe("etapas de ganho e perda do funil", () => {
         "2026-12-18",
         pipelines,
       ),
-    ).toBe("AÇÃO ATRASADA");
+    ).toBe("RETOMAR CONTATO");
   });
 
   it("conta vendas e perdas pelas etapas do funil no painel", () => {

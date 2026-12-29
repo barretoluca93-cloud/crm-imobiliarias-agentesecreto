@@ -1,7 +1,6 @@
 import type { FollowUpAlert } from "@/lib/crm-constants";
 
 export function alertBadgeClass(alert: FollowUpAlert): string {
-  if (alert === "AÇÃO ATRASADA") return "crm-badge-danger";
   if (alert === "RETOMAR CONTATO") return "crm-badge-warn";
   return "crm-badge-ok";
 }
@@ -14,7 +13,6 @@ export function tempBadgeClass(temp: string): string {
 
 /** Rótulo exibido do alerta (o valor salvo continua o mesmo). */
 export function alertLabel(alert: FollowUpAlert): string {
-  if (alert === "AÇÃO ATRASADA") return "Ação atrasada";
   if (alert === "RETOMAR CONTATO") return "Retomar contato";
   return alert;
 }

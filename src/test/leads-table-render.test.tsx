@@ -57,14 +57,26 @@ function rowByHeader() {
 }
 
 describe("Leads table", () => {
-  it("shows every lead field under its own title as soon as the page opens", () => {
+  it("shows the lead fields under their own titles as soon as the page opens", () => {
     renderLeads();
     expect(rowByHeader()).toMatchObject({
       "Data de entrada": "10/12/2026", "Último contato": "20/12/2026", Corretor: "Paula Reis",
-      "Imóvel de interesse": "IM-01 — Cobertura Centro", Funil: "Lançamentos", "E-mail": "mariana@example.com",
-      Campanha: "Verão", Interesse: "Morar", Unidade: "Studio", "Data próx.": "28/12/2026", Responsável: "Equipe B",
-      Histórico: "Pediu a planta", "Data visita": "29/12/2026", "Primeiro contato": "11/12/2026", "Venda concluída em": "—",
+      "Imóvel de interesse": "IM-01 — Cobertura Centro", "E-mail": "mariana@example.com",
+      Interesse: "Morar", Unidade: "Studio",
+      Histórico: "Pediu a planta", Visita: "29/12/2026", Proposta: "Não", "Venda concluída em": "—",
     });
+  });
+
+  it("does not show the removed columns", () => {
+    renderLeads();
+    const row = rowByHeader();
+    for (const title of ["Campanha", "Finalidade", "FGTS?", "Funil", "Data próx.", "Responsável", "Visita?", "Proposta?", "Primeiro contato", "Última atualização"])
+      expect(row).not.toHaveProperty([title]);
+  });
+
+  it("falls back to the typed name when the lead has no linked broker", () => {
+    renderLeads([{ ...lead, broker_id: null }]);
+    expect(rowByHeader()).toMatchObject({ Corretor: "Equipe B" });
   });
 
   it.each(["all", "essential"])("shows custom columns with their value (%s view)", (view) => {

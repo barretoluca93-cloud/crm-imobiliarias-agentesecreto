@@ -132,3 +132,11 @@
 - [x] Bloquear concessão do novo plano antes da cobrança aprovada no novo valor.
 - [x] Impedir papéis de mensagens falsificados enviados ao Assistente.
 - [x] Verificar testes e compilação e atualizar os dois achados selecionados.
+
+
+## Campos do lead para qualquer imobiliária (29/12/2026)
+- [x] Retirar das telas: Campanha, Finalidade, FGTS, Funil, Data da próxima ação e Responsável (repetia o Corretor); a tabela também não mostra mais Primeiro contato e Última atualização, e une Visita e Proposta em uma coluna cada.
+- [x] Alerta de follow-up passa a depender só dos dias sem contato; compromissos com data ficam na Agenda.
+- [x] Lead criado no quadro entra no funil aberto, e o menu do cartão move o lead para outro funil.
+- [x] Dados já gravados e a API continuam aceitando os campos retirados (marcados como deprecated na documentação).
+- [ ] Prefixo "STJ-" do código do lead vem do banco: trocar pelo Lovable.

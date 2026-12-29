@@ -48,19 +48,16 @@ describe("SkyTower Jacaré CRM spreadsheet formulas", () => {
     expect(computeDaysWithoutContact(null, "2026-12-06")).toBeNull();
   });
 
-  it("marks AÇÃO ATRASADA when data_proxima_acao is before today for open leads", () => {
+  it("ignores the next-action date, which no screen lets the user change", () => {
     expect(
-      computeFollowUpAlert(
-        { data_proxima_acao: "2026-12-04", ultimo_contato: "2026-12-05", etapa_funil: "Em qualificação" },
-        "2026-12-06",
-      ),
-    ).toBe("AÇÃO ATRASADA");
+      computeFollowUpAlert(makeLead({ ultimo_contato: "2026-12-05", etapa_funil: "Em qualificação" }), "2026-12-06"),
+    ).toBe("Em dia");
   });
 
   it("marks RETOMAR CONTATO when 3 or more days passed since ultimo_contato", () => {
     expect(
       computeFollowUpAlert(
-        { data_proxima_acao: "2026-12-10", ultimo_contato: "2026-12-03", etapa_funil: "Apresentação do empreendimento" },
+        { ultimo_contato: "2026-12-03", etapa_funil: "Apresentação do empreendimento" },
         "2026-12-06",
       ),
     ).toBe("RETOMAR CONTATO");
@@ -69,13 +66,13 @@ describe("SkyTower Jacaré CRM spreadsheet formulas", () => {
   it("keeps Venda concluída and Perdido always Em dia", () => {
     expect(
       computeFollowUpAlert(
-        { data_proxima_acao: "2026-11-01", ultimo_contato: "2026-10-01", etapa_funil: "Venda concluída" },
+        { ultimo_contato: "2026-10-01", etapa_funil: "Venda concluída" },
         "2026-12-06",
       ),
     ).toBe("Em dia");
     expect(
       computeFollowUpAlert(
-        { data_proxima_acao: "2026-11-01", ultimo_contato: "2026-10-01", etapa_funil: "Perdido" },
+        { ultimo_contato: "2026-10-01", etapa_funil: "Perdido" },
         "2026-12-06",
       ),
     ).toBe("Em dia");
@@ -83,7 +80,7 @@ describe("SkyTower Jacaré CRM spreadsheet formulas", () => {
 
   it("aggregates Painel KPIs and funnel counts accurately", () => {
     const leads = [
-      enrichLead(makeLead({ temperatura: "Quente", visita_agendada: "Sim", data_proxima_acao: "2026-12-04" }), "2026-12-06"),
+      enrichLead(makeLead({ temperatura: "Quente", visita_agendada: "Sim", ultimo_contato: "2026-12-01" }), "2026-12-06"),
       enrichLead(
         makeLead({
           id: "00000000-0000-0000-0000-000000000002",
@@ -102,7 +99,7 @@ describe("SkyTower Jacaré CRM spreadsheet formulas", () => {
     expect(metrics.visitas_agendadas).toBe(1);
     expect(metrics.propostas_enviadas).toBe(1);
     expect(metrics.vendas_concluidas).toBe(1);
-    expect(metrics.followups_atrasados).toBe(1);
+    expect(metrics.retomar_contato).toBe(1);
     expect(metrics.valor_total_propostas).toBe(380000);
   });
 });

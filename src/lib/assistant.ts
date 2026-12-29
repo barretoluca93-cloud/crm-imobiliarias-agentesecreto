@@ -28,7 +28,6 @@ export interface AssistantLeadFacts {
   interesse_principal: string;
   prazo_compra: string;
   forma_pagamento: string;
-  data_proxima_acao: string | null;
   ultimo_contato: string | null;
 }
 export interface AssistantSnapshot {
@@ -84,9 +83,6 @@ const brl = (value: number | null) =>
 
 /** Resumo do CRM em texto, só com números agregados e cadastros comerciais. */
 export function buildAssistantContext(s: AssistantSnapshot): string {
-  const overdue = s.leads.filter(
-    (l) => l.data_proxima_acao && l.data_proxima_acao < s.today,
-  ).length;
   const week = new Date(`${s.today}T00:00:00Z`);
   week.setUTCDate(week.getUTCDate() + 7);
   const weekEnd = week.toISOString().slice(0, 10);
@@ -123,7 +119,6 @@ export function buildAssistantContext(s: AssistantSnapshot): string {
     `- Por interesse: ${countBy(s.leads, (l) => l.interesse_principal)}`,
     `- Por prazo de compra: ${countBy(s.leads, (l) => l.prazo_compra)}`,
     `- Por forma de pagamento: ${countBy(s.leads, (l) => l.forma_pagamento)}`,
-    `- Com próxima ação atrasada: ${overdue}`,
     `- Sem data de último contato: ${s.leads.filter((l) => !l.ultimo_contato).length}`,
   );
 
@@ -155,7 +150,7 @@ export function buildAssistantContext(s: AssistantSnapshot): string {
 
 const CRM_GUIDE = `Áreas do CRM (menu lateral):
 - Painel: indicadores do empreendimento e follow-ups.
-- Leads: tabela de leads com filtros, alertas (AÇÃO ATRASADA, RETOMAR CONTATO), colunas personalizadas e listas de opções (botão Colunas).
+- Leads: tabela de leads com filtros, alerta RETOMAR CONTATO, colunas personalizadas e listas de opções (botão Colunas).
 - Funis: aba Quadro (Kanban; arraste o lead entre etapas; perda pede motivo; ganho só o Proprietário marca) e aba Configurar funis (venda, locação, captação, com etapas próprias).
 - Atividades: calendário de mês/semana e lista de visitas, reuniões, ligações, mensagens, tarefas e follow-ups.
 - Relatórios: indicadores comerciais, exportação CSV e aba Conversas do agente.
