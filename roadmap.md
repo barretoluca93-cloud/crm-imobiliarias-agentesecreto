@@ -141,3 +141,4 @@
 - [x] Dados já gravados e a API continuam aceitando os campos retirados (marcados como deprecated na documentação).
 - [x] Prefixo "LD-" nos códigos dos novos leads (feito pelo Lovable).
 - [x] Formulário de edição com os mesmos campos e nomes da tabela; Visita e Proposta viram um campo cada (a data marca a visita, o valor marca a proposta).
+- [x] Retirar também Imóvel de interesse, Tipo de unidade, Faixa de renda, Forma de pagamento e Prazo (tabela, edição, listas de opções e Assistente); dados e API preservados.

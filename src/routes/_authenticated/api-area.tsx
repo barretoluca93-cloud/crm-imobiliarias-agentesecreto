@@ -81,7 +81,6 @@ const SAMPLE_LEAD_JSON = JSON.stringify(
     whatsapp: "(11) 98765-4321",
     origem_lead: "WhatsApp",
     interesse_principal: "Morar",
-    tipo_unidade: "Apartamento 2 quartos",
     etapa_funil: "Novo lead",
     temperatura: "Quente",
     proxima_acao: "Enviar apresentação",

@@ -12,7 +12,6 @@ import { getOptionLabels, type ListOptionRow } from "@/lib/crm-queries";
 import { normalizePhone } from "@/lib/crm-insights";
 
 export interface LeadFormValues {
-  property_id: string;
   broker_id: string;
   pipeline_id: string;
   data_entrada: string;
@@ -21,10 +20,6 @@ export interface LeadFormValues {
   email: string;
   origem_lead: string;
   interesse_principal: string;
-  tipo_unidade: string;
-  faixa_renda: string;
-  forma_pagamento: string;
-  prazo_compra: string;
   etapa_funil: string;
   temperatura: string;
   ultimo_contato: string;
@@ -43,17 +38,13 @@ export interface LeadFormValues {
 
 function emptyForm(pipelineId = "", firstStage = "Novo lead"): LeadFormValues {
   return {
-    property_id: "", broker_id: "", pipeline_id: pipelineId,
+    broker_id: "", pipeline_id: pipelineId,
     data_entrada: todayIsoDate(),
     nome: "",
     whatsapp: "",
     email: "",
     origem_lead: "WhatsApp",
     interesse_principal: "Morar",
-    tipo_unidade: "",
-    faixa_renda: "",
-    forma_pagamento: "",
-    prazo_compra: "",
     etapa_funil: firstStage,
     temperatura: "Morno",
     ultimo_contato: todayIsoDate(),
@@ -79,17 +70,13 @@ function leadToForm(lead: CrmLeadRow): LeadFormValues {
     }
   }
   return {
-    property_id: lead.property_id ?? "", broker_id: lead.broker_id ?? "", pipeline_id: lead.pipeline_id ?? "",
+    broker_id: lead.broker_id ?? "", pipeline_id: lead.pipeline_id ?? "",
     data_entrada: lead.data_entrada ?? todayIsoDate(),
     nome: lead.nome,
     whatsapp: lead.whatsapp,
     email: lead.email,
     origem_lead: lead.origem_lead,
     interesse_principal: lead.interesse_principal,
-    tipo_unidade: lead.tipo_unidade,
-    faixa_renda: lead.faixa_renda,
-    forma_pagamento: lead.forma_pagamento,
-    prazo_compra: lead.prazo_compra,
     etapa_funil: lead.etapa_funil,
     temperatura: lead.temperatura,
     ultimo_contato: lead.ultimo_contato ?? "",
@@ -109,7 +96,7 @@ function leadToForm(lead: CrmLeadRow): LeadFormValues {
 
 interface LeadFormDialogProps {
   existingLeads: readonly CrmLeadRow[];
-  relations: { properties: { id: string; code: string; title: string }[]; brokers: { id: string; name: string }[]; pipelines: { id: string; name: string; stages: unknown; lost_stage: string; won_stage: string }[] };
+  relations: { brokers: { id: string; name: string }[]; pipelines: { id: string; name: string; stages: unknown; lost_stage: string; won_stage: string }[] };
   /** Funnel of the board where a new lead is being created. */
   newLeadPipelineId?: string | undefined;
   open: boolean;
@@ -241,13 +228,8 @@ export function LeadFormDialog({ open, onOpenChange, lead, listOptions, leadColu
             </TabsContent>
 
             <TabsContent value="qualificacao" className="grid gap-3 pt-3 sm:grid-cols-2">
-              <div className="space-y-1.5"><Label>{LEAD_FIELD_LABELS.property_id}</Label><Select value={form.property_id || "__none"} onValueChange={(v) => setField("property_id", v === "__none" ? "" : v)}><SelectTrigger aria-label={LEAD_FIELD_LABELS.property_id}><SelectValue /></SelectTrigger><SelectContent><SelectItem value="__none">Não definido</SelectItem>{relations.properties.map((p) => <SelectItem key={p.id} value={p.id}>{p.code} — {p.title}</SelectItem>)}</SelectContent></Select></div>
               <div className="space-y-1.5"><Label>{LEAD_FIELD_LABELS.broker_id}</Label><Select value={form.broker_id || "__none"} onValueChange={(v) => { const broker = relations.brokers.find((b) => b.id === v); setField("broker_id", broker?.id ?? ""); setField("responsavel", broker?.name ?? ""); }}><SelectTrigger aria-label={LEAD_FIELD_LABELS.broker_id}><SelectValue /></SelectTrigger><SelectContent><SelectItem value="__none">{!form.broker_id && form.responsavel ? `${form.responsavel} (não vinculado)` : "Não vinculado"}</SelectItem>{relations.brokers.map((b) => <SelectItem key={b.id} value={b.id}>{b.name}</SelectItem>)}</SelectContent></Select></div>
               {renderSelect("interesse_principal")}
-              {renderSelect("tipo_unidade")}
-              {renderSelect("faixa_renda")}
-              {renderSelect("forma_pagamento")}
-              {renderSelect("prazo_compra")}
               <div className="space-y-1.5 sm:col-span-2">
                 <Label htmlFor="lead-nec">{LEAD_FIELD_LABELS.necessidades_criterios}</Label>
                 <Textarea id="lead-nec" rows={2} value={form.necessidades_criterios} onChange={(e) => setField("necessidades_criterios", e.target.value)} />

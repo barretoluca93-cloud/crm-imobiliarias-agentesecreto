@@ -40,8 +40,8 @@ export const Route = createFileRoute("/_authenticated/leads")({
 });
 
 /** Built-in columns of the table, without custom columns and edit actions. */
-const LEAD_COLUMN_COUNT = 26;
-const ESSENTIAL_COLUMN_COUNT = 14;
+const LEAD_COLUMN_COUNT = 21;
+const ESSENTIAL_COLUMN_COUNT = 13;
 
 function InlineCustomCell({
   column,
@@ -152,7 +152,6 @@ function LeadsPage() {
 
   const relationNames = useMemo(() => ({
     brokers: new Map(data.relations.brokers.map((b) => [b.id, b.name])),
-    properties: new Map(data.relations.properties.map((p) => [p.id, `${p.code} — ${p.title}`])),
   }), [data.relations]);
 
   const filtered = useMemo(() => {
@@ -365,15 +364,6 @@ function LeadsPage() {
               <TableHead className="whitespace-nowrap">{LEAD_FIELD_LABELS.origem_lead}</TableHead>
               <TableHead className="whitespace-nowrap">{LEAD_FIELD_LABELS.interesse_principal}</TableHead>
               <TableHead className="whitespace-nowrap">{LEAD_FIELD_LABELS.broker_id}</TableHead>
-              {showAllCols ? <TableHead className="whitespace-nowrap">{LEAD_FIELD_LABELS.property_id}</TableHead> : null}
-              <TableHead className="whitespace-nowrap">{LEAD_FIELD_LABELS.tipo_unidade}</TableHead>
-              {showAllCols ? (
-                <>
-                  <TableHead className="whitespace-nowrap">{LEAD_FIELD_LABELS.faixa_renda}</TableHead>
-                  <TableHead className="whitespace-nowrap">{LEAD_FIELD_LABELS.forma_pagamento}</TableHead>
-                  <TableHead className="whitespace-nowrap">{LEAD_FIELD_LABELS.prazo_compra}</TableHead>
-                </>
-              ) : null}
               <TableHead className="min-w-48">{LEAD_FIELD_LABELS.etapa_funil}</TableHead>
               <TableHead className="whitespace-nowrap">{LEAD_FIELD_LABELS.temperatura}</TableHead>
               <TableHead className="whitespace-nowrap">{LEAD_FIELD_LABELS.proxima_acao}</TableHead>
@@ -436,15 +426,6 @@ function LeadsPage() {
                   <TableCell className="whitespace-nowrap">{lead.origem_lead || "—"}</TableCell>
                   <TableCell className="whitespace-nowrap">{lead.interesse_principal || "—"}</TableCell>
                   <TableCell className="whitespace-nowrap">{(lead.broker_id && relationNames.brokers.get(lead.broker_id)) || lead.responsavel || "—"}</TableCell>
-                  {showAllCols ? <TableCell className="whitespace-nowrap">{(lead.property_id && relationNames.properties.get(lead.property_id)) || "—"}</TableCell> : null}
-                  <TableCell className="whitespace-nowrap">{lead.tipo_unidade || "—"}</TableCell>
-                  {showAllCols ? (
-                    <>
-                      <TableCell className="whitespace-nowrap">{lead.faixa_renda || "—"}</TableCell>
-                      <TableCell className="whitespace-nowrap">{lead.forma_pagamento || "—"}</TableCell>
-                      <TableCell className="whitespace-nowrap">{lead.prazo_compra || "—"}</TableCell>
-                    </>
-                  ) : null}
                   <TableCell>
                     <Select value={lead.etapa_funil} disabled={!canEdit} onValueChange={(v) => void handleQuickStage(lead.id, v)}>
                       <SelectTrigger className="h-7 min-w-44 border-transparent bg-transparent px-2 text-xs shadow-none hover:border-border focus-visible:border-ring">

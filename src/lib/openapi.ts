@@ -7,7 +7,7 @@ import { leadInputSchema } from "@/lib/crm-schemas";
 export function leadJsonSchema() {
   const dates = new Set(["data_entrada", "ultimo_contato", "data_proxima_acao", "data_visita"]);
   // Still accepted so existing automations keep working, but no CRM screen shows them.
-  const hidden = new Set(["campanha_anuncio", "finalidade", "possui_fgts", "data_proxima_acao"]);
+  const hidden = new Set(["campanha_anuncio", "finalidade", "possui_fgts", "data_proxima_acao", "property_id", "tipo_unidade", "faixa_renda", "forma_pagamento", "prazo_compra"]);
   const relations = new Set(["property_id", "broker_id", "pipeline_id"]);
   const properties = Object.fromEntries(Object.keys(leadInputSchema.shape).map((key) => [key,
     key === "custom_fields" ? {

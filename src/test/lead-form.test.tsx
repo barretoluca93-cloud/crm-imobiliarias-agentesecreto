@@ -4,11 +4,11 @@ import { LeadFormDialog, type LeadFormValues } from "@/components/LeadFormDialog
 import { LEAD_FIELD_LABELS, type CrmLeadRow } from "@/lib/crm-constants";
 import { buildLeadPayload } from "@/lib/lead-payload";
 
-const REMOVED = ["campanha_anuncio", "finalidade", "possui_fgts", "data_proxima_acao"];
+const REMOVED = ["campanha_anuncio", "finalidade", "possui_fgts", "data_proxima_acao", "property_id", "tipo_unidade", "faixa_renda", "forma_pagamento", "prazo_compra"];
 const pipelines = [{ id: "f1", name: "Locação", stages: ["Contato", "Assinado"], won_stage: "Assinado", lost_stage: "Perdido" }];
 const lead = {
   id: "1", code: "L-1", nome: "Ana", whatsapp: "", email: "", data_entrada: "2026-12-10", origem_lead: "Site", campanha_anuncio: "Verão",
-  finalidade: "Investimento", possui_fgts: "Sim", data_proxima_acao: "2026-12-28", etapa_funil: "Contato", pipeline_id: "f1",
+  finalidade: "Investimento", property_id: "p1", tipo_unidade: "Casa", faixa_renda: "Até R$ 5.000", forma_pagamento: "Financiamento", prazo_compra: "1 a 3 meses", possui_fgts: "Sim", data_proxima_acao: "2026-12-28", etapa_funil: "Contato", pipeline_id: "f1",
   responsavel: "Equipe B", visita_agendada: "Não", proposta_enviada: "Não", valor_proposta: null, motivo_perda_pausa: "", custom_fields: {},
 } as unknown as CrmLeadRow;
 
@@ -16,7 +16,7 @@ async function save(editing: CrmLeadRow | null, newLeadPipelineId?: string) {
   const onSave = vi.fn<(values: LeadFormValues) => Promise<void>>().mockResolvedValue();
   render(
     <LeadFormDialog open onOpenChange={() => {}} lead={editing} existingLeads={[]} listOptions={[]} leadColumns={[]} saving={false}
-      relations={{ properties: [], brokers: [], pipelines }} newLeadPipelineId={newLeadPipelineId} onSave={onSave} />,
+      relations={{ brokers: [], pipelines }} newLeadPipelineId={newLeadPipelineId} onSave={onSave} />,
   );
   fireEvent.change(screen.getByLabelText("Nome do lead *"), { target: { value: "Bia" } });
   fireEvent.submit(screen.getByLabelText("Nome do lead *").closest("form")!);
@@ -38,7 +38,7 @@ describe("lead form", () => {
   it("shows exactly the editable columns of the table, under the same names", () => {
     render(
       <LeadFormDialog open onOpenChange={() => {}} lead={lead} existingLeads={[]} listOptions={[]} leadColumns={[]} saving={false}
-        relations={{ properties: [], brokers: [], pipelines }} onSave={async () => {}} />,
+        relations={{ brokers: [], pipelines }} onSave={async () => {}} />,
     );
     const names = new Set<string>();
     for (const tab of screen.getAllByRole("tab")) {
@@ -53,7 +53,7 @@ describe("lead form", () => {
     const onSave = vi.fn<(values: LeadFormValues) => Promise<void>>().mockResolvedValue();
     render(
       <LeadFormDialog open onOpenChange={() => {}} lead={{ ...lead, proposta_enviada: "Sim" }} existingLeads={[]} listOptions={[]} leadColumns={[]} saving={false}
-        relations={{ properties: [], brokers: [], pipelines }} onSave={onSave} />,
+        relations={{ brokers: [], pipelines }} onSave={onSave} />,
     );
     fireEvent.mouseDown(screen.getByRole("tab", { name: "Etapa & Ação" }), { button: 0 });
     fireEvent.change(screen.getByLabelText("Visita"), { target: { value: "2027-01-05" } });

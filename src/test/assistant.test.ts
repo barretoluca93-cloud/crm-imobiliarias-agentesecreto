@@ -38,8 +38,6 @@ const snapshot: AssistantSnapshot = {
       temperatura: "Quente",
       origem_lead: "Instagram",
       interesse_principal: "Morar",
-      prazo_compra: "",
-      forma_pagamento: "FGTS",
       ultimo_contato: null,
     },
     {
@@ -47,8 +45,6 @@ const snapshot: AssistantSnapshot = {
       temperatura: "Frio",
       origem_lead: "Site",
       interesse_principal: "Investir",
-      prazo_compra: "1 a 3 meses",
-      forma_pagamento: "",
       ultimo_contato: "2026-12-17",
     },
   ],
