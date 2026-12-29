@@ -139,4 +139,5 @@
 - [x] Alerta de follow-up passa a depender só dos dias sem contato; compromissos com data ficam na Agenda.
 - [x] Lead criado no quadro entra no funil aberto, e o menu do cartão move o lead para outro funil.
 - [x] Dados já gravados e a API continuam aceitando os campos retirados (marcados como deprecated na documentação).
-- [ ] Prefixo "STJ-" do código do lead vem do banco: trocar pelo Lovable.
+- [x] Prefixo "LD-" nos códigos dos novos leads (feito pelo Lovable).
+- [x] Formulário de edição com os mesmos campos e nomes da tabela; Visita e Proposta viram um campo cada (a data marca a visita, o valor marca a proposta).

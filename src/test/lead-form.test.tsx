@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { LeadFormDialog, type LeadFormValues } from "@/components/LeadFormDialog";
-import type { CrmLeadRow } from "@/lib/crm-constants";
+import { LEAD_FIELD_LABELS, type CrmLeadRow } from "@/lib/crm-constants";
 import { buildLeadPayload } from "@/lib/lead-payload";
 
 const REMOVED = ["campanha_anuncio", "finalidade", "possui_fgts", "data_proxima_acao"];
@@ -33,6 +33,35 @@ describe("lead form", () => {
 
   it("creates the lead in the funnel of the open board", async () => {
     expect(await save(null, "f1")).toMatchObject({ pipeline_id: "f1", etapa_funil: "Contato" });
+  });
+
+  it("shows exactly the editable columns of the table, under the same names", () => {
+    render(
+      <LeadFormDialog open onOpenChange={() => {}} lead={lead} existingLeads={[]} listOptions={[]} leadColumns={[]} saving={false}
+        relations={{ properties: [], brokers: [], pipelines }} onSave={async () => {}} />,
+    );
+    const names = new Set<string>();
+    for (const tab of screen.getAllByRole("tab")) {
+      fireEvent.mouseDown(tab, { button: 0 });
+      document.querySelectorAll('[role="tabpanel"] label').forEach((l) => names.add(l.textContent!.replace(/ \*$| \(R\$\)$/, "")));
+    }
+    names.delete("Acrescentar interação ao histórico");
+    expect([...names].sort()).toEqual([...Object.values(LEAD_FIELD_LABELS)].sort());
+  });
+
+  it("marks the visit and the proposal from the date and the value", async () => {
+    const onSave = vi.fn<(values: LeadFormValues) => Promise<void>>().mockResolvedValue();
+    render(
+      <LeadFormDialog open onOpenChange={() => {}} lead={{ ...lead, proposta_enviada: "Sim" }} existingLeads={[]} listOptions={[]} leadColumns={[]} saving={false}
+        relations={{ properties: [], brokers: [], pipelines }} onSave={onSave} />,
+    );
+    fireEvent.mouseDown(screen.getByRole("tab", { name: "Etapa & Ação" }), { button: 0 });
+    fireEvent.change(screen.getByLabelText("Visita"), { target: { value: "2027-01-05" } });
+    fireEvent.mouseDown(screen.getByRole("tab", { name: "Histórico & Proposta" }), { button: 0 });
+    fireEvent.click(screen.getByRole("button", { name: "Desmarcar" }));
+    fireEvent.submit(screen.getByLabelText("Proposta (R$)").closest("form")!);
+    await vi.waitFor(() => expect(onSave).toHaveBeenCalled());
+    expect(onSave.mock.calls[0]![0]).toMatchObject({ data_visita: "2027-01-05", visita_agendada: "Sim", proposta_enviada: "Não" });
   });
 
   it("creates the lead in the default funnel elsewhere", async () => {

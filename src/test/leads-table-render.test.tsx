@@ -62,7 +62,7 @@ describe("Leads table", () => {
     expect(rowByHeader()).toMatchObject({
       "Data de entrada": "10/12/2026", "Último contato": "20/12/2026", Corretor: "Paula Reis",
       "Imóvel de interesse": "IM-01 — Cobertura Centro", "E-mail": "mariana@example.com",
-      Interesse: "Morar", Unidade: "Studio",
+      Interesse: "Morar", "Tipo de unidade": "Studio",
       Histórico: "Pediu a planta", Visita: "29/12/2026", Proposta: "Não", "Venda concluída em": "—",
     });
   });
