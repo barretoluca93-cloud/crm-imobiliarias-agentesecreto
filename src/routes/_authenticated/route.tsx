@@ -42,7 +42,7 @@ const NAV_ITEMS = [
   { to: "/funis" as const, label: "Funis", icon: GitBranch, group: "Vendas" },
   { to: "/agenda" as const, label: "Atividades", icon: CalendarDays, group: "Vendas" },
   { to: "/relatorios" as const, label: "Relatórios", icon: BarChart3, group: "Acompanhamento" },
-  { to: "/conversas" as const, label: "Conversas do agente", icon: MessagesSquare, group: "Acompanhamento" },
+  { href: "https://chatwoot-chatwoot.9nviep.easypanel.host/app/login", label: "Conversas", icon: MessagesSquare, group: "Acompanhamento" },
   { to: "/agente" as const, label: "Assistente", icon: Bot, group: "Acompanhamento" },
   { to: "/contexto" as const, label: "Contexto & Guia", icon: BookOpen, group: "Conta" },
   { to: "/plano" as const, label: "Planos", icon: Crown, group: "Conta" },
@@ -191,7 +191,17 @@ function AuthenticatedLayoutContent() {
           return (
             <div key={group} className="crm-nav-group">
               <p className="px-3 pb-1 pt-3 text-[11px] font-medium text-sidebar-foreground/45">{group}</p>
-              {items.map(({ to, label, icon: Icon }) => {
+              {items.map((item) => {
+                const { label, icon: Icon } = item;
+                if ("href" in item) {
+                  return (
+                    <a key={item.href} href={item.href} onClick={() => setMobileOpen(false)} className="crm-nav-link">
+                      <Icon className="h-4 w-4 shrink-0" />
+                      <span>{label}</span>
+                    </a>
+                  );
+                }
+                const { to } = item;
                 const active = pathname === to;
                 return (
                   <Link

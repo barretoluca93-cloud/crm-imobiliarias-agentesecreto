@@ -1,4 +1,12 @@
 # Entrega CRM
+## Todos os dados na tabela de Leads
+- [x] A tabela abre com todas as colunas; entraram Corretor, Imóvel de interesse, Funil, Primeiro contato e Venda concluída em.
+- [x] Entrada e Último contato logo após o nome, datas em DD/MM/AAAA e nome fixo ao rolar para o lado.
+- [x] Teste das rotas da API de leads (lista, UUID, código, POST, lote, PUT e PATCH) com todos os campos.
+## Verificação dos campos de Leads na API
+- [x] Conferir todos os campos editáveis e automáticos, incluindo as colunas manuais.
+- [x] Completar documentação de POST/GET/PUT/PATCH e consulta paginada das colunas.
+- [x] Testar operações com registros descartáveis e confirmar preservação das células omitidas.
 ## Correções de segurança selecionadas
 - [x] Exigir e-mail confirmado no cadastro oficial para ativação de convites.
 - [x] Substituir links temporários de arquivos por downloads autenticados.
@@ -119,10 +127,6 @@
 - [x] Nome "CRM Digikasa" trocado por "Agente Secreto CRM" nas abas, no menu e na documentação da API (os cabeçalhos X-Digikasa-* dos webhooks ficaram iguais para não quebrar integrações).
 - [ ] Opções padrão de "Tipo de unidade" criadas no cadastro ainda são do SkyTower ("Padrão - 64 m²", "Garden - térreo"): trocar no banco pelo Lovable (a lista reserva do app já é genérica).
 - [ ] Liberar /redefinir-senha nas URLs de redirecionamento do login (Lovable Cloud > Authentication) se o link de recuperação não abrir a página.
-
-## Dados do lead na tabela e na API
-- [x] Tabela de Leads abre com todos os dados do lead; entraram Corretor, Imóvel de interesse, Funil, Primeiro contato e Venda concluída em. Datas em DD/MM/AAAA, com entrada e último contato logo após o nome, seguidos das colunas personalizadas (ex.: Agente de Interesse).
-- [x] API de leads conferida campo a campo: leitura completa e gravação de todos os campos editáveis; a especificação OpenAPI lista todos.
 
 ## Segurança selecionada de 19/12
 - [x] Bloquear concessão do novo plano antes da cobrança aprovada no novo valor.

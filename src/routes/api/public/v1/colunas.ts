@@ -14,15 +14,19 @@ export const Route = createFileRoute("/api/public/v1/colunas")({
         if (!auth.ok) return auth.response;
 
         const supabaseAdmin = auth.db;
-        const { data, error } = await supabaseAdmin
+        const url = new URL(request.url);
+        const limit = Math.min(Math.max(Math.floor(Number(url.searchParams.get("limit")) || 100), 1), 1000);
+        const offset = Math.max(Math.floor(Number(url.searchParams.get("offset")) || 0), 0);
+        const { data, error, count } = await supabaseAdmin
           .from("crm_lead_columns")
-          .select("id, column_key, label, data_type, selection_options, sort_order, created_at")
+          .select("id, column_key, label, data_type, selection_options, sort_order, created_at", { count: "exact" })
           .eq("workspace_id", auth.workspaceId)
           .order("sort_order", { ascending: true })
           .order("created_at", { ascending: true })
-          .limit(100);
+          .order("id")
+          .range(offset, offset + limit - 1);
         if (error) return apiJson({ error: error.message }, 500);
-        return apiJson({ count: (data ?? []).length, data: data ?? [] });
+        return apiJson({ count: (data ?? []).length, total: count ?? 0, limit, offset, has_more: offset + (data?.length ?? 0) < (count ?? 0), data: data ?? [] });
       },
       POST: async ({ request }) => {
         const { apiJson, authenticateApiRequest } = await import("@/lib/api-auth.server");
