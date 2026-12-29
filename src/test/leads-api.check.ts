@@ -46,6 +46,7 @@ try {
   }
   assert.deepEqual(columns.sort(), Object.keys(payload.custom_fields).sort());
   const inserted = await api("/leads", "POST", payload);
+  assert.equal(inserted.data.code, "LD-0001", "Novos leads devem usar o prefixo LD-");
   const leadId = inserted.data.id;
   const expected = leadInputSchema.parse(payload);
   verifyFields(inserted.data, expected);
@@ -53,13 +54,16 @@ try {
   verifyFields((await api(`/leads/${inserted.data.code}`)).data, expected);
   verifyFields((await api("/leads?limit=1")).data[0], expected);
   const putPayload = { ...payload, nome: "Lead alterado PUT", campanha_anuncio: "Campanha PUT", historico: "Histórico PUT", custom_fields: { ...payload.custom_fields, andar_desejado: 12, preferencia: "Apartamento" } };
-  verifyFields((await api(`/leads/${leadId}`, "PUT", putPayload)).data, leadInputSchema.parse(putPayload));
+  const updated = (await api(`/leads/${leadId}`, "PUT", putPayload)).data;
+  verifyFields(updated, leadInputSchema.parse(putPayload));
+  assert.equal(updated.code, inserted.data.code, "Editar um lead deve preservar seu código");
   const patched = await api(`/leads/${leadId}`, "PATCH", { custom_fields: { resumo_da_conversa: "Resumo PATCH", resolucao: null }, append_historico: "Nova interação" });
   const { resolucao: _removed, ...remaining } = putPayload.custom_fields;
   verifyFields(patched.data, { ...leadInputSchema.parse(putPayload), historico: "Histórico PUT\nNova interação", custom_fields: { ...remaining, resumo_da_conversa: "Resumo PATCH" } });
   const invalid = await fetch(`${base}/leads/${leadId}`, { method: "PATCH", headers: { "X-API-Key": rawKey, "Content-Type": "application/json" }, body: JSON.stringify({ custom_fields: { preferencia: "Não cadastrada" } }) });
   assert.equal(invalid.status, 400, "Seleção inválida deve ser rejeitada");
   const batch = await api("/leads", "POST", [{ nome: "Lote descartável", custom_fields: { profissao: "Professor" } }]);
+  assert.equal(batch.data[0].code, "LD-0002", "Criação em lote deve usar o prefixo LD-");
   assert.equal(batch.data[0].custom_fields.profissao, "Professor");
   await api(`/leads/${batch.data[0].id}`, "DELETE");
   await api(`/leads/${leadId}`, "DELETE");

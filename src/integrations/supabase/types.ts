@@ -574,7 +574,7 @@ export type Database = {
           broker_id?: string | null
           campanha_anuncio?: string
           closed_at?: string | null
-          code?: never
+          code?: string | null
           created_at?: string
           custom_fields?: NonNullable<Json>
           data_entrada?: string
@@ -617,7 +617,7 @@ export type Database = {
           broker_id?: string | null
           campanha_anuncio?: string
           closed_at?: string | null
-          code?: never
+          code?: string | null
           created_at?: string
           custom_fields?: NonNullable<Json>
           data_entrada?: string
